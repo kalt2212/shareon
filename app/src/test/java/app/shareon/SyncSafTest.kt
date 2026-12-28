@@ -244,6 +244,7 @@ class SyncSafTest {
         var truncateStage = false
         var denyBackupRename = false; var failCommit = false; var failRollback = false
         var failBackupDelete = false; var denyNewOutput = false
+        var onOpen: (mode: String) -> Unit = {}
         override fun onCreate() = true
         override fun isChildDocument(parentDocumentId: String, documentId: String) = parentDocumentId == "root" && documentId in docs
         fun names() = docs.values.map { it.name }.sorted()
@@ -273,6 +274,7 @@ class SyncSafTest {
         override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor {
             val doc = docs.getValue(documentId)
             if (denyNewOutput && doc.name != "a.txt") throw FileNotFoundException("Synthetic output denied")
+            onOpen(mode)
             return ParcelFileDescriptor.open(doc.file, ParcelFileDescriptor.parseMode(mode))
         }
         override fun renameDocument(documentId: String, displayName: String): String {

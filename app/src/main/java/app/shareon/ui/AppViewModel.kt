@@ -87,7 +87,13 @@ data class BrowserState(
 }
 
 data class PasswordPrompt(val conn: SmbConnection, val error: String? = null, val credentialEpoch: Long = 0, val then: () -> Unit)
-data class Transfer(val label: String, val done: Long, val total: Long, val cancel: (() -> Unit)? = null)
+data class Transfer(
+    val label: String, val done: Long, val total: Long, val cancel: (() -> Unit)? = null,
+    /** Text of the [cancel] button when it does something other than stopping the current item; null is «Cancel». */
+    val cancelLabel: String? = null,
+    /** What the user should know meanwhile, for example that this step can't be stopped. */
+    val note: String? = null,
+)
 data class Notice(
     val title: String, val message: String, val showDiagnostics: Boolean = false,
     /** Optional main action (e.g. "Sign in") shown instead of OK. */

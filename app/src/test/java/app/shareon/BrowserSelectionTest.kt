@@ -27,6 +27,7 @@ import app.shareon.core.ErrorKind
 import app.shareon.core.KnownHosts
 import app.shareon.core.L
 import app.shareon.core.Progress
+import app.shareon.core.Protocol
 import app.shareon.core.RemoteEntry
 import app.shareon.core.RemoteSession
 import app.shareon.core.SmbConnection
@@ -65,7 +66,9 @@ import java.io.OutputStream
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 
 /**
  * ADR-121: mark several files and download or delete them at once.
@@ -107,13 +110,22 @@ class BrowserSelectionTest {
         override fun exists(path: String) = entries.any { it.path == path }
         override fun download(path: String, out: OutputStream, progress: Progress?): Long {
             downloads += path
+            progress?.invoke(0, 4)
             onDownload(path)
             out.write("NEW ".toByteArray())
+            progress?.invoke(4, 4)
             return 4
         }
         override fun upload(path: String, input: InputStream, size: Long, overwrite: Boolean, progress: Progress?): Long = error("Unexpected upload")
         override fun mkdir(path: String): Unit = error("Unexpected mkdir")
         override fun rename(from: String, toName: String): String = error("Unexpected rename")
+        /** Like the real sessions: only FTP asks while it empties a folder. */
+        override fun deleteTree(entry: RemoteEntry, proceed: () -> Boolean) {
+            if (conn.protocol != Protocol.FTPS) return delete(entry)
+            onDelete(entry)
+            if (!proceed()) throw SmbErrors.of(ErrorKind.FTP_DELETE_INTERRUPTED, "synthetic")
+            deleted += entry.path
+        }
         override fun delete(entry: RemoteEntry) {
             onDelete(entry)
             deleted += entry.path
@@ -289,6 +301,7 @@ class BrowserSelectionTest {
         longPress("A.txt"); click(row("B.txt")); click(row("Docs"))
         click(button("Borrar"))
         assertTrue("${popupLabels()}", "¿Eliminar 3 elementos?" in popupLabels())
+        assertTrue("${popupLabels()}", popupLabels().any { "2 archivos y 1 carpeta" in it && "con todo su contenido" in it })
         assertTrue(session.deleted.isEmpty())
         clickInDialog("Cancelar")
         assertTrue(session.deleted.isEmpty())
@@ -342,6 +355,69 @@ class BrowserSelectionTest {
         waitSummary(model)
         assertEquals(listOf("A.txt"), session.deleted.toList())
         assertTrue(checkNotNull(model.notice.value).message, "Sin intentar: 2" in model.notice.value!!.message)
+    }
+
+    @Test fun theConfirmationCountsFilesAndFoldersApart() {
+        render(spanish = false)
+        longPress("Docs"); click(button("Delete"))
+        assertTrue("${popupLabels()}", popupLabels().any { it.startsWith("1 folder.") && "everything inside" in it })
+        clickInDialog("Cancel"); click(row("Docs"))
+        longPress("A.txt"); click(row("B.txt")); click(button("Delete"))
+        assertTrue("${popupLabels()}", popupLabels().any { it.startsWith("2 files.") && "folder" !in it })
+    }
+
+    /** Most servers delete a folder in one request: a Cancel button would do nothing. */
+    @Test fun aSingleFolderOffersNoCancelAndSaysWhy() {
+        val model = render()
+        val release = CountDownLatch(1)
+        session.onDelete = { check(release.await(20, TimeUnit.SECONDS)) }
+        try {
+            model.deleteAll(listOf(folder))
+            waitUntil { model.transfer.value != null }
+            settle()
+            assertNull("${screenLabels()}", button("Cancelar"))
+            assertNull(model.transfer.value?.cancel)
+            assertTrue("${screenLabels()}", "Una carpeta que ya se está borrando no se puede detener." in screenLabels())
+        } finally { release.countDown() }
+        waitSummary(model)
+        assertEquals("1 elemento eliminado", model.toast.value?.text)
+    }
+
+    @Test fun stoppingDuringAFolderKeepsTheRestAndSaysTheFolderIsGone() {
+        val model = render()
+        val stopped = CountDownLatch(1)
+        session.onDelete = { check(stopped.await(20, TimeUnit.SECONDS)) }
+        try {
+            model.deleteAll(listOf(folder) + session.entries.take(2))
+            waitUntil { model.transfer.value != null }
+            settle()
+            assertNull("${screenLabels()}", button("Cancelar"))
+            click(button("No borrar el resto"))
+            assertNull("a second press would do nothing", button("No borrar el resto"))
+            assertTrue("${screenLabels()}", "Se detendrá al terminar este elemento." in screenLabels())
+        } finally { stopped.countDown() }
+        waitSummary(model)
+        assertEquals(listOf("Docs"), session.deleted.toList())
+        val message = checkNotNull(model.notice.value).message
+        assertTrue(message, "Eliminados: 1 de 3" in message && "Sin intentar: 2" in message &&
+            "«Docs» ya se estaba borrando y se ha eliminado con todo su contenido." in message)
+    }
+
+    @Test fun anFtpFolderIsCancelledMidwayAndAudited() {
+        conn = conn.copy(protocol = Protocol.FTPS)
+        val model = render()
+        session.onDelete = {
+            assertNull("a real Cancel", model.transfer.value?.cancelLabel)
+            checkNotNull(model.transfer.value?.cancel).invoke()
+        }
+        model.deleteAll(listOf(folder, session.entries.first()))
+        waitSummary(model)
+        assertTrue(session.deleted.isEmpty())
+        val message = checkNotNull(model.notice.value).message
+        assertTrue(message, "Eliminados: 0 de 2" in message && "• Docs: " in message && "Sin intentar: 1" in message)
+        val event = events(AuditAction.DELETE).single()
+        assertEquals(listOf("Docs", "FTP_DELETE_INTERRUPTED"), listOf(event.path, event.detail))
+        assertEquals(AuditOutcome.FAILURE, event.outcome)
     }
 
     private fun deleteForbidden(detail: String, vararg off: String) {
@@ -431,6 +507,49 @@ class BrowserSelectionTest {
         waitSummary(model)
         assertTrue("${phone.names()}", phone.names().isEmpty())
         assertTrue("A.txt" in checkNotNull(model.notice.value).message)
+    }
+
+    /** [mode] is how the document is open when the user presses Cancel: "wt" while writing, "r" while verifying. */
+    private fun cancelWhileSaving(mode: String) {
+        val model = render()
+        val target = phoneFolder()
+        phone.put("old.txt", "OLD")
+        phone.onOpen = { if (it == mode) model.transfer.value?.cancel?.invoke() }
+        model.downloadAll(session.entries.take(2))
+        model.finishDownloadAll(target)
+        waitSummary(model)
+        assertEquals("nothing half saved", listOf("old.txt"), phone.names())
+        assertEquals(listOf("A.txt"), session.downloads.toList())
+        val message = checkNotNull(model.notice.value).message
+        assertTrue(message, "Descargados: 0 de 2" in message && "• A.txt: Cancelado" in message && "Sin intentar: 1" in message)
+        val event = events(AuditAction.EXPORT_SAVE).single()
+        assertEquals("A.txt", event.path)
+        assertEquals(AuditOutcome.FAILURE, event.outcome)
+        assertEquals("EXPORT_EMPTY", event.detail)
+        assertTrue(app.previewDir.walkTopDown().none { it.isFile && it.name.startsWith("export-") })
+    }
+    @Test fun cancelWhileWritingToThePhone() = cancelWhileSaving("wt")
+    @Test fun cancelWhileVerifyingTheCopy() = cancelWhileSaving("r")
+
+    /** A group and a single download record an interrupted fetch the same way. */
+    @Test fun cancelWhileFetchingIsAuditedLikeTheSingleDownload() {
+        val model = render()
+        val target = phoneFolder()
+        session.onDownload = { model.transfer.value?.cancel?.invoke() }
+        model.downloadAll(session.entries.take(2))
+        model.finishDownloadAll(target)
+        waitSummary(model)
+        assertTrue(phone.names().isEmpty())
+        val message = checkNotNull(model.notice.value).message
+        assertTrue(message, "Descargados: 0 de 2" in message && "• A.txt: Cancelado" in message && "Sin intentar: 1" in message)
+        val group = events(AuditAction.EXPORT_SAVE).single()
+        assertEquals(listOf("A.txt", "cancelled"), listOf(group.path, group.detail))
+        assertEquals(AuditOutcome.FAILURE, group.outcome)
+
+        session.onDownload = { model.viewModelScope.cancel() }
+        model.downloadTo(session.entries.first(), target)
+        waitUntil { events(AuditAction.EXPORT_SAVE).size == 2 }
+        assertEquals(1, events(AuditAction.EXPORT_SAVE).map { it.copy(id = "", time = 0) }.toSet().size)
     }
 
     @Test fun aMarkedFolderDisablesDownload() {
