@@ -1,0 +1,168 @@
+# Android QA: builds the debug APK of the commit being pushed, opens it on an Android 14 emulator
+# and runs the Maestro flows in maestro/. Unit tests, lint and the security scans run in GitHub
+# Actions and are not repeated here.
+#
+# It uses no secrets, contexts or OAuth credentials: never add any, the logs and artifacts of a
+# public repository are public. Downloads are pinned by version and SHA-256; the emulator, adb and
+# the build tools are the ones in the pinned machine image.
+version: 2.1
+
+jobs:
+  qa-android:
+    machine:
+      image: android:2026.10.1
+    resource_class: large
+    steps:
+      - checkout
+      - run:
+          name: Check the commit
+          command: |
+            mkdir -p ~/results
+            test "$(git rev-parse HEAD)" = "$CIRCLE_SHA1"
+            git log -1 --format='Testing %H %s'
+      - run:
+          name: Install the pinned tools
+          no_output_timeout: 5m
+          command: |
+            : "${ANDROID_HOME:?}"
+            dl=$(mktemp -d)
+            fetch() { # <sha256> <file> <url>
+              curl -fsSL --retry 3 --retry-all-errors --max-time 240 -o "$dl/$2" "$3"
+              echo "$1  $dl/$2" | sha256sum -c -
+            }
+            google=https://dl.google.com/android/repository
+            github=https://github.com
+            pids=()
+            # Android 14 (API 34) Google APIs x86_64, revision 14.
+            fetch 783a40134baf4f3012d4464fbe1571b1612a0dbd2e7a44d14bd8328923443833 image.zip \
+              "$google/sys-img/google_apis/x86_64-34_r14.zip" & pids+=($!)
+            # compileSdk 36, revision 2. The machine image stops at API 35.
+            fetch 37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e platform.zip \
+              "$google/platform-36_r02.zip" & pids+=($!)
+            fetch ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff maestro.zip \
+              "$github/mobile-dev-inc/maestro/releases/download/cli-2.13.0/maestro.zip" & pids+=($!)
+            # Serves the test folder over WebDAV.
+            fetch 76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31 rclone.zip \
+              "$github/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip" & pids+=($!)
+            for pid in "${pids[@]}"; do wait "$pid"; done
+
+            images="$ANDROID_HOME/system-images/android-34/google_apis"
+            rm -rf "$images/x86_64" "$ANDROID_HOME/platforms/android-36"
+            mkdir -p "$images" "$ANDROID_HOME/platforms" ~/tools
+            unzip -q "$dl/image.zip" -d "$images"
+            unzip -q "$dl/platform.zip" -d "$ANDROID_HOME/platforms"
+            unzip -q "$dl/maestro.zip" -d ~/tools
+            unzip -q -j "$dl/rclone.zip" '*/rclone' -d ~/tools
+            rm -rf "$dl"
+      - run:
+          name: Build the debug APK
+          no_output_timeout: 10m
+          command: |
+            # Output goes to a file: the console of the job would hold thousands of lines.
+            rc=0
+            ./gradlew :app:assembleDebug --console=plain --no-daemon \
+              -Pkotlin.compiler.execution.strategy=in-process \
+              > ~/results/build.log 2>&1 < /dev/null || rc=$?
+            tail -n 40 ~/results/build.log
+            exit "$rc"
+      - run:
+          name: Create the Android 14 device
+          command: |
+            avdmanager=$(command -v avdmanager || find "$ANDROID_HOME/cmdline-tools" -name avdmanager -type f | head -n 1)
+            echo no | "$avdmanager" create avd -f -n qa -d pixel_6 \
+              -k 'system-images;android-34;google_apis;x86_64'
+      - run:
+          name: Emulator (background)
+          background: true
+          command: |
+            "$ANDROID_HOME/emulator/emulator" -avd qa -port 5554 -accel on -no-window -no-audio \
+              -no-boot-anim -no-snapshot -gpu swiftshader_indirect > ~/results/emulator.log 2>&1 < /dev/null
+      - run:
+          name: Wait for Android 14
+          no_output_timeout: 6m
+          command: |
+            export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SERIAL=emulator-5554
+            prop() { timeout 10 adb shell getprop "$1" 2>/dev/null < /dev/null | tr -d '\r' || true; }
+            deadline=$((SECONDS + 300))
+            until [ "$(prop sys.boot_completed)" = 1 ]; do
+              if [ "$SECONDS" -ge "$deadline" ]; then
+                echo "Android did not start in 5 minutes"
+                tail -n 40 ~/results/emulator.log
+                exit 1
+              fi
+              sleep 2
+            done
+            test "$(prop ro.build.version.release)" = 14
+            for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+              adb shell settings put global "$scale" 0
+            done
+            adb shell wm dismiss-keyguard
+            echo "Android 14 ready after ${SECONDS}s"
+      - run:
+          name: Install and open Shareon
+          no_output_timeout: 4m
+          command: |
+            export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SERIAL=emulator-5554
+            adb logcat -c
+            timeout 180 adb install -r app/build/outputs/apk/debug/app-debug.apk
+            # By name: the debug APK has a second launcher icon, LeakCanary's.
+            adb shell am start -W -n app.shareon/.MainActivity
+            sleep 8
+            adb exec-out screencap -p > ~/results/open.png
+            adb shell pidof app.shareon
+            adb shell dumpsys activity activities > ~/results/activities.txt
+            grep -E 'ResumedActivity.*app\.shareon/\.MainActivity' ~/results/activities.txt
+      - run:
+          name: Maestro flows
+          no_output_timeout: 6m
+          command: |
+            export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SERIAL=emulator-5554
+            export JAVA_HOME="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")}"
+            export APP_ID=app.shareon MAESTRO="$HOME/tools/maestro/bin/maestro"
+            mkdir -p build/maestro/dav
+            python3 maestro/png.py build/maestro/dav/imagen-ficticia-adr67.png
+            # Only this machine and its emulator (10.0.2.2) can reach it.
+            RCLONE_CONFIG=/dev/null ~/tools/rclone serve webdav build/maestro/dav --read-only \
+              --addr 127.0.0.1:8088 > ~/results/webdav.log 2>&1 < /dev/null &
+            curl -fsS --retry 10 --retry-delay 1 --retry-connrefused -o /dev/null \
+              http://127.0.0.1:8088/imagen-ficticia-adr67.png
+            for flow in preparar abrir descargar; do
+              rc=0
+              bash maestro/ejecutar.sh "$flow" ci < /dev/null || rc=$?
+              if [ "$rc" -ne 0 ]; then
+                tail -n 60 build/maestro/ci-*-"$flow".txt
+                exit "$rc"
+              fi
+            done
+      - run:
+          name: Check that Shareon did not crash
+          command: |
+            export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SERIAL=emulator-5554
+            # To a file first: with a pipe, grep -q closes it early and pipefail hides the match.
+            timeout 30 adb logcat -d -b crash > ~/results/crash.txt
+            if grep -q 'app\.shareon' ~/results/crash.txt; then cat ~/results/crash.txt; exit 1; fi
+            echo "No crashes"
+      - run:
+          name: Collect screenshots and logs
+          when: always
+          command: |
+            export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SERIAL=emulator-5554
+            mkdir -p ~/results
+            # Best effort: the emulator may not exist if an earlier step failed.
+            if [ "$(timeout 10 adb get-state 2>/dev/null)" = device ]; then
+              timeout 30 adb logcat -d > ~/results/logcat.txt || true
+              timeout 30 adb exec-out screencap -p > ~/results/last-screen.png || true
+            fi
+            if [ -d build/maestro ]; then cp -r build/maestro ~/results/; fi
+            ls -lhR ~/results
+      - store_artifacts:
+          path: ~/results
+          destination: results
+
+workflows:
+  qa:
+    jobs:
+      - qa-android:
+          filters:
+            branches:
+              ignore: /dependabot\/.*/
