@@ -41,11 +41,15 @@ object Diagnostics {
                 throw c
             } catch (e: Exception) {
                 // Keep the stage-specific DNS/TCP categories without parsing localized messages.
-                val kind = failureKind ?: SmbErrors.map(e).kind
+                val mapped = SmbErrors.map(e)
+                val kind = failureKind ?: mapped.kind
                 // Recreate only the two fixed pin instructions. Never relay exception or peer text.
                 val pinProblem = if (kind == ErrorKind.HOST_KEY_MISMATCH && conn.protocol == Protocol.SFTP &&
                     conn.hostKey.isNotBlank()) HostKeys.pinProblem(conn.hostKey) else null
-                val error = SmbError(kind, pinProblem ?: SmbErrors.message(kind), kind.name)
+                // The S3 region is the only server value kept: it was validated when the error was created.
+                val region = mapped.s3Region.takeIf { kind == ErrorKind.S3_REGION_MISMATCH }
+                val message = pinProblem ?: if (region != null) SmbErrors.s3RegionMessage(region) else SmbErrors.message(kind)
+                val error = SmbError(kind, message, kind.name, s3Region = region)
                 failure = error
                 steps += DiagStep(name, false, error.userMessage + "\n" + kind.name, System.currentTimeMillis() - t0)
                 null

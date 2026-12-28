@@ -126,15 +126,33 @@ class S3Session private constructor(
         val err = runCatching { resp.body?.string() }.getOrNull().orEmpty()
         resp.close()
         val s3code = Regex("<Code>([^<]+)</Code>").find(err)?.groupValues?.get(1).orEmpty()
+        val expected = resp.header("x-amz-bucket-region")?.takeIf { it.isNotBlank() }
+            ?: Regex("<Region>([^<]+)</Region>").find(err)?.groupValues?.get(1)
+        if (isRegionMismatch(code, s3code, expected?.trim())) {
+            val name = SmbErrors.s3Region(expected)
+            throw SmbError(ErrorKind.S3_REGION_MISMATCH, SmbErrors.s3RegionMessage(name), "$what -> HTTP $code $s3code", s3Region = name)
+        }
         val kind = when {
             s3code in setOf("InvalidAccessKeyId", "SignatureDoesNotMatch", "AuthorizationHeaderMalformed", "InvalidToken", "ExpiredToken") -> ErrorKind.AUTH_FAILED
             s3code == "NoSuchBucket" -> ErrorKind.SHARE_NOT_FOUND
             s3code == "AccessDenied" || code == 403 -> ErrorKind.ACCESS_DENIED
             code == 404 -> notFound
-            code == 301 || code == 307 -> ErrorKind.SHARE_NOT_FOUND   // bucket lives in another region/endpoint
+            code == 301 || code == 307 -> ErrorKind.SHARE_NOT_FOUND   // a redirect that is not about regions
             else -> ErrorKind.UNKNOWN
         }
         throw SmbErrors.of(kind, "$what -> HTTP $code $s3code")
+    }
+
+    /**
+     * Only with evidence from S3 itself: a proxy can also redirect, and other malformed headers are credential problems.
+     * The app reports it and stops: it never changes region nor sends signed requests to another server.
+     */
+    private fun isRegionMismatch(code: Int, s3code: String, expected: String?): Boolean = when {
+        code == 301 || code == 307 -> expected != null || s3code in setOf("PermanentRedirect", "TemporaryRedirect", "Redirect")
+        s3code == "AuthorizationHeaderMalformed" -> expected != null && expected != region
+        // The answer to a HEAD has no body, so no error code either.
+        code == 400 && s3code.isEmpty() -> expected != null && expected != region
+        else -> false
     }
 
     private inline fun <T> io(block: () -> T): T = synchronized(this) {

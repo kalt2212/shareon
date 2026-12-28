@@ -6,6 +6,7 @@ What changes for users and IT admins in each version. Format: [Keep a Changelog]
 
 ### Fixed
 - In landscape with three-button navigation, the system bar no longer covers the menu of each file or the add button inside a folder.
+- S3: when the region of a connection is wrong, ShareOn now says so, and names the correct region if the server gives it, instead of reporting a missing folder or a wrong password. "Test connection" and Diagnostics show the same message. The app never changes the region by itself.
 
 ## 1.4.0
 

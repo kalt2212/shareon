@@ -269,8 +269,9 @@ Bloqueo con biometría o PIN · Archivos sin conexión.
 
 - FTPS: modo explícito (AUTH TLS); servidores que exigen reutilizar la sesión TLS en el canal de datos
   (vsftpd `require_ssl_reuse=YES`) pueden fallar.
-- S3: firma V4 con direccionamiento por ruta (path-style); un bucket de otra región que la del servidor indicado da
-  "carpeta no existe": usa el endpoint de su región. Sin STS/credenciales temporales.
+- S3: firma V4 con direccionamiento por ruta (path-style); con un bucket de otra región la app
+  avisa de que la región no coincide y muestra la correcta si el servidor la indica, pero no cambia sola: usa el endpoint
+  y la región del bucket. Sin STS/credenciales temporales.
 - Sincronización: copia archivos nuevos o cambiados; no propaga borrados y deja sin tocar los archivos cambiados en
   los dos lados (los avisa como conflicto). La periódica (cada 6 h, WiFi) la ejecuta WorkManager.
 - Nube: Dropbox, Google Drive, OneDrive y Box probados contra simulaciones de sus API (paginación, subidas grandes,
