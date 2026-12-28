@@ -2,7 +2,9 @@ package app.shareon.ui
 
 import app.shareon.core.L
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
@@ -82,7 +84,8 @@ fun Root(vm: AppViewModel, onExit: () -> Unit) {
         AlertDialog(
             onDismissRequest = vm::dismissNotice,
             title = { Text(n.title) },
-            text = { Text(n.message) },
+            // The summary of a group of files can be longer than the screen.
+            text = { Text(n.message, Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 if (n.action != null) TextButton(onClick = { vm.dismissNotice(); n.action.invoke() }) { Text(n.actionLabel ?: L.t("Aceptar", "OK")) }
                 else TextButton(onClick = vm::dismissNotice) { Text(L.t("Aceptar", "OK")) }

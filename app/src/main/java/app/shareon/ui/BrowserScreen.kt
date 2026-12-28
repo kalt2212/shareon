@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.CloudOff
@@ -49,6 +50,7 @@ import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -59,6 +61,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -86,8 +89,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import app.shareon.core.ErrorKind
@@ -100,6 +106,7 @@ private sealed interface BrowserDialog {
     data object NewFolder : BrowserDialog
     data class Rename(val e: RemoteEntry) : BrowserDialog
     data class Delete(val e: RemoteEntry) : BrowserDialog
+    data class DeleteAll(val entries: List<RemoteEntry>) : BrowserDialog
     data class Info(val e: RemoteEntry) : BrowserDialog
 }
 
@@ -129,7 +136,9 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
     val pickPhotos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris -> if (uris.isNotEmpty()) vm.upload(uris) }
 
     val folderName = Paths.name(st.path).ifEmpty { conn.name }
-    val showFab = canWrite && (p.allowUpload || p.allowCreateFolder)
+    val selection = st.selection
+    val selecting = selection.isNotEmpty()
+    val showFab = canWrite && (p.allowUpload || p.allowCreateFolder) && !selecting
 
     // ADR-113: in landscape the three-button bar takes one side of the screen. TopAppBar already avoids it; Scaffold
     // (Material 3 1.3) does not do it for the floating button or for the rest of the header.
@@ -138,7 +147,11 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
     Scaffold(
         topBar = {
             Column {
-                TopAppBar(
+                if (selecting) SelectionBar(
+                    selection, canDownload = p.allowExport, canDelete = canWrite && p.allowDelete,
+                    onClose = vm::clearSelection, onSelectAll = { vm.select(shown.filter { it.typeProblem == null }) },
+                    onDownload = { vm.downloadAll(selection) }, onDelete = { dialog = BrowserDialog.DeleteAll(selection) },
+                ) else TopAppBar(
                     navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = L.t("Atrás", "Back")) } },
                     title = {
                         if (searching) {
@@ -255,20 +268,27 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
                             return@items
                         }
                         val fav = vm.isFavorite(favs, conn.id, e.path)
+                        val marked = selecting && e.path in st.selected
                         ListItem(
+                            // In selection mode the row is a checkbox for TalkBack, which then says whether it is marked.
                             modifier = Modifier.combinedClickable(
-                                onClick = { if (e.isDirectory) vm.openFolder(e) else vm.openFile(e) },
-                                onLongClick = { sheet = e },
-                                onLongClickLabel = L.t("Acciones", "Actions"),
-                            ),
-                            leadingContent = { Icon(iconFor(e.name, e.isDirectory), contentDescription = if (e.isDirectory) L.t("Carpeta", "Folder") else L.t("Archivo", "File"), tint = if (e.isDirectory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
+                                role = if (selecting) Role.Checkbox else null,
+                                onClick = { if (selecting) vm.toggleSelected(e) else if (e.isDirectory) vm.openFolder(e) else vm.openFile(e) },
+                                onLongClick = { vm.toggleSelected(e) },
+                                onLongClickLabel = L.t("Seleccionar", "Select"),
+                            ).semantics { if (selecting) toggleableState = ToggleableState(marked) },
+                            colors = if (marked) ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer) else ListItemDefaults.colors(),
+                            leadingContent = { Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (selecting) Checkbox(checked = marked, onCheckedChange = null)
+                                Icon(iconFor(e.name, e.isDirectory), contentDescription = if (e.isDirectory) L.t("Carpeta", "Folder") else L.t("Archivo", "File"), tint = if (e.isDirectory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                            } },
                             headlineContent = { Text(e.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                             supportingContent = { Text(listOfNotNull(if (e.isDirectory) null else Fmt.size(e.size), Fmt.date(e.modifiedMillis).ifEmpty { null }).joinToString(" · ")) },
                             trailingContent = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (!e.isDirectory && vm.isOffline(conn.id, e.path)) Icon(Icons.Outlined.OfflinePin, contentDescription = L.t("Disponible sin conexión", "Available offline"), modifier = Modifier.size(18.dp))
                                     if (fav) Icon(Icons.Filled.Star, contentDescription = L.t("Favorito", "Favorite"), tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-                                    if (!e.isDirectory) IconButton(onClick = { sheet = e }) {
+                                    IconButton(onClick = { sheet = e }) {
                                         Icon(Icons.Filled.MoreVert, contentDescription = L.t("Acciones de «${e.name}»", "Actions for \"${e.name}\""))
                                     }
                                 }
@@ -311,6 +331,17 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
             confirmButton = { TextButton(onClick = { vm.delete(d.e); dialog = null }) { Text(L.t("Eliminar", "Delete"), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { dialog = null }) { Text(L.t("Cancelar", "Cancel")) } },
         )
+        is BrowserDialog.DeleteAll -> {
+            val count = d.entries.size
+            AlertDialog(
+                onDismissRequest = { dialog = null },
+                title = { Text(if (count == 1) L.t("¿Eliminar 1 elemento?", "Delete 1 item?") else L.t("¿Eliminar $count elementos?", "Delete $count items?")) },
+                text = { Text(if (d.entries.any { it.isDirectory }) L.t("Se eliminarán del servidor, incluido todo el contenido de las carpetas marcadas. No se puede deshacer.", "They will be deleted from the server, including everything inside the selected folders. This can't be undone.")
+                    else L.t("Se eliminarán del servidor. No se puede deshacer.", "They will be deleted from the server. This can't be undone.")) },
+                confirmButton = { TextButton(onClick = { vm.deleteAll(d.entries); dialog = null }) { Text(L.t("Eliminar", "Delete"), color = MaterialTheme.colorScheme.error) } },
+                dismissButton = { TextButton(onClick = { dialog = null }) { Text(L.t("Cancelar", "Cancel")) } },
+            )
+        }
         is BrowserDialog.Info -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text(d.e.name) },
@@ -326,6 +357,31 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
         )
         null -> {}
     }
+}
+
+/** Replaces the folder's bar while something is marked. It is a TopAppBar too, so it stays clear of the system bars. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelectionBar(
+    selection: List<RemoteEntry>, canDownload: Boolean, canDelete: Boolean,
+    onClose: () -> Unit, onSelectAll: () -> Unit, onDownload: () -> Unit, onDelete: () -> Unit,
+) {
+    val count = selection.size
+    TopAppBar(
+        navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = L.t("Salir de la selección", "Exit selection")) } },
+        // Smaller than a folder name: on a narrow phone it shares the bar with four buttons.
+        title = {
+            Text(if (count == 1) L.t("1 seleccionado", "1 selected") else L.t("$count seleccionados", "$count selected"),
+                style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
+        actions = {
+            IconButton(onClick = onSelectAll) { Icon(Icons.Filled.SelectAll, contentDescription = L.t("Seleccionar todo", "Select all")) }
+            if (canDownload) IconButton(onClick = onDownload, enabled = selection.none { it.isDirectory }) {
+                Icon(Icons.Outlined.Download, contentDescription = L.t("Descargar", "Download"))
+            }
+            if (canDelete) IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, contentDescription = L.t("Borrar", "Delete")) }
+        },
+    )
 }
 
 @Composable

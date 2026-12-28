@@ -28,6 +28,7 @@ import app.shareon.core.SortOrder
 import app.shareon.core.sorted
 import app.shareon.core.audit.AuditAction
 import app.shareon.core.audit.AuditOutcome
+import app.shareon.data.DownloadFolder
 import app.shareon.data.ManagedConfigSource
 import app.shareon.data.OfflineFile
 import kotlinx.coroutines.CancellationException
@@ -50,6 +51,7 @@ import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** A connection as shown in S01, with what the user may do with it. */
 data class ConnectionItem(val conn: SmbConnection, val editable: Boolean, val deletable: Boolean, val locked: Boolean)
@@ -73,7 +75,13 @@ data class BrowserState(
     val query: String = "",
     val sort: SortOrder = SortOrder.NAME,
     val descending: Boolean = false,
+    /** Paths marked in this folder (ADR-121). */
+    val selected: Set<String> = emptySet(),
 ) {
+    /** The marked entries still in the folder; the browser is in selection mode while there is any. */
+    val selection: List<RemoteEntry>
+        get() = if (selected.isEmpty()) emptyList() else entries.filter { it.path in selected }
+
     val visible: List<RemoteEntry>
         get() = entries.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }.sorted(sort, descending)
 }
@@ -99,9 +107,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Progress callback that also stops the transfer as soon as the calling coroutine is cancelled. */
-    private suspend fun progressFor(label: String): (Long, Long) -> Boolean {
+    private suspend fun progressFor(label: String, stop: AtomicBoolean? = null): (Long, Long) -> Boolean {
         val job = coroutineContext[Job]
-        return { d, t -> _transfer.value = Transfer(label, d, t); job?.isActive != false }
+        val cancel: (() -> Unit)? = if (stop == null) null else { { stop.set(true) } }
+        return { d, t -> _transfer.value = Transfer(label, d, t, cancel); job?.isActive != false && stop?.get() != true }
     }
 
     val managed: StateFlow<ManagedState> = a.config.state
@@ -231,7 +240,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val ids = merge(m, a.local.userConnections.value, a.local.hidden.value).filter { m.policy.rejection(it.conn) == null }.map { it.conn.id }.toSet()
         if (_browser.value.connId !in ids) {
             loadGeneration++
-            _browser.value = _browser.value.copy(entries = emptyList(), loading = false, error = null)
+            _browser.value = _browser.value.copy(entries = emptyList(), loading = false, error = null, selected = emptySet())
         }
         _stack.value = _stack.value.filter { s ->
             when (s) {
@@ -288,6 +297,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** @return false when there is nothing to pop (let the system finish the activity). */
     fun back(): Boolean {
         val top = _stack.value.last()
+        if (top is Screen.Browser && _browser.value.selection.isNotEmpty()) { clearSelection(); return true }
         if (top is Screen.Browser) {
             val conn = connection(top.connId)
             if (conn != null && Paths.normalize(top.path).isNotEmpty()) {
@@ -371,7 +381,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _browser.value = old.copy(connId = connId, path = requestedPath, loading = true,
             error = old.error?.takeIf { sameFolder && it.kind == ErrorKind.FTP_LIST_INCOMPLETE },
             entries = if (sameFolder) old.entries else emptyList(),
-            query = if (old.path == requestedPath) old.query else "")
+            query = if (old.path == requestedPath) old.query else "",
+            selected = if (sameFolder) old.selected else emptySet())
         viewModelScope.launch {
             val r = ioResult { a.sessions.use(conn) { it.list(path) } }
             // A completed request owns neither a newer folder nor a changed connection/configuration.
@@ -415,6 +426,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _browser.value = _browser.value.copy(sort = order, descending = desc)
     }
 
+    fun toggleSelected(entry: RemoteEntry) {
+        val s = _browser.value
+        _browser.value = s.copy(selected = if (entry.path in s.selected) s.selected - entry.path else s.selected + entry.path)
+    }
+
+    fun select(entries: List<RemoteEntry>) { _browser.value = _browser.value.copy(selected = entries.map { it.path }.toSet()) }
+
+    fun clearSelection() { _browser.value = _browser.value.copy(selected = emptySet()) }
+
     fun toggleFavorite(connId: String, path: String) = a.local.toggleFavorite(connId, path)
     fun isFavorite(set: Set<String>, connId: String, path: String) = a.local.favoriteKey(connId, path) in set
 
@@ -431,8 +451,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** [targetOf] is evaluated inside the Result so an invalid local path becomes an error, not a crash. */
-    private suspend fun download(conn: SmbConnection, entry: RemoteEntry, targetOf: suspend () -> File): Result<File> {
-        val progress = progressFor(L.t("Descargando ${entry.name}", "Downloading ${entry.name}"))
+    private suspend fun download(
+        conn: SmbConnection, entry: RemoteEntry, position: String = "", stop: AtomicBoolean? = null, targetOf: suspend () -> File,
+    ): Result<File> {
+        val progress = progressFor(L.t("Descargando ${entry.name}", "Downloading ${entry.name}") + position, stop)
         return ioResult {
             val target = targetOf()
             target.parentFile?.mkdirs()
@@ -500,7 +522,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Stage and verify the source before asking Android to create a destination. */
     fun downloadTo(entry: RemoteEntry, target: Uri? = null) {
-        if (exportInProgress || pendingExport != null) return
+        if (exportInProgress || pendingExport != null || groupInProgress) return
         val config = a.config.auditSnapshot()
         if (!config.state.policy.allowExport) {
             audit(AuditAction.EXPORT_SAVE, AuditOutcome.BLOCKED, path = entry.path, detail = "allow_export=false", captured = config)
@@ -512,14 +534,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             var temporary: File? = null
             try {
-                val downloaded = download(conn, entry) {
-                    previewFile(conn.id, "export-${UUID.randomUUID()}.tmp").also { temporary = it }
-                }.getOrThrow()
-                val hash = withContext(io) {
-                    checkExport(conn)
-                    downloaded.inputStream().use { input -> exportHash(input, downloaded.length()) }
-                }
-                val staged = StagedExport(conn, entry, downloaded, hash)
+                val staged = stageExport(conn, entry) { temporary = it }
                 if (target == null) {
                     pendingExport = staged
                     temporary = null
@@ -540,6 +555,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Fetches and verifies the source. [onTemporary] receives the staging file, which the caller must delete. */
+    private suspend fun stageExport(
+        conn: SmbConnection, entry: RemoteEntry, position: String = "", stop: AtomicBoolean? = null, onTemporary: (File) -> Unit,
+    ): StagedExport {
+        val downloaded = download(conn, entry, position, stop) {
+            previewFile(conn.id, "export-${UUID.randomUUID()}.tmp").also(onTemporary)
+        }.getOrThrow()
+        val hash = withContext(io) {
+            checkExport(conn)
+            downloaded.inputStream().use { input -> exportHash(input, downloaded.length()) }
+        }
+        return StagedExport(conn, entry, downloaded, hash)
+    }
+
     fun finishDownloadTo(target: Uri?) {
         val staged = pendingExport ?: return
         _exportDestination.value = null
@@ -556,22 +585,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun saveStagedExport(staged: StagedExport, target: Uri) {
+    /** Writes [staged] to [target], verifies it and records the audit event, for one download or for each of a group. */
+    private suspend fun writeStagedExport(staged: StagedExport, target: Uri, position: String = "", stop: AtomicBoolean? = null): Result<Unit> {
         val (conn, entry, file, hash) = staged
         val cr = getApplication<Application>().contentResolver
-        val progress = progressFor(L.t("Guardando ${entry.name}", "Saving ${entry.name}"))
-        ioResult { writeExport(cr, target, conn, entry, file, hash, progress) }
+        val progress = progressFor(L.t("Guardando ${entry.name}", "Saving ${entry.name}") + position, stop)
+        return ioResult { writeExport(cr, target, conn, entry, file, hash, progress) }
+            .onSuccess { audit(AuditAction.EXPORT_SAVE, AuditOutcome.SUCCESS, conn, entry.path, target.authority.orEmpty(), file.length()) }
+            .onFailure { audit(AuditAction.EXPORT_SAVE, AuditOutcome.FAILURE, conn, entry.path, target.authority.orEmpty(), detail = detailOf(it)) }
+    }
+
+    private suspend fun saveStagedExport(staged: StagedExport, target: Uri) {
+        val cr = getApplication<Application>().contentResolver
+        writeStagedExport(staged, target)
             .onSuccess {
-                audit(AuditAction.EXPORT_SAVE, AuditOutcome.SUCCESS, conn, entry.path, target.authority.orEmpty(), file.length())
                 val name = withContext(io) { confirmedName(cr, target) }
                 val message = if (name != null) L.t("Descargado: $name", "Downloaded: $name")
                     else L.t("Descarga completada", "Download complete")
                 _toast.value = SnackbarMessage(message, SavedCopy(target, name))
             }
-            .onFailure {
-                audit(AuditAction.EXPORT_SAVE, AuditOutcome.FAILURE, conn, entry.path, target.authority.orEmpty(), detail = detailOf(it))
-                fail(it)
-            }
+            .onFailure { fail(it) }
     }
 
     private suspend fun exportHash(input: InputStream, expectedSize: Long): ByteArray {
@@ -752,9 +785,144 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun deleteAll(entries: List<RemoteEntry>) = Unit
-    fun downloadAll(entries: List<RemoteEntry>) = Unit
-    fun finishDownloadAll(tree: Uri?) = Unit
+    // ---- several files at once (ADR-121) ----------------------------------------------------------
+
+    private var groupInProgress = false
+
+    /**
+     * Runs [step] on each entry, one after another, and sums up what happened. One file failing does not stop the
+     * rest, but losing the server or its credentials does: every other file would fail (or time out) the same way.
+     */
+    private fun runGroup(
+        entries: List<RemoteEntry>, allDone: String, title: String, doneLabel: String, failedLabel: String,
+        step: suspend (entry: RemoteEntry, position: String, stop: AtomicBoolean) -> Result<Unit>,
+    ) {
+        groupInProgress = true
+        clearSelection()
+        viewModelScope.launch {
+            val stop = AtomicBoolean()
+            var done = 0
+            val failed = mutableListOf<String>()
+            try {
+                for ((i, entry) in entries.withIndex()) {
+                    if (stop.get()) break
+                    val position = if (entries.size == 1) "" else L.t(" (${i + 1} de ${entries.size})", " (${i + 1} of ${entries.size})")
+                    val result = try { step(entry, position, stop) } catch (c: CancellationException) {
+                        // Either this screen is gone (rethrown here) or the user pressed Cancel.
+                        coroutineContext.ensureActive()
+                        break
+                    }
+                    result.onSuccess { done++ }.onFailure {
+                        failed += "• ${entry.name}: ${reasonOf(it)}"
+                        if (SmbErrors.map(it).kind in CONNECTION_ERRORS) stop.set(true)
+                    }
+                }
+            } finally {
+                groupInProgress = false
+                _transfer.value = null
+            }
+            val untried = entries.size - done - failed.size
+            if (done == entries.size) toast(allDone)
+            else _notice.value = Notice(title, listOfNotNull(
+                L.t("$doneLabel: $done de ${entries.size}.", "$doneLabel: $done of ${entries.size}."),
+                if (failed.isEmpty()) null else "$failedLabel:\n" + failed.joinToString("\n"),
+                if (untried == 0) null else L.t("Sin intentar: $untried.", "Not attempted: $untried."),
+            ).joinToString("\n\n"))
+            refresh()
+        }
+    }
+
+    private fun busy(): Boolean {
+        val busy = groupInProgress || exportInProgress || pendingExport != null
+        if (busy) toast(L.t("Espera a que termine la operación en curso", "Wait for the current operation to finish"))
+        return busy
+    }
+
+    /** Deletes [entries]. Policy and audit work file by file, exactly as in [delete]. */
+    fun deleteAll(entries: List<RemoteEntry>) {
+        val conn = currentConn() ?: return
+        if (entries.isEmpty() || busy()) return
+        /** Audits the attempt and returns true when the policy, read again for each file, forbids it. */
+        fun blocked(entry: RemoteEntry): Boolean {
+            val readOnly = (connection(conn.id) ?: conn).readOnly
+            if (!readOnly && policy.allowDelete) return false
+            audit(AuditAction.DELETE, AuditOutcome.BLOCKED, conn, entry.path, detail = if (readOnly) "read_only" else "policy")
+            return true
+        }
+        if (conn.readOnly || !policy.allowDelete) { entries.forEach(::blocked); toast(BLOCKED); return }
+        runGroup(
+            entries,
+            allDone = if (entries.size == 1) L.t("1 elemento eliminado", "1 item deleted") else L.t("${entries.size} elementos eliminados", "${entries.size} items deleted"),
+            title = L.t("No se ha eliminado todo", "Not everything was deleted"),
+            doneLabel = L.t("Eliminados", "Deleted"), failedLabel = L.t("No se han podido eliminar", "Couldn't delete"),
+        ) { entry, position, stop ->
+            if (blocked(entry)) return@runGroup Result.failure(IllegalStateException(BLOCKED))
+            _transfer.value = Transfer(L.t("Eliminando ${entry.name}", "Deleting ${entry.name}") + position, 0, -1) { stop.set(true) }
+            // For everything but an FTP folder, deleteTree is a plain delete.
+            ioResult { a.sessions.use(conn) { s -> s.deleteTree(entry) { !stop.get() && viewModelScope.isActive } } }
+                .onSuccess { audit(AuditAction.DELETE, AuditOutcome.SUCCESS, conn, entry.path) }
+                .onFailure { audit(AuditAction.DELETE, AuditOutcome.FAILURE, conn, entry.path, detail = detailOf(it)) }
+        }
+    }
+
+    private var pendingDownloads: Pair<SmbConnection, List<RemoteEntry>>? = null
+
+    /** Audits the attempt and returns true when the company forbids taking files out of the app. */
+    private fun exportBlocked(conn: SmbConnection, entry: RemoteEntry): Boolean {
+        val config = a.config.auditSnapshot()
+        if (config.state.policy.allowExport) return false
+        audit(AuditAction.EXPORT_SAVE, AuditOutcome.BLOCKED, conn, entry.path, detail = "allow_export=false", captured = config)
+        return true
+    }
+
+    /** Asks for a phone folder; [finishDownloadAll] continues. Folders can't be downloaded. */
+    fun downloadAll(entries: List<RemoteEntry>) {
+        val conn = currentConn() ?: return
+        if (entries.isEmpty() || entries.any { it.isDirectory } || busy()) return
+        if (!policy.allowExport) { entries.forEach { exportBlocked(conn, it) }; toast(BLOCKED); return }
+        pendingDownloads = conn to entries
+        _effect.value = Effect.PickDownloadFolder
+    }
+
+    /** [tree] is null when the user cancelled the picker: the files stay marked. */
+    fun finishDownloadAll(tree: Uri?) {
+        val (conn, entries) = pendingDownloads ?: return
+        pendingDownloads = null
+        if (tree == null || busy()) return
+        if (!policy.allowExport) { entries.forEach { exportBlocked(conn, it) }; toast(BLOCKED); return }
+        val folder = DownloadFolder(getApplication<Application>().contentResolver, tree)
+        var taken: MutableSet<String>? = null
+        runGroup(
+            entries,
+            allDone = if (entries.size == 1) L.t("1 archivo descargado", "1 file downloaded") else L.t("${entries.size} archivos descargados", "${entries.size} files downloaded"),
+            title = L.t("No se ha descargado todo", "Not everything was downloaded"),
+            doneLabel = L.t("Descargados", "Downloaded"), failedLabel = L.t("No se han podido descargar", "Couldn't download"),
+        ) { entry, position, stop ->
+            if (exportBlocked(conn, entry)) return@runGroup Result.failure(IllegalStateException(BLOCKED))
+            var temporary: File? = null
+            var created: Uri? = null
+            var saved = false
+            try {
+                val staged = stageExport(conn, entry, position, stop) { temporary = it }
+                val target = withContext(io) {
+                    val names = taken ?: folder.takenNames().also { taken = it }
+                    val name = uniqueName(Paths.safeFileName(entry.name), names)
+                    folder.create(name).also { created = it; names += name.lowercase() }
+                }
+                writeStagedExport(staged, target, position, stop).also { saved = it.isSuccess }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                audit(AuditAction.EXPORT_SAVE, AuditOutcome.FAILURE, conn, entry.path, tree.authority.orEmpty(), detail = detailOf(error))
+                Result.failure(error)
+            } finally {
+                withContext(NonCancellable + io) {
+                    temporary?.delete()
+                    if (!saved) created?.let(folder::discard)
+                }
+            }
+        }
+    }
 
     private fun validName(n: String): String = Paths.requireValidName(n)
 
@@ -763,7 +931,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val base = name.substringBeforeLast('.', name); val ext = name.substringAfterLast('.', "")
         var i = 1
         while (true) {
-            val c = if (ext.isEmpty() || base == name) "$name ($i)" else "$base ($i).$ext"
+            val c = if (ext.isEmpty() || base.isEmpty() || base == name) "$name ($i)" else "$base ($i).$ext"
             if (c.lowercase() !in taken) return c
             i++
         }
@@ -821,6 +989,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun detailOf(t: Throwable): String = SmbErrors.map(t).kind.name
+
+    /** Why one file of a group failed. Our own checks carry their message; the rest goes through [SmbErrors]. */
+    private fun reasonOf(t: Throwable): String =
+        if (t is IllegalArgumentException || t is IllegalStateException) SmbErrors.scrub(t.message ?: L.t("Dato no válido", "Invalid value"))
+        else SmbErrors.map(t).userMessage
 
     private fun fail(t: Throwable) {
         if (t is IllegalArgumentException || t is IllegalStateException) { toast(SmbErrors.scrub(t.message ?: L.t("Dato no válido", "Invalid value"))); return }
@@ -1150,5 +1323,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         cancelSignIn(); a.discovery.stop(); a.sessions.closeAll()
     }
 
-    private companion object { val BLOCKED: String get() = L.t("Tu empresa no permite esta acción", "Your organization doesn't allow this action") }
+    private companion object {
+        val BLOCKED: String get() = L.t("Tu empresa no permite esta acción", "Your organization doesn't allow this action")
+        /** Errors of the server or the account, not of one file. */
+        val CONNECTION_ERRORS = setOf(
+            ErrorKind.HOST_NOT_FOUND, ErrorKind.PORT_BLOCKED, ErrorKind.DISCONNECTED, ErrorKind.FTP_DELETE_DISCONNECTED,
+            ErrorKind.AUTH_FAILED, ErrorKind.NO_PASSWORD, ErrorKind.BAD_KEY, ErrorKind.NEEDS_SIGN_IN,
+            ErrorKind.HOST_KEY_MISMATCH, ErrorKind.CERTIFICATE, ErrorKind.ENCRYPTION_UNSUPPORTED,
+        )
+    }
 }
