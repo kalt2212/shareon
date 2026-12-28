@@ -744,7 +744,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             session.delete(entry)
         } else {
             val stop = java.util.concurrent.atomic.AtomicBoolean()
-            val status = Transfer(L.t("Comprobando y borrando carpeta", "Checking and deleting folder"), 0, -1) { stop.set(true) }
+            val status = Transfer(L.t("Comprobando y borrando carpeta", "Checking and deleting folder"), 0, -1, cancel = { stop.set(true) })
             _transfer.value = status
             try {
                 session.deleteTree(entry) { !stop.get() && viewModelScope.isActive }
@@ -863,7 +863,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             doneLabel = L.t("Eliminados", "Deleted"), failedLabel = L.t("No se han podido eliminar", "Couldn't delete"),
         ) { entry, position, stop ->
             if (blocked(entry)) return@runGroup Result.failure(IllegalStateException(BLOCKED))
-            _transfer.value = Transfer(L.t("Eliminando ${entry.name}", "Deleting ${entry.name}") + position, 0, -1) { stop.set(true) }
+            _transfer.value = Transfer(L.t("Eliminando ${entry.name}", "Deleting ${entry.name}") + position, 0, -1, cancel = { stop.set(true) })
             // For everything but an FTP folder, deleteTree is a plain delete.
             ioResult { a.sessions.use(conn) { s -> s.deleteTree(entry) { !stop.get() && viewModelScope.isActive } } }
                 .onSuccess { audit(AuditAction.DELETE, AuditOutcome.SUCCESS, conn, entry.path) }
