@@ -13,11 +13,15 @@ enum class ErrorKind {
     HOST_KEY_MISMATCH, CERTIFICATE, BAD_KEY, NEEDS_SIGN_IN, SIZE_UNAVAILABLE, SIZE_MISMATCH, SYNC_CONFLICT, FTP_UNSAFE_TARGET, FTP_RENAME_UNCERTAIN, FTP_TRANSFER_INTERRUPTED,
     FTP_NAME_UNSUPPORTED, FTP_LIST_INCOMPLETE, FTP_DELETE_CANCELLED, FTP_DELETE_DISCONNECTED,
     FTP_LINK, FTP_UNVERIFIED, FTP_DELETE_BLOCKED, FTP_DELETE_INTERRUPTED, FTP_SYNC_INCOMPLETE,
-    EXPORT_EMPTY, EXPORT_CLEARED, EXPORT_INCOMPLETE, UNKNOWN
+    EXPORT_EMPTY, EXPORT_CLEARED, EXPORT_INCOMPLETE, S3_REGION_MISMATCH, UNKNOWN
 }
 
 /** An error already translated for the user (UI language, see [L]). */
-class SmbError(val kind: ErrorKind, userMessage: String, technical: String, cause: Throwable? = null) :
+class SmbError(
+    val kind: ErrorKind, userMessage: String, technical: String, cause: Throwable? = null,
+    /** Only for [ErrorKind.S3_REGION_MISMATCH]: the region the server expects, already validated (see [SmbErrors.s3Region]). */
+    val s3Region: String? = null,
+) :
     Exception(SmbErrors.scrub(userMessage), cause) {
     val userMessage: String = SmbErrors.scrub(userMessage)
     val technical: String = SmbErrors.scrub(technical).take(600)
@@ -66,8 +70,20 @@ object SmbErrors {
         ErrorKind.EXPORT_EMPTY -> L.t("No se ha guardado nada. El documento está vacío.", "Nothing was saved. The document is empty.")
         ErrorKind.EXPORT_CLEARED -> L.t("El documento quedó vacío. Si tenía contenido, ShareOn no puede recuperarlo.", "The document is now empty. If it had any content, ShareOn can’t recover it.")
         ErrorKind.EXPORT_INCOMPLETE -> L.t("No se pudo guardar el archivo. El documento puede estar incompleto.", "The file couldn’t be saved. The document may be incomplete.")
+        ErrorKind.S3_REGION_MISMATCH -> s3RegionMessage(null)
         ErrorKind.UNKNOWN -> L.t("No se ha podido completar la operación.", "The operation couldn't be completed.")
     }
+
+    private val s3RegionName = Regex("[a-z0-9]+(?:-[a-z0-9]+)*")
+
+    /** The region named by a server, or null when the text does not look like one: peer text is never shown as is. */
+    fun s3Region(raw: String?): String? = raw?.trim()?.takeIf { it.length in 2..40 && s3RegionName.matches(it) }
+
+    /** @param region a value returned by [s3Region]. */
+    fun s3RegionMessage(region: String?): String =
+        L.t("La región de esta conexión no coincide con la del almacenamiento S3.", "This connection's region doesn't match the S3 storage.") +
+            (region?.let { L.t(" La correcta es $it.", " The correct region is $it.") } ?: "") +
+            L.t(" Edita la conexión y pon el servidor y la región que corresponden.", " Edit the connection and set the matching server and region.")
 
     fun of(kind: ErrorKind, technical: String, cause: Throwable? = null) = SmbError(kind, message(kind), technical, cause)
 
