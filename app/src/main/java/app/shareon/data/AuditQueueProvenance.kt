@@ -46,9 +46,10 @@ private val syncSummary = Regex(
 /** Older writers stored "KIND: technical" or an arbitrary exception message. */
 private fun AuditEvent.safeDetail(): String {
     if (outcome != AuditOutcome.FAILURE) return detail
-    // These failures describe a completed sync or a local viewer outcome, not exception text.
+    // These failures describe a completed sync, a local viewer outcome or a cancellation, not exception text.
     if (action == AuditAction.SYNC && syncSummary.matches(detail)) return detail
     if (action == AuditAction.EXPORT_OPEN_WITH && (detail == "no_viewer" || detail == "saved_copy_unavailable")) return detail
+    if (action == AuditAction.EXPORT_SAVE && detail == "cancelled") return detail
     val code = detail.substringBefore(": ")
     return ErrorKind.entries.firstOrNull { it.name == code }?.name ?: ErrorKind.UNKNOWN.name
 }
