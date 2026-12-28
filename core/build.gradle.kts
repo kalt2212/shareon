@@ -22,7 +22,7 @@ dependencies {
     api("com.squareup.okhttp3:okhttp:4.12.1")
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    testImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.1.21")
     testRuntimeOnly("org.slf4j:slf4j-nop:2.0.17")
 }
