@@ -1,6 +1,6 @@
 # Contributing to Shareon
 
-Thanks for looking. Issues and pull requests get a first answer within one working day.
+Thanks for looking. We answer issues and pull requests as soon as possible.
 
 ## Set up
 

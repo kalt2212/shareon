@@ -3,7 +3,7 @@
 # Requiere macOS (sips) y cwebp (brew install webp). Después: npm run build.
 #
 # media-src/social-preview-masked.png es docs/media/social-preview.png con la línea
-# «github.com/kalt2212/shareon» tapada (el repositorio es privado y el enlace daría 404).
+# «github.com/kalt2212/shareon» tapada.
 # Se obtuvo renderizando media-src/mask.html (con sp.png = docs/media/social-preview.png
 # en la misma carpeta) en Chrome sin interfaz a 1280x640:
 #   chrome-headless-shell --hide-scrollbars --window-size=1280,640 \

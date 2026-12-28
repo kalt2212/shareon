@@ -21,7 +21,7 @@ git clone https://github.com/kalt2212/shareon.git && cd shareon && ./gradlew :ap
 Then open Shareon and add a connection. To configure cloud providers (Dropbox, Google Drive, OneDrive, Box), register your own OAuth apps as explained below. Copy [oauth.properties.example](oauth.properties.example) to `oauth.properties` in the project root and edit the local copy. Git ignores `oauth.properties`. Run `./gradlew :app:installDebug` again to install the app with the updated settings.
 
 - [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
-- License: [MIT](LICENSE)
+- License: [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Audit privacy
 
