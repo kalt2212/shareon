@@ -13,11 +13,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -59,6 +64,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -72,6 +78,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -123,6 +130,10 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
 
     val folderName = Paths.name(st.path).ifEmpty { conn.name }
     val showFab = canWrite && (p.allowUpload || p.allowCreateFolder)
+
+    // ADR-113: in landscape the three-button bar takes one side of the screen. TopAppBar already avoids it; Scaffold
+    // (Material 3 1.3) does not do it for the floating button or for the rest of the header.
+    val clearOfSideBars = Modifier.windowInsetsPadding(ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal))
 
     Scaffold(
         topBar = {
@@ -191,15 +202,15 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
                         selected = true, onClick = { typeFilter = null },
                         label = { Text(L.t("Tipo: ", "Type: ") + t.label()) },
                         trailingIcon = { Icon(Icons.Filled.Close, contentDescription = L.t("Quitar filtro", "Clear filter")) },
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = clearOfSideBars.padding(horizontal = 16.dp),
                     )
                 }
                 st.error?.takeIf { it.kind == ErrorKind.FTP_LIST_INCOMPLETE }?.let { warning ->
                     Text(warning.userMessage, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                        modifier = clearOfSideBars.padding(horizontal = 16.dp, vertical = 4.dp))
                 }
                 transfer?.let { t ->
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    Column(clearOfSideBars.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                         Text(t.label + (if (t.done > 0 || t.total > 0) " · ${Fmt.size(t.done)}" else "") +
                             (if (t.total > 0) L.t(" de ${Fmt.size(t.total)}", " of ${Fmt.size(t.total)}") else ""), style = MaterialTheme.typography.bodySmall)
                         t.cancel?.let { cancel -> TextButton(onClick = cancel) { Text(L.t("Cancelar", "Cancel")) } }
@@ -210,7 +221,7 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
             }
         },
         floatingActionButton = {
-            if (showFab) Box {
+            if (showFab) Box(clearOfSideBars) {
                 FloatingActionButton(onClick = { addMenu = true }) { Icon(Icons.Filled.Add, contentDescription = L.t("Añadir", "Add")) }
                 DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                     if (p.allowUpload) {
@@ -225,13 +236,16 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
             }
         },
     ) { pad ->
-        PullToRefreshBox(isRefreshing = st.loading, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize().padding(top = pad.calculateTopPadding())) {
+        val direction = LocalLayoutDirection.current
+        // The bottom inset goes inside the list, so rows still scroll behind a bar at the bottom.
+        val listArea = Modifier.fillMaxSize().padding(start = pad.calculateStartPadding(direction), top = pad.calculateTopPadding(), end = pad.calculateEndPadding(direction))
+        PullToRefreshBox(isRefreshing = st.loading, onRefresh = { vm.refresh() }, modifier = listArea) {
             val err = st.error
             when {
                 err?.kind == ErrorKind.FTP_LIST_INCOMPLETE && st.entries.isEmpty() -> Unit
                 err != null && st.entries.isEmpty() -> ErrorState(err.withSupport(p.supportMessage), onRetry = vm::refresh, onDiag = { vm.runDiagnostics(conn); vm.push(Screen.Diagnostics) })
                 !st.loading && shown.isEmpty() -> EmptyFolder(st.query.isNotBlank(), typeFilter, onClear = { typeFilter = null })
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp + pad.calculateBottomPadding())) {
                     items(shown, key = { it.path }) { e ->
                         if (e.typeProblem != null) {
                             ListItem(

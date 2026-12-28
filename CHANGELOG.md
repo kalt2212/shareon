@@ -2,6 +2,11 @@
 
 What changes for users and IT admins in each version. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow `versionName` in `app/build.gradle.kts`.
 
+## Unreleased
+
+### Fixed
+- In landscape with three-button navigation, the system bar no longer covers the menu of each file or the add button inside a folder.
+
 ## 1.4.0
 
 versionCode 7.
