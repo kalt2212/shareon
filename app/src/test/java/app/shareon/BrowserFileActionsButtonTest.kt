@@ -66,7 +66,7 @@ import java.time.Duration
 import java.util.concurrent.Executor
 
 /**
- * ADR-36: the visible ⋮ button on file rows opens the same action sheet as the long press.
+ * ADR-36: the visible ⋮ button on each row opens its action sheet.
  * Renders the real BrowserScreen and acts only through its semantics tree (what TalkBack uses).
  * The sheet lives in its own window, so [sheetTexts] reads only non-activity windows and never the rows behind it.
  */
@@ -222,22 +222,6 @@ class BrowserFileActionsButtonTest {
         assertEquals(0, session.downloads)
     }
 
-    private fun longPressOpensSheet(spanish: Boolean) {
-        render(spanish)
-        val r = row("B.txt")
-        assertEquals(if (spanish) "Acciones" else "Actions", r.config[SemanticsActions.OnLongClick].label)
-        assertTrue(sheetTexts().isEmpty())
-        assertTrue(checkNotNull(r.config[SemanticsActions.OnLongClick].action).invoke())
-        settle()
-        val sheet = sheetTexts()
-        assertTrue("sheet=$sheet", "B.txt" in sheet)
-        assertTrue("sheet=$sheet", (if (spanish) "Información" else "Info") in sheet)
-        drain()
-        assertEquals(0, session.downloads)
-    }
-    @Test fun rowLongPress_opensSheet_withLabel_es() = longPressOpensSheet(true)
-    @Test fun rowLongPress_opensSheet_withLabel_en() = longPressOpensSheet(false)
-
     // ---- T2: the new button --------------------------------------------------------------------
 
     private fun buttonPerFile(spanish: Boolean) {
@@ -267,10 +251,16 @@ class BrowserFileActionsButtonTest {
         waitUntil { session.downloads == 1 && vm.stack.value.last() is Screen.Preview }
     }
 
-    @Test fun folderRow_hasNoActionsButton() {
-        render(spanish = true)
-        assertEquals(3, actionsButtons().size)
-        assertTrue(actionsButtons().none { d -> descriptions(d).any { it.startsWith("Acciones de «Docs") } })
+    /** ADR-121: the long press now marks rows, so ⋮ is the only way to a folder's own actions. */
+    @Test fun folderRow_hasActionsButton() {
+        val vm = render(spanish = true)
+        assertEquals(4, actionsButtons().size)
+        click(actionsButton("Docs"))
+        settle()
+        val sheet = sheetTexts()
+        assertTrue("sheet=$sheet", "Docs" in sheet && "Renombrar" in sheet && "Eliminar" in sheet)
+        assertFalse("sheet=$sheet", "Descargar en el dispositivo" in sheet)
+        assertEquals("the button must not enter the folder", "", vm.browser.value.path)
     }
 
     private fun sheetFromButton(allowExport: Boolean): List<String> {

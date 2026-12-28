@@ -261,7 +261,7 @@ La auditoría también incluye las conexiones propias del empleado, permitidas p
 
 ## Pantallas
 
-Conexiones · Navegador (ordenar, buscar, favoritos, subir archivo/foto, nueva carpeta, renombrar, eliminar) ·
+Conexiones · Navegador (ordenar, buscar, favoritos, subir archivo/foto, nueva carpeta, renombrar, eliminar, marcar varios para descargar o borrar) ·
 Vista previa de imagen, texto y PDF · Contraseña · Editor con "Probar conexión" · Diagnóstico paso a paso ·
 Bloqueo con biometría o PIN · Archivos sin conexión.
 

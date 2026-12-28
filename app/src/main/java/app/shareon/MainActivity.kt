@@ -159,6 +159,11 @@ class MainActivity : FragmentActivity() {
         vm.finishDownloadTo(uri)
     }
 
+    /** Registered here and not in the browser screen, which is gone while the app lock is showing. */
+    private val downloadFolder = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
+        vm.finishDownloadAll(uri)
+    }
+
     private fun pickExportDestination(name: String) {
         val config = (application as ShareonApp).config.auditSnapshot()
         if (!config.state.policy.allowExport || vm.locked.value) {
@@ -184,6 +189,14 @@ class MainActivity : FragmentActivity() {
                 if (e.oauthAttempt != null && !vm.isBrowserAttemptCurrent(e.oauthAttempt)) return
                 try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(e.url))) }
                 catch (_: ActivityNotFoundException) { vm.toast(L.t("No hay ningún navegador instalado", "No browser installed")) }
+                return
+            }
+            // The policy is checked before asking and again for each file (see finishDownloadAll).
+            AppViewModel.Effect.PickDownloadFolder -> {
+                runCatching { downloadFolder.launch(null) }.onFailure {
+                    vm.finishDownloadAll(null)
+                    vm.toast(L.t("No se puede abrir el selector de archivos", "Can't open the file picker"))
+                }
                 return
             }
             is AppViewModel.Effect.GoogleAuthorize -> {
