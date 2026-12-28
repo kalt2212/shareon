@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shareon privacy: what the app stores and where it connects</title>
+<meta name="description" content="What Shareon stores on your device, which servers it connects to and what your organisation can see if it manages the app with an MDM. No analytics or ads in the app.">
+<link rel="canonical" href="https://shareon.securecontacts.app/en/privacy">
+<link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/privacidad">
+<link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/privacy">
+<link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/privacidad">
+<meta name="theme-color" content="#09273a">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Shareon">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:url" content="https://shareon.securecontacts.app/en/privacy">
+<meta property="og:title" content="Shareon privacy: what the app stores and where it connects">
+<meta property="og:description" content="What Shareon stores on your device, which servers it connects to and what your organisation can see if it manages the app with an MDM. No analytics or ads in the app.">
+<meta property="og:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shareon: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shareon privacy: what the app stores and where it connects">
+<meta name="twitter:description" content="What Shareon stores on your device, which servers it connects to and what your organisation can see if it manages the app with an MDM. No analytics or ads in the app.">
+<meta name="twitter:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shareon.securecontacts.app/#organization","name":"Shareon","url":"https://shareon.securecontacts.app/","logo":"https://shareon.securecontacts.app/icon-192.png"},{"@type":"WebSite","@id":"https://shareon.securecontacts.app/#website","url":"https://shareon.securecontacts.app/","name":"Shareon","inLanguage":["es","en"],"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"SoftwareApplication","@id":"https://shareon.securecontacts.app/#app","name":"Shareon","operatingSystem":"Android","applicationCategory":"BusinessApplication","softwareVersion":"1.3.1","softwareRequirements":"Android 8.0+","inLanguage":["es","en"],"image":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","url":"https://shareon.securecontacts.app/","description":"Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.","publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"WebPage","@id":"https://shareon.securecontacts.app/en/privacy#page","url":"https://shareon.securecontacts.app/en/privacy","name":"Shareon privacy: what the app stores and where it connects","description":"What Shareon stores on your device, which servers it connects to and what your organisation can see if it manages the app with an MDM. No analytics or ads in the app.","inLanguage":"en","isPartOf":{"@id":"https://shareon.securecontacts.app/#website"},"about":{"@id":"https://shareon.securecontacts.app/#app"},"primaryImageOfPage":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","dateModified":"2026-12-23"},{"@type":"BreadcrumbList","@id":"https://shareon.securecontacts.app/en/privacy#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shareon.securecontacts.app/en/"},{"@type":"ListItem","position":2,"name":"Privacy","item":"https://shareon.securecontacts.app/en/privacy"}]}]}</script>
+<style>:root{--navy:#09273a;--navy-2:#0f3550;--teal:#00796b;--teal-dark:#00695c;--teal-soft:#e0f2ef;--ink:#13232f;--muted:#44525d;--line:#d5dde3;--bg:#fff;--bg-2:#f4f7f9;--focus:#e85d04;--warn-bg:#fff4e0;--warn-line:#c77700}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--teal-dark);text-underline-offset:.15em}
+a:hover{color:var(--navy)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+img{max-width:100%;height:auto}
+.skip{position:absolute;left:8px;top:-60px;z-index:10;background:#fff;color:var(--navy);padding:10px 16px;border-radius:6px;font-weight:600}
+.skip:focus{top:8px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--navy);color:#fff}
+.site-head .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem;margin-right:auto}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand:hover{color:#fff}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 4px}
+.nav a,.lang a{display:inline-block;color:#d7f0ec;text-decoration:none;padding:10px 10px;border-radius:6px;font-size:.95rem;min-height:44px}
+.nav a:hover,.lang a:hover{background:var(--navy-2);color:#fff}
+.nav a[aria-current=page]{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
+.lang a{border:1px solid #5d8197}
+.site-head :focus-visible{outline-color:#ffc96b}
+main{display:block;padding-bottom:48px}
+.hero{background:var(--navy);color:#e8f6f4;padding:28px 0 44px}
+.hero h1{color:#fff}
+.hero p{max-width:46rem}
+.hero .lead{font-size:1.2rem;color:#e8f6f4}
+.hero a:not(.btn){color:#a9e6dc}
+.hero :focus-visible{outline-color:#ffc96b}
+h1{font-size:clamp(1.8rem,4.6vw,2.7rem);line-height:1.15;margin:.4em 0 .4em;letter-spacing:-.01em}
+h2{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.25;margin:2.2em 0 .6em}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+.page-head{background:var(--bg-2);border-bottom:1px solid var(--line);padding:20px 0 24px}
+.page-head p{color:var(--muted);max-width:46rem;margin:0}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:.9rem;color:var(--muted)}
+.crumbs li+li::before{content:"›";margin-right:6px}
+.badge{display:inline-block;background:#ffd166;color:#3d2c00;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+.btn{display:inline-block;background:#ffd166;color:#2b2000;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:8px;min-height:48px}
+.btn:hover{background:#ffe29a;color:#2b2000}
+.btn-alt{background:transparent;color:#fff;border:2px solid #a9e6dc}
+.btn-alt:hover{background:var(--navy-2);color:#fff}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 8px}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn-line);padding:12px 16px;border-radius:4px;margin:20px 0}
+.note p{margin:.3em 0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.card h3{margin-top:0}
+.card p{margin:.4em 0}
+.figure{margin:32px 0}
+.figure img{display:block;border-radius:10px;border:1px solid var(--line)}
+.figure figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+thead th{background:var(--bg-2)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--bg-2);padding:.1em .3em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#0c1d2a;color:#e6f1f6;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.toc{background:var(--bg-2);border-radius:8px;padding:12px 18px;margin:20px 0}
+.toc ul{margin:.3em 0;padding-left:1.2em}
+.faq dt{font-weight:700;margin-top:1.2em}
+.faq dd{margin:.3em 0 0}
+.muted{color:var(--muted)}
+.site-foot{background:var(--bg-2);border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;padding:28px 0}
+.site-foot ul{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.site-foot a{display:inline-block;padding:6px 0}
+.site-foot p{margin:.4em 0}
+@media (min-width:860px){.hero{padding:40px 0 56px}.two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.help-form{max-width:40rem;margin:16px 0 8px}
+.field{margin:0 0 20px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field input[type=text],.field input[type=email],.field select,.field textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid #6b7a86;border-radius:6px;padding:10px 12px;min-height:48px}
+.field textarea{resize:vertical;min-height:10rem}
+.field [aria-invalid=true]{border-color:#b3261e}
+.field-check{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.field-check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--teal-dark)}
+.field-check label{font-weight:400;margin:0}
+.field-check .field-error{grid-column:1/-1}
+.hint{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+.req{color:#b3261e;font-weight:700}
+.field-error{color:#b3261e;font-weight:600;margin:6px 0 0}
+.error-summary{border:3px solid #b3261e;border-radius:8px;padding:12px 18px;margin:16px 0;max-width:40rem}
+.error-summary h2{font-size:1.2rem;margin:.2em 0 .4em}
+.error-summary a{color:#b3261e;font-weight:600}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.turnstile{margin:0 0 20px;min-height:65px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
+<script src="/assets/analytics-consent.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/en/"><img src="/assets/logo-64-805a880a.webp" width="32" height="32" alt="">Shareon</a>
+<nav class="nav" aria-label="Main"><ul><li><a href="/en/">Home</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security">Security</a></li><li><a href="/en/protocols">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy" aria-current="page">Privacy</a></li></ul></nav>
+<div class="lang"><a href="/privacidad" hreflang="es" lang="es">Español</a></div>
+</div></header>
+<main id="contenido" tabindex="-1">
+<div class="page-head"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Privacy</li></ol></nav>
+<h1>Privacy</h1>
+<p>What Shareon stores, where it connects and what your organisation can see. This page describes what the app's code does as of 2026-12-22.</p>
+</div></div>
+<div class="wrap">
+
+<h2>Summary</h2>
+<ul>
+  <li>Shareon has no user accounts of its own and no servers of its own that your files pass through.</li>
+  <li>The app's dependencies include no analytics, advertising or crash-reporting SDK.</li>
+  <li>Your connection details stay on the device, with secrets encrypted.</li>
+  <li>If your organisation manages the app and turns on audit, it receives a log of your actions.</li>
+</ul>
+
+<h2>What the app stores on your device</h2>
+<ul>
+  <li><strong>Connections</strong>: server, folder, user name and options, plus your favourites and hidden connections.</li>
+  <li><strong>Secrets</strong>: passwords, SSH private keys, S3 access keys and Dropbox, Google Drive, OneDrive or Box tokens, encrypted with AES-256-GCM and an Android Keystore key.</li>
+  <li><strong>Offline files and previews</strong>, in the app's private storage.</li>
+  <li><strong>Sync state</strong>: sizes, dates and a fingerprint of each synced folder's configuration (no passwords, keys or tokens).</li>
+  <li><strong>SSH fingerprints</strong> remembered for SFTP servers.</li>
+  <li><strong>Audit queue</strong>, only if your organisation turns it on (see below).</li>
+</ul>
+<p>This data is excluded from Android backup and from transfer to another device.</p>
+
+<h2>Where it connects</h2>
+<ul>
+  <li>To the servers that you or your organisation configure (SMB, SFTP, FTPS, FTP, WebDAV, S3). Files travel directly between the device and that server.</li>
+  <li>To Dropbox, Google Drive, OneDrive or Box only if you connect that account. You sign in on the provider's page; the app stores the access token.</li>
+  <li>To your organisation's audit collector (SIEM), only if it sets <code>audit_endpoint</code>.</li>
+</ul>
+
+<h2>If your organisation manages the app</h2>
+<ul>
+  <li>Its MDM can send connections (including passwords or keys, which its administrators can see) and restrictions.</li>
+  <li>It can send your name, email, device name and serial number to fill configuration variables.</li>
+  <li>With audit on, every action (connect, open, upload, rename, delete, export, sync…) is sent to its SIEM with user, email, device, serial number, connection, server, path (or its hash), size and outcome.</li>
+  <li>The app reports the status of its configuration and audit delivery to the MDM console.</li>
+</ul>
+
+<h2>Android permissions</h2>
+<p>Full list of permissions the app declares (merged manifest of the published build):</p>
+<ul>
+  <li><strong>Internet</strong> (<code>INTERNET</code>): to connect to your servers and accounts.</li>
+  <li><strong>Network state</strong> (<code>ACCESS_NETWORK_STATE</code>): so periodic sync waits for an unmetered network (Wi‑Fi) and audit sending waits for a connection.</li>
+  <li><strong>Keep device awake</strong> (<code>WAKE_LOCK</code>): so a background job can finish without the device sleeping halfway through.</li>
+  <li><strong>Run at startup</strong> (<code>RECEIVE_BOOT_COMPLETED</code>): to reschedule periodic sync and pending audit sends after the device restarts.</li>
+  <li><strong>Biometrics</strong> (<code>USE_BIOMETRIC</code>): for the optional app lock. The system performs the check; the app never receives your fingerprint or face.</li>
+  <li><strong>Fingerprint</strong> (<code>USE_FINGERPRINT</code>): the same as above, for older Android versions.</li>
+  <li><strong>Internal app permission</strong> (<code>app.shareon.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code>): added by the AndroidX library so only the app itself can signal its internal receivers. It gives no access to your data and you are never asked for it.</li>
+</ul>
+<p>The three network and background permissions are declared by WorkManager, the Android library that runs scheduled sync. The app does not request <code>FOREGROUND_SERVICE</code>: it is explicitly removed from the manifest. It does not ask for contacts, location, camera, microphone, notifications or storage.</p>
+
+<h2>Deleting your data</h2>
+<p>Deleting a connection removes its password, private key, tokens, sync state, local settings and offline files. Uninstalling the app removes everything it stores. Files you saved yourself outside the app are not touched.</p>
+
+<h2>This website</h2>
+<p>The Android app still has no analytics, advertising or crash-reporting SDK; the following applies only to this website, served by Cloudflare Workers.</p>
+<p>DataBuddy visit analytics (Free plan) is <strong>disabled by default</strong>: there is no DataBuddy tag in the HTML and the script is loaded only after you choose «Accept» in the consent notice. The legal basis for processing is your <strong>consent</strong> (Art. 6.1.a GDPR); you can withdraw it at any time with the permanent «Withdraw analytics consent» button present on every page except the help form and its confirmation pages, where neither the notice nor analytics is loaded or shown. If Global Privacy Control (GPC) is active in your browser, the script is never loaded.</p>
+<p>To remember your choice, we store the key <code>shareon_analytics_consent</code> in <code>localStorage</code> with the value <code>accept</code> or <code>reject</code>; if you accept, the DataBuddy script additionally stores a random visitor ID in <code>localStorage</code> (key <code>did</code>) and a session ID in <code>sessionStorage</code> (key <code>did_session</code>). When you reject or withdraw consent, in addition to <code>shareon_analytics_consent</code>, the browser keeps the marks <code>databuddy_opt_out="true"</code> and <code>databuddy_disabled="true"</code> to stop measurement in other tabs too, and <code>did</code> and the <code>did_*</code> keys are cleared from <code>localStorage</code> and <code>sessionStorage</code>. At ingestion, a hash with a daily rotating salt is applied to the visitor identifier, not to the session identifier. Without accepting, or with GPC, no <code>did</code> is created and no requests are made to <code>cdn.databuddy.cc</code> or <code>basket.databuddy.cc</code>.</p>
+<p>After acceptance, the script loads from <code>https://cdn.databuddy.cc/databuddy.2026-12-21.1.js</code> (pinned version with an SRI hash) and sends events to <code>https://basket.databuddy.cc</code>: page, title, referrer, language, timezone, viewport size, time on page and scrolling, outgoing links (including link text), Web Vitals, and <code>utm_*</code> attribution parameters, which are sent as properties. <code>data-strip-params</code> removes only the eight ad-click identifiers <code>gclid</code>, <code>gbraid</code>, <code>wbraid</code>, <code>fbclid</code>, <code>msclkid</code>, <code>ttclid</code>, <code>twclid</code> and <code>li_fat_id</code>; <code>data-track-interactions="false"</code> turns off rage and dead clicks and abandoned forms. The IP address is used for request delivery, security checks and an approximate location (country, region and city), and is not stored in standard analytics event records.</p>
+<p>DataBuddy acts as a processor and keeps most data indefinitely while the account is active; there are providers outside the EU, including Axiom in the United States for request logs and Cloudflare and Bunny.net on a global network (details in DataBuddy's <a href="https://www.databuddy.cc/data-policy">data policy</a> and <a href="https://www.databuddy.cc/privacy">privacy policy</a>). When you withdraw consent with the permanent button, the loader invokes DataBuddy's opt-out, clears the local identifier and stops measuring, but sends a final opt-out notification with the identifier to DataBuddy and does not delete data already collected on its servers. To exercise your rights or request deletion of that data, use the <a href="/en/help">help form</a>.</p>
+<p>In addition, Cloudflare Turnstile is loaded only on the <a href="/en/help">help form</a> page for spam protection (see below). There are no other third-party scripts or fonts.</p>
+
+<h2 id="help-form">Help form</h2>
+<ul>
+  <li><strong>What it collects</strong>: your name (optional), the email address where you want the reply, the topic you choose and your message.</li>
+  <li><strong>What for</strong>: only to read your request and reply to you. It is not used for advertising or added to any list.</li>
+  <li><strong>Where it goes</strong>: this website's server (Cloudflare Workers) sends it by email, through Cloudflare Email Routing, to the Shareon team. The website does not store it in any database. Your email address is set as the reply-to address so we can answer you.</li>
+  <li><strong>Spam protection</strong>: sending is protected by Cloudflare Turnstile, which loads a Cloudflare script on that page and analyses browser signals to tell people from automated programs. Cloudflare handles that data under its <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy notice</a>. To limit repeated submissions, the server uses your IP address temporarily, without storing it.</li>
+  <li><strong>Legal basis</strong>: your consent, which you give with the form's checkbox. You can withdraw it by asking us to delete your request.</li>
+  <li><strong>How long</strong>: the email is kept for as long as needed to handle your request.</li>
+  <li><strong>Your rights</strong>: you can ask for access to, correction or deletion of your data by writing through the same form or replying to the email you receive.</li>
+</ul>
+
+<h2 id="controller">Controller and contact</h2>
+<p>Data controller: <span data-nosnippet>Adrian Martinez Garcia</span>, developer of ShareOn, acting in a personal capacity. For privacy questions or to exercise your rights, use the <a href="/en/help">help form</a>.</p>
+
+<h2 id="complaints">Complaints</h2>
+<p>If you believe that the processing of your personal data infringes the GDPR, you can lodge a complaint with a supervisory authority, without prejudice to any other remedy. In particular, you can contact the authority in the Member State where you usually live, where you work, or where the alleged infringement took place. If the Spanish Data Protection Agency (AEPD) is the relevant authority, see its <a href="https://www.aepd.es/preguntas-frecuentes/13-reclamaciones/FAQ-1301-como-puedo-interponer-una-reclamacion-si-han-vulnerado-mis-datos-de-caracter-personal" hreflang="es">guide to lodging a complaint</a> (in Spanish).</p>
+
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<nav aria-label="Footer"><ul><li><a href="/en/">Home</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security">Security</a></li><li><a href="/en/protocols">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></nav>
+<p>Shareon 1.3.1 is in Production on Google Play. Package <code>app.shareon</code>.</p>
+<p>A question or a problem? Use the <a href="/en/help">help form</a>.</p>
+<p>Content checked against the repository on 2026-12-22.</p>
+</div></footer>
+</body>
+</html>

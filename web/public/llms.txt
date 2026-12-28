@@ -1,0 +1,24 @@
+# Shareon
+
+> Shareon es una app para Android que abre y sincroniza archivos por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. IT la configura con Android Enterprise. En Google Play.
+> Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.
+
+Datos clave / Key facts:
+
+- App para Android 8.0+ (paquete app.shareon). Android 8.0+ app (package app.shareon).
+- Protocolos / Protocols: SMB 3, SFTP, FTPS, FTP, WebDAV, S3. Cuentas / Accounts: Dropbox, Google Drive, OneDrive, Box (requieren apps OAuth registradas / require registered OAuth apps).
+- Estado: versión 1.3.1 en Producción de Google Play. Status: version 1.3.1 in Production on Google Play. https://play.google.com/store/apps/details?id=app.shareon
+- Administrable con configuración gestionada de Android Enterprise (39 claves). Manageable through Android Enterprise managed configuration (39 keys).
+- La entrega de la configuración desde una consola EMM real no se ha probado todavía. Delivery of the configuration from a real EMM console has not been tested yet.
+- Sin analítica ni publicidad en la app; sin servidores propios por los que pasen los archivos. No analytics or ads in the app; no own servers that files pass through.
+- Contacto y ayuda / Contact and help: https://shareon.securecontacts.app/ayuda · https://shareon.securecontacts.app/en/help (formulario, sin correo público / form, no public email)
+
+## Páginas / Pages
+
+- [Inicio](https://shareon.securecontacts.app/) · [Home](https://shareon.securecontacts.app/en/)
+- [Para IT](https://shareon.securecontacts.app/para-it) · [For IT](https://shareon.securecontacts.app/en/for-it): claves de configuración gestionada, auditoría SIEM / managed configuration keys, SIEM audit.
+- [Seguridad](https://shareon.securecontacts.app/seguridad) · [Security](https://shareon.securecontacts.app/en/security)
+- [Protocolos](https://shareon.securecontacts.app/protocolos) · [Protocols](https://shareon.securecontacts.app/en/protocols)
+- [Cambios](https://shareon.securecontacts.app/cambios) · [Changelog](https://shareon.securecontacts.app/en/changelog)
+- [Privacidad](https://shareon.securecontacts.app/privacidad) · [Privacy](https://shareon.securecontacts.app/en/privacy)
+- [Ayuda](https://shareon.securecontacts.app/ayuda) · [Help](https://shareon.securecontacts.app/en/help): formulario de ayuda (problemas con la app, otras consultas) / help form (app problems, other questions).

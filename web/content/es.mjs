@@ -1,0 +1,561 @@
+// Contenido en español (idioma principal). Todo sale del repositorio: README.md,
+// CHANGELOG.md, SECURITY.md, whatsnew/ y, donde se indica, del código de la app.
+// No añadir afirmaciones que no estén respaldadas ahí.
+import { PACKAGE, PLAY_URL, VERSION, MIN_ANDROID, LAST_REVIEWED } from "../site.config.mjs";
+import { table } from "./helpers.mjs";
+import { controllerSpan } from "./controller.mjs";
+
+export const ui = {
+  lang: "es",
+  locale: "es_ES",
+  skip: "Saltar al contenido",
+  navLabel: "Principal",
+  langSwitch: "English",
+  home: "Inicio",
+  crumbsLabel: "Ruta de navegación",
+  footerStatus: `Shareon ${VERSION} está en Producción de Google Play. Paquete <code>${PACKAGE}</code>.`,
+  footerContact: `¿Una duda o un problema? Usa el <a href="/ayuda">formulario de ayuda</a>.`,
+  footerReviewed: `Contenido revisado frente al repositorio el ${LAST_REVIEWED}.`,
+  footerNav: "Pie de página",
+  imgLogoAlt: "",
+};
+
+export const pages = [
+  {
+    id: "home",
+    path: "/",
+    updated: "2026-12-18",
+    nav: "Inicio",
+    title: "Shareon: archivos SMB 3, SFTP, FTPS, WebDAV y S3 en Android, gestionables por MDM",
+    description:
+      "Shareon es una app para Android que abre y sincroniza archivos por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. IT la configura con Android Enterprise. En Google Play.",
+    hero: true,
+    h1: "Tus archivos de SMB 3, SFTP, FTPS, FTP, WebDAV y S3, en una sola app de Android",
+    intro: `<p class="lead">Shareon es un cliente de archivos remotos para Android. Cada persona añade sus conexiones, o el equipo de IT las envía y las bloquea desde su MDM con la configuración gestionada de Android Enterprise.</p>
+<p><span class="badge">En Google Play</span> La versión ${VERSION} está publicada en Producción de Google Play.</p>
+<div class="cta-row"><a class="btn" href="${PLAY_URL}">Ver en Google Play</a><a class="btn btn-alt" href="/para-it">Para IT: configuración gestionada</a></div>`,
+    body: `
+<h2>Qué hace</h2>
+<div class="grid">
+  <div class="card"><h3>Seis protocolos</h3><p>SMB 3 (Azure Files, NAS, Windows), SFTP con contraseña o clave, FTPS, FTP, WebDAV (Nextcloud, ownCloud, Synology…) y S3 (AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2). <a href="/protocolos">Detalles por protocolo</a>.</p></div>
+  <div class="card"><h3>Explorar y trabajar</h3><p>Ordenar, buscar, favoritos, subir un archivo o una foto, crear carpetas, renombrar y eliminar. Vista previa de imágenes, texto y PDF, y archivos sin conexión.</p></div>
+  <div class="card"><h3>Sincronizar carpetas</h3><p>Copia archivos nuevos o cambiados entre una carpeta del dispositivo y el servidor. La sincronización periódica se ejecuta cada 6 horas con WiFi.</p></div>
+  <div class="card"><h3>Gestionable por IT</h3><p>Conexiones, protocolos permitidos, huellas SSH fijadas, cifrado obligatorio, operaciones permitidas y auditoría hacia el SIEM, con <a href="/para-it">configuración gestionada</a>.</p></div>
+</div>
+
+<figure class="figure">
+  <picture>
+    <source type="image/webp" srcset="{{img:social-preview-640.webp}} 640w, {{img:social-preview-1280.webp}} 1280w" sizes="(min-width: 1040px) 1000px, 100vw">
+    <img src="{{img:social-preview-1280.webp}}" width="1280" height="640" loading="lazy" decoding="async" alt="Shareon: un cliente de archivos para Android con SMB 3, SFTP, FTPS, WebDAV y S3, gestionable desde tu MDM. Etiquetas: sincronización de carpetas, Azure Files, Android Enterprise.">
+  </picture>
+  <figcaption>Imagen de presentación del proyecto (en inglés).</figcaption>
+</figure>
+
+<h2>Pantallas</h2>
+<p>Conexiones · Navegador · Vista previa de imagen, texto y PDF · Contraseña · Editor de conexión con «Probar conexión» · Diagnóstico paso a paso (DNS, TCP, negociación, autenticación, carpeta compartida y listado) · Bloqueo con biometría o PIN · Archivos sin conexión.</p>
+<p>La interfaz está en español e inglés. Requiere Android ${MIN_ANDROID} o posterior.</p>
+
+<h2>Cuentas en la nube</h2>
+<p>Shareon también trabaja con Dropbox, Google Drive, OneDrive y Box. Cada proveedor exige registrar la app en su consola: sin ese registro, el proveedor no aparece en la app. Una empresa puede usar sus propias apps OAuth enviando sus identificadores por configuración gestionada. Estas integraciones se han probado contra simulaciones de sus API, no contra cuentas reales.</p>
+
+<h2>Qué todavía no hace</h2>
+<ul>
+  <li>SMB solo con NTLMv2: no admite Kerberos ni AD DS.</li>
+  <li>La sincronización no propaga borrados y no toca los archivos que cambian en los dos lados: los marca como conflicto.</li>
+  <li>FTPS solo en modo explícito (AUTH TLS). Los servidores que exigen reutilizar la sesión TLS en el canal de datos pueden fallar.</li>
+  <li>S3 con firma V4 y direccionamiento por ruta, sin credenciales temporales (STS).</li>
+  <li>No abre bóvedas Cryptomator ni admite una URL de configuración remota.</li>
+</ul>
+<p>Muchas operadoras móviles bloquean el puerto 445 de SMB; la app lo detecta y lo explica.</p>
+
+<h2>Preguntas frecuentes</h2>
+{{faq}}
+
+<h2>Instalar Shareon</h2>
+<p>La versión ${VERSION} está en la ficha pública de Google Play.</p>
+<div class="cta-row"><a class="btn" href="${PLAY_URL}">Ver en Google Play</a></div>
+
+<h2 id="ayuda">Ayuda</h2>
+<p>¿Tienes una duda o un problema con la app? Escríbenos desde el <a href="/ayuda">formulario de ayuda</a>. Para informar de una vulnerabilidad, lee antes <a href="/seguridad#informar">Seguridad</a>.</p>
+`,
+    faq: [
+      {
+        q: "¿Está Shareon en Google Play?",
+        a: `Sí. La versión ${VERSION} está publicada en Producción de Google Play.`,
+      },
+      {
+        q: "¿Necesito un MDM para usarla?",
+        a: "No. Sin MDM la app funciona igual: cada persona añade sus conexiones desde la pantalla principal. La configuración gestionada es opcional.",
+      },
+      {
+        q: "¿Mis archivos pasan por servidores de Shareon?",
+        a: "No. Según el código, la app se conecta a los servidores que configuras, a los proveedores de nube cuya cuenta conectas y, si tu organización lo activa, al SIEM de auditoría. No incluye SDK de analítica ni de publicidad.",
+      },
+      {
+        q: "¿Qué versiones de Android admite?",
+        a: `Android ${MIN_ANDROID} (API 26) o posterior.`,
+      },
+    ],
+  },
+
+  {
+    id: "it",
+    path: "/para-it",
+    updated: "2026-12-18",
+    nav: "Para IT",
+    title: "Shareon para IT: configuración gestionada de Android Enterprise",
+    description:
+      "Las 39 claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.",
+    h1: "Shareon para IT: configuración gestionada",
+    intro: `<p>Todo lo que Shareon permite administrar se envía con la configuración gestionada de Android Enterprise (managed configurations). El esquema está en la app, así que una consola EMM compatible muestra cada clave con su título y su descripción.</p>`,
+    body: `
+<div class="note" role="note">
+  <p><strong>Configuración gestionada en la versión de Google Play.</strong> Shareon ${VERSION}, publicada en Producción, incluye el esquema de configuración gestionada y aplica los valores que Android le entrega desde el MDM.</p>
+  <p>No se ha probado todavía un despliegue real en Intune ni en otro EMM, perfil de trabajo o dispositivo físico gestionado. Lo que sigue describe el comportamiento implementado y probado con pruebas automáticas.</p>
+</div>
+
+<nav class="toc" aria-label="En esta página"><ul>
+  <li><a href="#claves">Resumen de claves</a></li>
+  <li><a href="#conexiones">Varias conexiones (connections_json)</a></li>
+  <li><a href="#politicas">Políticas y DLP</a></li>
+  <li><a href="#auditoria">Auditoría hacia el SIEM</a></li>
+  <li><a href="#estado">Estado en la consola MDM y diagnóstico</a></li>
+  <li><a href="#retirada">Retirar una conexión</a></li>
+  <li><a href="#faq">Preguntas frecuentes</a></li>
+</ul></nav>
+
+<h2 id="claves">Resumen de claves</h2>
+<p>La app declara 39 claves en <code>app_restrictions.xml</code>. Todas son opcionales.</p>
+${table(
+  ["Grupo", "Claves", "Por defecto"],
+  [
+    ["Conexión 1", "<code>smb_display_name</code>, <code>protocol</code>, <code>smb_host</code>, <code>smb_share</code>, <code>smb_path</code>, <code>smb_domain</code>, <code>smb_username</code>, <code>smb_password</code>, <code>smb_port</code>", "<code>protocol</code> = <code>smb</code>; <code>smb_port</code> = 445"],
+    ["Conexión 1: SMB", "<code>smb_encrypt</code>, <code>smb_read_only</code>", "true, false"],
+    ["Conexión 1: SFTP", "<code>host_key</code> (huella <code>SHA256:…</code>), <code>ssh_private_key</code> (OpenSSH/PEM)", "—"],
+    ["Varias conexiones", "<code>connections_json</code>", "—"],
+    ["Bloqueo y operaciones", "<code>lock_connections</code>, <code>allow_user_connections</code>, <code>allow_upload</code>, <code>allow_create_folder</code>, <code>allow_rename</code>, <code>allow_delete</code>, <code>allow_export</code>, <code>require_app_lock</code>", "true (excepto <code>require_app_lock</code> = false)"],
+    ["Protocolos y cifrado", "<code>allowed_protocols</code>, <code>allow_insecure_connections</code>, <code>require_sftp_host_key</code>", "todos, true, false"],
+    ["Auditoría", "<code>audit_endpoint</code>, <code>audit_format</code>, <code>audit_token</code>, <code>audit_include_paths</code>", "vacío (sin auditoría), <code>json</code>, —, true"],
+    ["Apps OAuth propias", "<code>oauth_dropbox_app_key</code>, <code>oauth_onedrive_client_id</code>, <code>oauth_box_client_id</code>, <code>oauth_box_client_secret</code>", "—"],
+    ["Identidad (variables)", "<code>user_name</code>, <code>user_email</code>, <code>device_name</code>, <code>device_serial</code>", "Rellenan <code>%USER_NAME%</code>, <code>%EMAIL%</code>, <code>%DEVICE_NAME%</code>, <code>%SERIAL%</code>"],
+    ["Otras", "<code>config_version</code>, <code>support_message</code>", "—"],
+  ],
+  "Claves de configuración gestionada por grupo",
+)}
+<ul>
+  <li><code>protocol</code> admite <code>smb</code>, <code>sftp</code>, <code>ftps</code>, <code>ftp</code>, <code>webdavs</code>, <code>webdav</code> y <code>s3</code>.</li>
+  <li><code>smb_host</code> admite una URL, por ejemplo <code>smb://cuenta.file.core.windows.net/share1/docs</code>.</li>
+  <li>Los booleanos se aceptan también como texto (<code>"true"</code>, <code>"false"</code>, <code>"1"</code>, <code>"sí"</code>). Un valor no reconocido vuelve a su valor seguro por defecto y genera un aviso <code>config_warnings</code> que nombra la clave y el valor aplicado, nunca el recibido.</li>
+  <li>La contraseña enviada por MDM la pueden ver sus administradores. Si se deja vacía, la app la pide una vez y la guarda cifrada en el dispositivo.</li>
+</ul>
+
+<h2 id="conexiones">Varias conexiones (<code>connections_json</code>)</h2>
+<p>Una lista de conexiones en JSON. También acepta <code>{"connections":[...]}</code> y el JSON de FE File Explorer.</p>
+<pre tabindex="0"><code>[
+  {"id": "azure", "name": "Azure Files", "host": "cuenta.file.core.windows.net",
+   "share": "docs", "domain": "AZURE", "username": "cuenta"},
+  {"id": "sftp", "name": "Servidor SSH", "protocol": "sftp", "host": "files.empresa.com",
+   "username": "%USER_NAME%", "path": "/home/%USER_NAME%",
+   "host_key": "SHA256:&lt;huella del servidor&gt;"},
+  {"id": "nube", "name": "Nextcloud",
+   "host": "https://nube.empresa.com/remote.php/dav/files/%USER_NAME%",
+   "username": "%USER_NAME%"},
+  {"id": "s3", "name": "Backups S3", "protocol": "s3", "host": "s3.eu-west-1.amazonaws.com",
+   "share": "mi-bucket", "region": "eu-west-1", "read_only": true}
+]</code></pre>
+<ul>
+  <li><code>protocol</code> se puede omitir si <code>host</code> es una URL (<code>smb://</code>, <code>sftp://</code>, <code>ftps://</code>, <code>ftp://</code>, <code>davs://</code>, <code>https://</code>, <code>http://</code>).</li>
+  <li><code>share</code> es la carpeta compartida en SMB (obligatoria), la ruta base en WebDAV, la carpeta raíz en SFTP y FTP, y el bucket en S3.</li>
+  <li>Una <code>private_key</code> viaja en la configuración y la pueden ver los administradores del MDM. Mejor una clave dedicada y de solo lectura en el servidor.</li>
+</ul>
+
+<h2 id="politicas">Políticas y DLP</h2>
+<ul>
+  <li><strong>Protocolos permitidos.</strong> Las conexiones con un protocolo que no permiten <code>allowed_protocols</code> o <code>allow_insecure_connections</code> se quedan en la lista, bloqueadas y con el motivo, y el usuario no puede crearlas. <code>allow_insecure_connections</code> = false quita FTP, WebDAV por HTTP y SMB sin cifrar.</li>
+  <li><strong>Huellas SFTP.</strong> Con <code>require_sftp_host_key</code> = true, una conexión SFTP necesita una <code>host_key</code> válida en formato <code>SHA256:…</code>; una clave recordada por primera conexión (TOFU) no basta. Las huellas MD5 ya no se aceptan. <a href="/seguridad#sftp">Cómo migrar</a>.</li>
+  <li><strong>Operaciones.</strong> <code>allow_upload</code>, <code>allow_create_folder</code>, <code>allow_rename</code>, <code>allow_delete</code> y <code>allow_export</code> limitan lo que el usuario puede hacer con los archivos.</li>
+  <li><strong>Conexiones propias.</strong> <code>allow_user_connections</code> decide si el usuario puede añadir las suyas y <code>lock_connections</code> si puede editar las gestionadas.</li>
+  <li><strong>Bloqueo de la app.</strong> <code>require_app_lock</code> exige desbloquear con biometría o PIN.</li>
+</ul>
+<p>La política se vuelve a comprobar al reutilizar sesiones, antes y después de cada operación y durante el progreso de descargas, subidas y sincronizaciones. Las comprobaciones son cooperativas: una llamada de red ya en curso puede esperar a su tiempo límite, y no se pueden deshacer los bytes que el servidor ya aceptó.</p>
+<p>En FTPS (comprobado), cada conexión TLS nueva comprueba la CA actual del perfil y se rechaza si se ha retirado; una conexión de datos ya abierta puede terminar, pero el archivo no se publica con su nombre final. En WebDAVS y S3, una transferencia ya iniciada puede terminar. Para cortar de inmediato una sesión abierta, retire o modifique también la conexión en el MDM.</p>
+<p><strong>Certificados en el perfil.</strong> Las CA instaladas por el usuario o el MDM solo se admiten en conexiones gestionadas que conservan el protocolo, el servidor y el puerto originales, y nunca en AWS S3; el colector de auditoría que configura IT también las admite. Para que la confianza no dependa de certificados que cada persona añade por su cuenta, impida la instalación manual de certificados en el perfil, distribuya las CA solo con la política de certificados de su consola EMM y revise el almacén de certificados del perfil antes del despliegue. Android no indica a ShareOn quién instaló cada CA.</p>
+
+<h2 id="auditoria">Auditoría hacia el SIEM</h2>
+<p>Con <code>audit_endpoint</code> la app registra cada acción y la envía a tu SIEM. Sin esa clave no registra nada.</p>
+<p>Con <code>audit_include_paths=false</code>, ShareOn envía como hash las rutas de la operación en <code>path</code> y <code>target</code> cuando están presentes. El campo <code>share</code> sigue incluyendo en claro el recurso compartido o la carpeta base configurada para la conexión. En SFTP, FTP, WebDAV y servicios de nube, esa carpeta puede ser una ruta. Por ejemplo, si la base es <code>/equipos/persona-017</code>, el colector puede leer ese valor aunque se oculten las rutas de la operación. Esta opción no anonimiza el evento.</p>
+<p>La auditoría también incluye las conexiones propias del empleado, permitidas por defecto, y las conexiones de empresa que pueda modificar si se desactiva <code>lock_connections</code>. En ambos casos, la carpeta base se envía en claro y puede identificar a una persona. Si TI necesita controlar todas las carpetas base, desactive <code>allow_user_connections</code> y mantenga activado <code>lock_connections</code> antes de activar la auditoría.</p>
+<p>Antes de activar la auditoría, revise las carpetas base. Use nombres neutros y evite nombres de personas, cuentas, identificadores individuales y datos sensibles. Si la base puede identificar a alguien y no debe llegar al colector, mantenga desactivada la auditoría de ShareOn hasta configurar una base adecuada. Si ya hubo envíos, revise con el responsable del colector los registros recibidos, su acceso y conservación.</p>
+${table(
+  ["Aspecto", "Detalle"],
+  [
+    ["Eventos", "<code>connect</code>, <code>login_failed</code>, <code>file_open</code>, <code>file_offline</code>, <code>export_share</code>, <code>export_open_with</code>, <code>export_save</code>, <code>file_upload</code>, <code>folder_create</code>, <code>file_rename</code>, <code>file_delete</code>, <code>folder_sync</code>, <code>config_applied</code>. Cada uno con <code>outcome</code> = <code>success</code>, <code>failure</code> o <code>blocked</code> (bloqueado por política)."],
+    ["Contenido", "Usuario, correo, dispositivo y número de serie (de las variables de identidad), conexión, protocolo, servidor, carpeta, ruta, tamaño y error."],
+    ["Destinos", "<code>https://…</code> por POST (<code>json</code>, <code>cef</code> o <code>splunk_hec</code>) o <code>tls://host:6514</code> (syslog RFC 5424 sobre TLS, en CEF o JSON). HTTP y syslog sin cifrar se rechazan."],
+    ["Token", "Un valor suelto va como <code>Authorization: Bearer …</code> (<code>Splunk …</code> con HEC). También admite <code>Cabecera: valor</code>. Diagnóstico lo oculta."],
+    ["Entrega", "Cola en disco de hasta 5000 eventos (si se llena, se descartan los más antiguos y se cuentan), envío con WorkManager cuando hay red, reintentos con espera exponencial y lotes de 200."],
+  ],
+  "Auditoría hacia el SIEM",
+)}
+<p>Ejemplos: Splunk con <code>https://splunk:8088/services/collector/event</code> y <code>splunk_hec</code>; QRadar, ArcSight o un reenviador AMA de Sentinel con <code>tls://colector:6514</code> y <code>cef</code>; Logstash, Cribl o Fluent Bit con <code>https://…</code> y <code>json</code>.</p>
+
+<h2 id="estado">Estado en la consola MDM y diagnóstico</h2>
+<p>La app publica su estado a la consola EMM (keyed app states) en <code>config</code>, <code>config_warnings</code> y <code>audit_delivery</code>. Un fallo de entrega activo o una pérdida registrada, como el desbordamiento de la cola, se publica como <code>ERROR</code>.</p>
+<p>La pantalla Diagnóstico muestra las políticas efectivas y el motivo de cada bloqueo, el estado de la huella y de las credenciales sin su valor, la cola de auditoría con el último envío y un botón «Enviar ahora». No muestra nombres de conexión, URL, rutas, usuarios ni el endpoint del colector, y no envía ningún informe por su cuenta.</p>
+<p>La app relee la configuración al iniciar y al volver a primer plano, y escucha <code>ACTION_APPLICATION_RESTRICTIONS_CHANGED</code>. Si falla una lectura de la configuración, conserva la última política aplicada.</p>
+
+<h2 id="retirada">Retirar una conexión</h2>
+<p>Envía la conexión con <code>status: delete</code>. La app borra su contraseña, clave privada, tokens OAuth, tareas y estado de sincronización, configuración local y archivos sin conexión. No borra la carpeta compartida del dispositivo ni archivos del usuario fuera de sus cachés. Diagnóstico muestra la limpieza pendiente; espera a que llegue a cero antes de reutilizar el mismo ID.</p>
+
+<h2 id="faq">Preguntas frecuentes</h2>
+{{faq}}
+`,
+    faq: [
+      {
+        q: "¿Funciona con mi MDM?",
+        a: "Shareon declara su esquema de configuración gestionada como cualquier app de Android Enterprise, así que una consola EMM compatible muestra sus claves. No se ha probado todavía en un despliegue real de Intune ni de otro EMM: haz primero una prueba con pocos dispositivos.",
+      },
+      {
+        q: "¿La versión de Google Play admite configuración gestionada?",
+        a: `Sí. Shareon ${VERSION} incluye el esquema y lee la configuración gestionada de Android Enterprise. La entrega desde una consola EMM real no se ha probado todavía.`,
+      },
+      {
+        q: "¿Qué pasa con una conexión que incumple la política?",
+        a: "Se queda en la lista, bloqueada y con el motivo, y aparece un aviso en Diagnóstico. Una edición local guardada con el mismo ID no la sustituye.",
+      },
+      {
+        q: "¿Necesito auditoría para usar la app?",
+        a: "No. Sin audit_endpoint la app no registra ni envía ningún evento.",
+      },
+    ],
+  },
+
+  {
+    id: "security",
+    path: "/seguridad",
+    updated: "2026-12-18",
+    nav: "Seguridad",
+    title: "Seguridad de Shareon: cifrado, huellas SSH, DLP y cómo informar de un fallo",
+    description:
+      "Cómo protege Shareon credenciales y conexiones: Android Keystore, SMB 3 cifrado, huellas SFTP SHA-256, controles DLP y cómo informar de una vulnerabilidad.",
+    h1: "Seguridad",
+    intro: `<p>Qué protege Shareon en el dispositivo y en la red, qué controles tiene IT y cómo informar de una vulnerabilidad.</p>`,
+    body: `
+<nav class="toc" aria-label="En esta página"><ul>
+  <li><a href="#informar">Informar de una vulnerabilidad</a></li>
+  <li><a href="#dispositivo">En el dispositivo</a></li>
+  <li><a href="#red">En la red</a></li>
+  <li><a href="#sftp">Huellas SFTP</a></li>
+  <li><a href="#dlp">Controles para IT (DLP)</a></li>
+  <li><a href="#desarrollo">En el desarrollo</a></li>
+</ul></nav>
+
+<h2 id="informar">Informar de una vulnerabilidad</h2>
+<p>No publiques los detalles en abierto. Escríbenos desde el <a href="/ayuda">formulario de ayuda</a> (tema «Otra consulta», con el mensaje empezando por «Seguridad») e incluye la versión de la app, la versión de Android, el protocolo y el software de servidor implicados (sin nombres de host ni credenciales reales) y los pasos para reproducirlo. Respondemos lo antes posible. Solo la última versión recibe correcciones.</p>
+<p>También en <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
+
+<h2 id="dispositivo">En el dispositivo</h2>
+<ul>
+  <li>Contraseñas, claves privadas y tokens se guardan cifrados con AES-256-GCM y una clave del Android Keystore.</li>
+  <li>La app no permite copia de seguridad (<code>allowBackup</code> = false) y excluye sus datos de la copia en la nube y de la transferencia entre dispositivos.</li>
+  <li>El bloqueo opcional usa la biometría o el PIN del sistema; IT puede hacerlo obligatorio con <code>require_app_lock</code>.</li>
+  <li>Las copias sin conexión y las vistas previas se guardan en el espacio privado de la app.</li>
+</ul>
+
+<h2 id="red">En la red</h2>
+<ul>
+  <li><strong>SMB 3</strong> cifra los datos por defecto (<code>smb_encrypt</code> = true).</li>
+  <li id="ca"><strong>FTPS, WebDAV por HTTPS y S3 por HTTPS</strong> validan el certificado con las CA del sistema. Las CA instaladas por el usuario o el MDM solo se admiten en las conexiones gestionadas que conservan el protocolo, el servidor y el puerto originales, y nunca en AWS S3. El colector de auditoría que configura IT también las admite.</li>
+  <li><strong>Conexiones personales con CA propia.</strong> Si el certificado del servidor depende de una CA que no es del sistema, la app rechaza la conexión, aunque esa CA esté instalada en el dispositivo. Para conectar, el servidor necesita un certificado emitido por una CA del sistema.</li>
+  <li><strong>WebDAV con HTTP Digest</strong> prefiere un reto SHA-256 compatible. Si se acaba usando MD5, la conexión funciona, pero «Probar conexión» lo avisa.</li>
+  <li><strong>SFTP</strong> usa sshj 0.40, que verifica las firmas Ed25519 con BouncyCastle en lugar de la biblioteca <code>net.i2p.crypto:eddsa</code>, sin mantenimiento (CVE-2020-36843). El intercambio de claves empieza por <code>curve25519-sha256</code>; esta versión de sshj todavía no ofrece intercambio híbrido poscuántico.</li>
+  <li><strong>FTP y WebDAV por HTTP</strong> no cifran. La app avisa al elegirlos e IT puede prohibirlos con <code>allow_insecure_connections</code> = false.</li>
+  <li>Con una clave privada SFTP, la frase solo sirve para descifrarla en el dispositivo; nunca se reutiliza como contraseña remota.</li>
+</ul>
+
+<h2 id="sftp">Huellas SFTP</h2>
+<p>Con <code>host_key</code>, cualquier otra clave del servidor se rechaza antes de enviar la contraseña. Sin ella, la primera clave se recuerda y un cambio posterior se bloquea. Con <code>require_sftp_host_key</code> = true, solo vale una huella explícita y válida.</p>
+<p>Solo se admite el formato OpenSSH <code>SHA256:…</code>. Una huella MD5 (<code>MD5:aa:bb:…</code> o <code>aa:bb:…</code>) es un error de configuración: la conexión gestionada queda bloqueada y la app no conecta. Para migrar, usa la huella SHA-256 de la <em>misma</em> clave de host:</p>
+<pre tabindex="0"><code>ssh-keyscan host &gt; claves.txt
+ssh-keygen -l -E md5 -f claves.txt      # localiza la línea cuyo MD5 coincide
+ssh-keygen -l -E sha256 -f claves.txt   # copia el SHA256:… de esa misma línea</code></pre>
+<p>La app compara la huella con la clave que negocia, que es la Ed25519 si el servidor la ofrece. Si no conservas la huella anterior, confirma la SHA-256 por un canal de confianza con quien administra el servidor.</p>
+
+<h2 id="dlp">Controles para IT (DLP)</h2>
+<ul>
+  <li>Permitir o no subir, crear carpetas, renombrar, eliminar y exportar (compartir, abrir con otra app, guardar en el dispositivo).</li>
+  <li>Protocolos permitidos y prohibición de conexiones sin cifrar.</li>
+  <li>Conexiones bloqueadas para el usuario y prohibición de añadir las suyas.</li>
+  <li>Auditoría al SIEM con el resultado <code>blocked</code> cuando una política impide una acción, y rutas como hash si se prefiere.</li>
+</ul>
+<p>Detalle de cada clave en <a href="/para-it">Para IT</a>.</p>
+
+<h2 id="desarrollo">En el desarrollo</h2>
+<ul>
+  <li>Ninguna clave de firma, contraseña ni valor de cliente OAuth se guarda en el repositorio.</li>
+  <li>Cada pull request pasa un análisis de secretos, análisis estático (SAST) y revisión de dependencias.</li>
+</ul>
+<p class="muted">Las pruebas se hacen con Kotlin/JUnit y Robolectric y con servidores de prueba locales. No certifican conformidad legal ni sustituyen una auditoría externa.</p>
+`,
+  },
+
+  {
+    id: "protocols",
+    path: "/protocolos",
+    updated: "2026-12-18",
+    nav: "Protocolos",
+    title: "Protocolos de Shareon: SMB 3, SFTP, FTPS, FTP, WebDAV y S3",
+    description:
+      "Qué admite Shareon en cada protocolo: SMB 3 con cifrado, SFTP con clave y huella, FTPS explícito, FTP, WebDAV con Basic y Digest, y S3 compatible.",
+    h1: "Protocolos",
+    intro: `<p>Qué admite Shareon en cada protocolo, con qué biblioteca y con qué límites conocidos.</p>`,
+    body: `
+${table(
+  ["Protocolo", "Cifrado", "Para qué", "Valor de <code>protocol</code>"],
+  [
+    ['<a href="#smb">SMB 3</a>', "Sí, por defecto", "Azure Files, NAS, Windows", "<code>smb</code>"],
+    ['<a href="#sftp">SFTP</a>', "Sí (SSH)", "Servidores Linux y SSH", "<code>sftp</code>"],
+    ['<a href="#ftps">FTPS</a>', "Sí (TLS explícito)", "Servidores FTP con TLS", "<code>ftps</code>"],
+    ['<a href="#ftp">FTP</a>', "No", "Servidores antiguos", "<code>ftp</code>"],
+    ['<a href="#webdav">WebDAV</a>', "Con HTTPS", "Nextcloud, ownCloud, Synology", "<code>webdavs</code> / <code>webdav</code>"],
+    ['<a href="#s3">S3</a>', "Con HTTPS", "AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2", "<code>s3</code>"],
+  ],
+  "Resumen de protocolos",
+)}
+
+<h2 id="smb">SMB 3</h2>
+<ul>
+  <li>Biblioteca smbj 0.15. Dialectos SMB 3.1.1, 3.0.2 y 3.0, con cifrado de datos.</li>
+  <li>Autenticación NTLMv2. Kerberos y AD DS no están soportados.</li>
+  <li>Puerto 445 por defecto. Muchas operadoras móviles lo bloquean; la app lo detecta y lo explica.</li>
+  <li>Diagnóstico paso a paso: DNS, TCP, negociación, autenticación, carpeta compartida y listado.</li>
+</ul>
+
+<h2 id="sftp">SFTP</h2>
+<ul>
+  <li>Biblioteca sshj 0.40. Autenticación con contraseña o con clave privada OpenSSH o PEM.</li>
+  <li>Huella del servidor fijada en formato <code>SHA256:…</code>, o recordada en la primera conexión. <a href="/seguridad#sftp">Más sobre huellas</a>.</li>
+  <li>Intercambio de claves con <code>curve25519-sha256</code> primero.</li>
+</ul>
+
+<h2 id="ftps">FTPS</h2>
+<ul>
+  <li>Biblioteca Apache Commons Net 3.11. Modo explícito (AUTH TLS).</li>
+  <li>Valida el certificado con las CA del sistema. Las instaladas por el usuario o el MDM solo valen en conexiones gestionadas sin cambios de protocolo, servidor ni puerto; una conexión personal con CA propia se rechaza. <a href="/seguridad#ca">Más sobre certificados</a>.</li>
+  <li>Límite conocido: los servidores que exigen reutilizar la sesión TLS en el canal de datos (vsftpd <code>require_ssl_reuse=YES</code>) pueden fallar.</li>
+</ul>
+
+<h2 id="ftp">FTP</h2>
+<ul>
+  <li>Sin cifrado: la app avisa al elegirlo.</li>
+  <li>IT puede prohibirlo con <code>allow_insecure_connections</code> = false o dejándolo fuera de <code>allowed_protocols</code>.</li>
+</ul>
+
+<h2 id="webdav">WebDAV</h2>
+<ul>
+  <li>Cliente HTTP OkHttp 4.12. Por HTTPS o por HTTP (este último, sin cifrar).</li>
+  <li>Por HTTPS, las CA propias tienen el mismo límite que en FTPS. <a href="/seguridad#ca">Más sobre certificados</a>.</li>
+  <li>Autenticación Basic y Digest; con Digest prefiere SHA-256 y avisa si se usa MD5.</li>
+  <li>Para servidores como Nextcloud, ownCloud o Synology. Para Nextcloud, la dirección es <code>https://servidor/remote.php/dav/files/usuario</code>.</li>
+</ul>
+
+<h2 id="s3">S3</h2>
+<ul>
+  <li>Firma V4 (probada con los vectores oficiales de AWS) y direccionamiento por ruta (path-style).</li>
+  <li>Usuario = access key id, contraseña = secret key, <code>share</code> = bucket (vacío para ver todos), <code>region</code> según el endpoint.</li>
+  <li>Un bucket de otra región que la del servidor indicado aparece como «carpeta no existe»: usa el endpoint de su región.</li>
+  <li>Por HTTPS, las CA propias tienen el mismo límite que en FTPS y no se admiten en AWS S3. <a href="/seguridad#ca">Más sobre certificados</a>.</li>
+  <li>Sin credenciales temporales (STS). <code>encrypt: false</code> usa HTTP y solo tiene sentido con un MinIO local.</li>
+</ul>
+`,
+  },
+
+  {
+    id: "changelog",
+    path: "/cambios",
+    updated: "2026-12-18",
+    nav: "Cambios",
+    title: "Cambios en Shareon: novedades de cada versión",
+    description:
+      "Qué cambia para usuarios y administradores de IT en cada versión de Shareon, a partir del CHANGELOG del proyecto.",
+    h1: "Cambios",
+    intro: `<p>Qué cambia para usuarios y administradores de IT en cada versión. Resumen del CHANGELOG del proyecto.</p>`,
+    body: `
+<h2 id="v1-3-1">1.3.1</h2>
+<p class="muted">Versión en Producción de Google Play.</p>
+<h3>Correcciones</h3>
+<ul>
+  <li>Al abrir una carpeta o volver atrás, ShareOn muestra la lista de esa carpeta. En 1.3.0 podía quedarse en pantalla la lista anterior mientras los toques actuaban sobre la nueva.</li>
+</ul>
+
+<h2 id="v1-3-0">1.3.0</h2>
+<p class="muted">Versión anterior.</p>
+<h3>Novedades</h3>
+<ul>
+  <li>Abrir el documento recién guardado desde la confirmación de descarga, cuando la exportación está permitida.</li>
+  <li>Filtrar una carpeta por tipo de archivo desde el menú Ordenar.</li>
+</ul>
+<h3>Correcciones</h3>
+<ul>
+  <li>La sincronización conserva una edición local cuando la copia remota también ha cambiado o no hay una base común verificada, y la marca como conflicto.</li>
+  <li>Las transferencias por FTP y FTPS avisan de un resultado incompleto en lugar de mostrar que han terminado bien.</li>
+  <li>IT: una conexión gestionada rechazada por la política (<code>allowed_protocols</code>, <code>require_sftp_host_key</code> sin huella válida o <code>allow_insecure_connections</code> = false con un protocolo sin cifrar) se queda en la lista, bloqueada y con el motivo. Una edición local guardada con el mismo ID ya no ocupa su lugar y sus sincronizaciones se detienen con ese motivo.</li>
+  <li>IT: un fallo temporal al leer la configuración gestionada conserva la última política y la configuración del SIEM aplicadas.</li>
+</ul>
+<h3>Cambios</h3>
+<ul><li>IT: <code>host_key</code> de SFTP solo acepta huellas OpenSSH <code>SHA256:…</code>. <strong>Las instalaciones que fijan la huella con MD5 dejan de conectar hasta que se sustituye</strong> por la SHA-256 de la misma clave. <a href="/seguridad#sftp">Cómo migrar</a>.</li></ul>
+<h3>Seguridad</h3>
+<ul>
+  <li>WebDAV con HTTP Digest prefiere un reto SHA-256 compatible y avisa cuando se usa MD5.</li>
+  <li>SFTP mantiene <code>curve25519-sha256</code> como primer intercambio de claves; una prueba fija ese orden.</li>
+  <li>SFTP usa sshj 0.40, que verifica las firmas Ed25519 con BouncyCastle (CVE-2020-36843).</li>
+</ul>
+
+<h2 id="v1-2-0">1.2.0</h2>
+<p class="muted">Versión anterior.</p>
+<ul>
+  <li>Cada archivo de la lista tiene un botón ⋮ visible que abre sus acciones.</li>
+  <li>Si una imagen o un PDF no se puede previsualizar, la app ofrece abrirlo con otra app en lugar de quedarse cargando o mostrar un aviso que no corresponde.</li>
+  <li>Mejor estabilidad al abrir PDF dañados.</li>
+  <li>Tras «Descargar en el dispositivo», el aviso muestra el nombre con el que se ha guardado el archivo cuando la app de almacenamiento lo indica.</li>
+  <li>IT: un valor sí/no gestionado que no se reconoce vuelve a su valor seguro por defecto y genera un aviso <code>config_warnings</code> que nombra la clave y el valor aplicado, nunca el recibido.</li>
+</ul>
+
+<h2 id="v1-1-0">1.1.0</h2>
+<p>Versión del código cuando se creó el repositorio del proyecto, el 30 de noviembre de 2026. El historial anterior no está registrado.</p>
+`,
+  },
+
+  {
+    id: "help",
+    path: "/ayuda",
+    updated: "2026-12-18",
+    nav: "Ayuda",
+    title: "Ayuda de Shareon: escribe al equipo desde el formulario",
+    description:
+      "Formulario para escribir al equipo de Shareon: un problema con la app, una duda u otra consulta. Te respondemos al correo que indiques.",
+    h1: "Ayuda",
+    intro: `<p>Escríbenos si algo no funciona en la app o si tienes otra consulta. El mensaje llega por correo al equipo de Shareon y te contestamos a la dirección que indiques.</p>`,
+    body: `
+<div class="note" role="note">
+  <p>A Shareon lo mantiene un equipo pequeño. Este formulario no es un servicio de soporte formal: leemos todas las consultas, pero no podemos garantizar un plazo de respuesta.</p>
+</div>
+
+<h2 id="formulario">Tu consulta</h2>
+{{helpform}}
+
+<h2 id="antes">Antes de escribir</h2>
+<ul>
+  <li>Si es un problema de conexión, indica la versión de la app, la de Android y el protocolo. La pantalla Diagnóstico de la app muestra el paso que falla.</li>
+  <li>No incluyas contraseñas, claves privadas, tokens ni nombres de servidor reales.</li>
+  <li>Si es una vulnerabilidad, elige «Otra consulta», empieza el mensaje por «Seguridad» y no la publiques en abierto. Más en <a href="/seguridad#informar">Seguridad</a>.</li>
+</ul>
+<p class="muted">Qué hacemos con los datos del formulario: <a href="/privacidad#formulario-ayuda">Privacidad</a>.</p>
+`,
+  },
+
+  {
+    id: "privacy",
+    path: "/privacidad",
+    // Aviso actualizado (ADR-87: reclamación ante una autoridad de control; analítica DataBuddy Free).
+    updated: "2026-12-23",
+    nav: "Privacidad",
+    title: "Privacidad de Shareon: qué datos guarda la app y adónde se conecta",
+    description:
+      "Qué guarda Shareon en tu dispositivo, a qué servidores se conecta y qué puede ver tu organización si la administra con un MDM. Sin analítica ni publicidad en la app.",
+    h1: "Privacidad",
+    intro: `<p>Qué guarda Shareon, adónde se conecta y qué puede ver tu organización. Esta página describe lo que hace el código de la app a fecha ${LAST_REVIEWED}.</p>`,
+    body: `
+<h2>Resumen</h2>
+<ul>
+  <li>Shareon no tiene cuentas de usuario propias ni servidores propios por los que pasen tus archivos.</li>
+  <li>Las dependencias de la app no incluyen SDK de analítica, publicidad ni informes de fallos.</li>
+  <li>Tus datos de conexión se quedan en el dispositivo, con los secretos cifrados.</li>
+  <li>Si tu organización administra la app y activa la auditoría, recibe un registro de tus acciones.</li>
+</ul>
+
+<h2>Qué guarda la app en tu dispositivo</h2>
+<ul>
+  <li><strong>Conexiones</strong>: servidor, carpeta, usuario y opciones, más tus favoritos y las conexiones ocultas.</li>
+  <li><strong>Secretos</strong>: contraseñas, claves privadas SSH, claves de acceso S3 y tokens de Dropbox, Google Drive, OneDrive o Box, cifrados con AES-256-GCM y una clave del Android Keystore.</li>
+  <li><strong>Archivos sin conexión y vistas previas</strong>, en el espacio privado de la app.</li>
+  <li><strong>Estado de sincronización</strong>: tamaños, fechas y una huella de la configuración de cada carpeta sincronizada (sin contraseñas, claves ni tokens).</li>
+  <li><strong>Huellas SSH</strong> recordadas de los servidores SFTP.</li>
+  <li><strong>Cola de auditoría</strong>, solo si tu organización la activa (ver abajo).</li>
+</ul>
+<p>Estos datos no se incluyen en la copia de seguridad de Android ni en la transferencia a otro dispositivo.</p>
+
+<h2>A qué se conecta</h2>
+<ul>
+  <li>A los servidores que configuras tú o tu organización (SMB, SFTP, FTPS, FTP, WebDAV, S3). Los archivos van directamente entre el dispositivo y ese servidor.</li>
+  <li>A Dropbox, Google Drive, OneDrive o Box solo si conectas esa cuenta. Inicias sesión en la página del proveedor; la app guarda el token de acceso.</li>
+  <li>Al colector de auditoría (SIEM) de tu organización, solo si lo configura con <code>audit_endpoint</code>.</li>
+</ul>
+
+<h2>Si tu organización administra la app</h2>
+<ul>
+  <li>Su MDM puede enviar conexiones (incluidas contraseñas o claves, que sus administradores pueden ver) y restricciones.</li>
+  <li>Puede enviar tu nombre, correo, nombre del dispositivo y número de serie para rellenar variables de la configuración.</li>
+  <li>Con la auditoría activada, cada acción (conectar, abrir, subir, renombrar, borrar, exportar, sincronizar…) se envía a su SIEM con usuario, correo, dispositivo, número de serie, conexión, servidor, ruta (o su hash), tamaño y resultado.</li>
+  <li>La app publica a la consola MDM el estado de su configuración y de la entrega de auditoría.</li>
+</ul>
+
+<h2>Permisos de Android</h2>
+<p>Lista completa de permisos que declara la app (manifiesto fusionado de la versión publicada):</p>
+<ul>
+  <li><strong>Internet</strong> (<code>INTERNET</code>): para conectar con tus servidores y cuentas.</li>
+  <li><strong>Estado de la red</strong> (<code>ACCESS_NETWORK_STATE</code>): para que la sincronización periódica espere a una red sin límite de datos (wifi) y el envío de la auditoría espere a tener conexión.</li>
+  <li><strong>Mantener el dispositivo activo</strong> (<code>WAKE_LOCK</code>): para que una tarea en segundo plano termine sin que el dispositivo se duerma a mitad.</li>
+  <li><strong>Ejecutar al iniciar</strong> (<code>RECEIVE_BOOT_COMPLETED</code>): para volver a programar la sincronización periódica y los envíos de auditoría pendientes tras reiniciar el dispositivo.</li>
+  <li><strong>Biometría</strong> (<code>USE_BIOMETRIC</code>): para el bloqueo opcional de la app. La comprobación la hace el sistema; la app no recibe tu huella ni tu cara.</li>
+  <li><strong>Huella digital</strong> (<code>USE_FINGERPRINT</code>): lo mismo que el anterior, para versiones antiguas de Android.</li>
+  <li><strong>Permiso interno de la app</strong> (<code>app.shareon.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code>): lo añade la biblioteca AndroidX para que solo la propia app pueda enviar avisos a sus receptores internos. No da acceso a nada tuyo y no se te pide.</li>
+</ul>
+<p>Los tres permisos de red y segundo plano los declara WorkManager, la biblioteca de Android que ejecuta la sincronización programada. La app no pide <code>FOREGROUND_SERVICE</code>: se elimina expresamente del manifiesto. No pide acceso a contactos, ubicación, cámara, micrófono, notificaciones ni almacenamiento.</p>
+
+<h2>Borrar tus datos</h2>
+<p>Al borrar una conexión se eliminan su contraseña, clave privada, tokens, estado de sincronización, configuración local y archivos sin conexión. Desinstalar la app elimina todo lo que guarda. Los archivos que hayas guardado tú fuera de la app no se tocan.</p>
+
+<h2>Esta web</h2>
+<p>La app Android sigue sin SDK de analítica, publicidad ni informes de fallos; lo siguiente describe solo esta web, servida por Cloudflare Workers.</p>
+<p>La analítica de visitas de DataBuddy (plan Free) está <strong>desactivada por defecto</strong>: no hay ninguna etiqueta de DataBuddy en el HTML y solo se carga tras pulsar «Aceptar» en el aviso de consentimiento. La base jurídica del tratamiento es tu <strong>consentimiento</strong> (art. 6.1.a RGPD); puedes retirarlo en cualquier momento con el botón permanente «Retirar consentimiento de analítica» presente en todas las páginas, salvo el formulario de ayuda y sus confirmaciones, donde no se carga ni muestra el aviso ni la analítica. Si Global Privacy Control (GPC) está activo en tu navegador, el script no se carga en ningún caso.</p>
+<p>Para recordar tu decisión guardamos en <code>localStorage</code> la clave <code>shareon_analytics_consent</code> con el valor <code>accept</code> o <code>reject</code>; si aceptas, el script de DataBuddy guarda además un visitor ID aleatorio en <code>localStorage</code> (clave <code>did</code>) y un session ID en <code>sessionStorage</code> (clave <code>did_session</code>). Al rechazar o retirar el consentimiento, además de <code>shareon_analytics_consent</code>, quedan en el navegador las marcas <code>databuddy_opt_out="true"</code> y <code>databuddy_disabled="true"</code> para detener la medición también en otras pestañas, y se borran <code>did</code> y las claves <code>did_*</code> de <code>localStorage</code> y <code>sessionStorage</code>. En la ingesta se aplica un hash con una sal que rota cada día al identificador de visitante, no al de sesión. Sin aceptar, o con GPC, no se crea <code>did</code> ni se hacen peticiones a <code>cdn.databuddy.cc</code> ni <code>basket.databuddy.cc</code>.</p>
+<p>Tras aceptar se carga desde <code>https://cdn.databuddy.cc/databuddy.2026-12-21.1.js</code> (versión fijada con integridad SRI) y envía eventos a <code>https://basket.databuddy.cc</code>: página, título, referente, idioma, zona horaria, tamaño de ventana, tiempo en página y desplazamiento, enlaces salientes (incluido el texto), Web Vitals y parámetros de atribución <code>utm_*</code>, que sí se envían como propiedades. Con <code>data-strip-params</code> se eliminan únicamente los ocho identificadores de clic publicitario <code>gclid</code>, <code>gbraid</code>, <code>wbraid</code>, <code>fbclid</code>, <code>msclkid</code>, <code>ttclid</code>, <code>twclid</code> y <code>li_fat_id</code>; con <code>data-track-interactions="false"</code> no se recogen clics de rabia ni muertos ni formularios abandonados. La dirección IP se usa para la entrega de las solicitudes, comprobaciones de seguridad y una ubicación aproximada (país, región y ciudad), y no se guarda en los registros normales de analítica.</p>
+<p>DataBuddy actúa como encargado del tratamiento y conserva la mayoría de los datos indefinidamente mientras la cuenta esté activa; hay proveedores fuera de la UE, entre ellos Axiom en EE. UU. para registros de solicitudes y Cloudflare y Bunny.net con red global (detalle en la <a href="https://www.databuddy.cc/data-policy">política de datos de DataBuddy</a> y en su <a href="https://www.databuddy.cc/privacy">política de privacidad</a>). Al retirar el consentimiento con el botón permanente, el cargador invoca la exclusión de DataBuddy, borra el identificador local y deja de medir, pero envía a DataBuddy una última notificación de exclusión con el identificador y no suprime los datos ya recogidos en sus servidores. Para ejercer tus derechos o pedir la supresión de esos datos, usa el <a href="/ayuda">formulario de ayuda</a>.</p>
+<p>Además, solo en la página del <a href="/ayuda">formulario de ayuda</a> se carga Cloudflare Turnstile para la protección contra el spam (ver abajo). No hay otros scripts de terceros ni fuentes de terceros.</p>
+
+<h2 id="formulario-ayuda">Formulario de ayuda</h2>
+<ul>
+  <li><strong>Qué datos recoge</strong>: tu nombre (opcional), el correo en el que quieres la respuesta, el tema que eliges y tu mensaje.</li>
+  <li><strong>Para qué</strong>: solo para leer tu consulta y responderte. No se usan para publicidad ni se añaden a ninguna lista.</li>
+  <li><strong>Adónde van</strong>: el servidor de esta web (Cloudflare Workers) los envía por correo electrónico, con Cloudflare Email Routing, al equipo de Shareon. La web no los guarda en ninguna base de datos. Tu correo va como dirección de respuesta para poder contestarte.</li>
+  <li><strong>Protección contra el spam</strong>: el envío lo protege Cloudflare Turnstile, que carga un script de Cloudflare en esa página y analiza señales del navegador para distinguir personas de programas automáticos. Cloudflare trata esos datos según su <a href="https://www.cloudflare.com/turnstile-privacy-policy/">aviso de privacidad de Turnstile</a>. Para limitar los envíos seguidos, el servidor usa tu dirección IP de forma temporal, sin guardarla.</li>
+  <li><strong>Base</strong>: tu consentimiento, que das con la casilla del formulario. Puedes retirarlo pidiendo que borremos tu consulta.</li>
+  <li><strong>Cuánto tiempo</strong>: el correo se conserva el tiempo necesario para atender la consulta.</li>
+  <li><strong>Tus derechos</strong>: puedes pedir acceso, rectificación o supresión de tus datos escribiendo desde el mismo formulario o respondiendo al correo que recibas.</li>
+</ul>
+
+<h2 id="responsable">Responsable y contacto</h2>
+<p>Responsable del tratamiento: ${controllerSpan()}, desarrollador de ShareOn, a título personal. Para consultas de privacidad o para ejercer tus derechos, usa el <a href="/ayuda">formulario de ayuda</a>.</p>
+
+<h2 id="reclamaciones">Reclamaciones</h2>
+<p>Si consideras que el tratamiento de tus datos personales infringe el RGPD, puedes presentar una reclamación ante una autoridad de control, sin perjuicio de cualquier otro recurso. En particular, puedes acudir a la del Estado miembro donde resides habitualmente, donde trabajas o donde se haya producido la presunta infracción. Si corresponde acudir a la Agencia Española de Protección de Datos (AEPD), consulta su <a href="https://www.aepd.es/preguntas-frecuentes/13-reclamaciones/FAQ-1301-como-puedo-interponer-una-reclamacion-si-han-vulnerado-mis-datos-de-caracter-personal">guía para presentar una reclamación</a>.</p>
+`,
+  },
+];
+
+// Confirmación tras enviar el formulario (no indexable; fuera del sitemap y del menú).
+export const helpSent = {
+  title: "Consulta enviada",
+  description: "Tu consulta se ha enviado al equipo de Shareon desde el formulario de ayuda.",
+  h1: "Consulta enviada",
+  body: `<p>Gracias. Tu mensaje se ha enviado al equipo de Shareon. Si podemos ayudarte o necesitamos más datos, te escribiremos al correo que has indicado.</p>
+<p class="muted">Shareon no ofrece un servicio de soporte formal ni plazos de respuesta.</p>
+<p><a href="/">Volver al inicio</a> · <a href="/ayuda">Enviar otra consulta</a></p>`,
+};
+
+export const notFound = {
+  title: "Página no encontrada",
+  h1: "Página no encontrada",
+  body: `<p>La dirección no existe o ha cambiado. Vuelve al <a href="/">inicio</a> o consulta <a href="/para-it">Para IT</a>, <a href="/protocolos">Protocolos</a> o <a href="/seguridad">Seguridad</a>.</p>`,
+};

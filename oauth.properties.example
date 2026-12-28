@@ -1,0 +1,14 @@
+# Dropbox app key / Clave de aplicación de Dropbox.
+dropbox.appKey=
+
+# OneDrive application (client) ID / ID de cliente de OneDrive.
+onedrive.clientId=
+
+# Box client ID / ID de cliente de Box.
+box.clientId=
+
+# Box client secret / Secreto de cliente de Box.
+box.clientSecret=
+
+# Set to true to enable Google Drive / Escribe true para activar Google Drive.
+google.enabled=

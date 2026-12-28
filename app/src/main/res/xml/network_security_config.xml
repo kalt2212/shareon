@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explicit WebDAV HTTP, S3 HTTP and the loopback collector need cleartext.
+     Profile anchors are scoped in code to the original managed destination. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">account.box.com</domain>
+        <domain includeSubdomains="false">api.box.com</domain>
+        <domain includeSubdomains="false">api.dropboxapi.com</domain>
+        <domain includeSubdomains="false">content.dropboxapi.com</domain>
+        <domain includeSubdomains="false">graph.microsoft.com</domain>
+        <domain includeSubdomains="false">login.microsoftonline.com</domain>
+        <domain includeSubdomains="false">upload.box.com</domain>
+        <domain includeSubdomains="false">www.dropbox.com</domain>
+        <domain includeSubdomains="false">www.googleapis.com</domain>
+    </domain-config>
+</network-security-config>

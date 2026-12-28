@@ -1,0 +1,1 @@
+- Opening a folder or going back now shows the correct list.

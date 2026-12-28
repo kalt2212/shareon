@@ -1,0 +1,41 @@
+// Worker que sirve https://shareon.securecontacts.app
+// No desplegar desde una rama: el despliegue lo hace un mantenedor tras la revisión (RUNBOOK.md).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "shareon-web",
+  "account_id": "ddd04182d219ae3b18ff44f9d7526269",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-09-01",
+  // Antes de `wrangler deploy`, `versions upload` y `dev`: falla si el responsable de la
+  // privacidad sigue siendo el marcador (ADR-87). Solo WEB_BUILD_MODE=draft lo admite.
+  "build": { "command": "node scripts/publish-guard.mjs" },
+  // Dominio propio (la zona securecontacts.app está en esta cuenta): Cloudflare crea el
+  // registro DNS y el certificado al desplegar.
+  "routes": [{ "pattern": "shareon.securecontacts.app", "custom_domain": true }],
+  // Sin URL de workers.dev ni URL de vista previa por versión: solo existe el dominio propio.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // /para-it sirve para-it.html; /para-it.html y /index.html redirigen (301 vía worker).
+    "html_handling": "auto-trailing-slash",
+    // Rutas desconocidas: public/404.html con estado 404.
+    "not_found_handling": "404-page",
+    // El worker corre antes que los assets: redirección http -> https y cabeceras en todo.
+    "run_worker_first": true
+  },
+  // Formulario de ayuda (src/help.js). El destino NO va aquí: es el secreto SUPPORT_DESTINATION,
+  // una dirección verificada en Email Routing de securecontacts.app. Sin destination_address ni
+  // allowed_destination_addresses, el binding no restringe el destino por sí mismo; el código
+  // solo envía a SUPPORT_DESTINATION y, en el plan Free, Cloudflare solo entrega a direcciones
+  // verificadas. El remitente queda fijado a la dirección del formulario.
+  "send_email": [
+    { "name": "SUPPORT_EMAIL", "allowed_sender_addresses": ["ayuda-web@securecontacts.app"] }
+  ],
+  // Límite básico de envíos del formulario por IP (Workers Rate Limiting): 5 por minuto.
+  "ratelimits": [
+    { "name": "HELP_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": false }
+}

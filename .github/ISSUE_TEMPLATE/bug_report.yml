@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Add an SFTP connection to ...
+        2. Open a folder
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: 1.1.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Pixel 7, Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: protocol
+    attributes:
+      label: Protocol
+      options: [SMB, SFTP, FTPS, FTP, WebDAV, S3, Dropbox, Google Drive, OneDrive, Box, Not related to a connection]
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server software
+      placeholder: Azure Files, Synology DSM 7, Nextcloud 29, MinIO...
+  - type: textarea
+    id: config
+    attributes:
+      label: Managed configuration, if the device is managed
+      description: The keys you set. Remove host names, user names, passwords and keys.
+      render: json
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text shown by the app, if any

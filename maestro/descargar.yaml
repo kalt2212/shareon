@@ -1,0 +1,25 @@
+# Descargar en el dispositivo con otro nombre. La huella se comprueba fuera, en ejecutar.sh.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- tapOn: "Open ${CONN}|Abrir ${CONN}"
+- extendedWaitUntil:
+    visible: ${FILE}
+    timeout: 15000
+- tapOn: "Actions for .*${FILE}.*|Acciones de .*${FILE}.*"
+- tapOn: "Download to device|Descargar en el dispositivo"
+- extendedWaitUntil:
+    visible:
+      id: "android:id/title"
+    timeout: 15000
+- tapOn:
+    id: "android:id/title"
+- eraseText: 60
+- inputText: ${SAVE_AS}
+- tapOn:
+    id: "android:id/button1"
+- extendedWaitUntil:
+    visible: "Downloaded: ${SAVE_AS}|Descargado: ${SAVE_AS}"
+    timeout: 15000
+- takeScreenshot: descargar-aviso

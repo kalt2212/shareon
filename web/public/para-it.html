@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shareon para IT: configuración gestionada de Android Enterprise</title>
+<meta name="description" content="Las 39 claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.">
+<link rel="canonical" href="https://shareon.securecontacts.app/para-it">
+<link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/para-it">
+<link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/for-it">
+<link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/para-it">
+<meta name="theme-color" content="#09273a">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Shareon">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://shareon.securecontacts.app/para-it">
+<meta property="og:title" content="Shareon para IT: configuración gestionada de Android Enterprise">
+<meta property="og:description" content="Las 39 claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.">
+<meta property="og:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shareon: cliente de archivos para Android con SMB 3, SFTP, FTPS, WebDAV y S3, gestionable desde tu MDM">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shareon para IT: configuración gestionada de Android Enterprise">
+<meta name="twitter:description" content="Las 39 claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.">
+<meta name="twitter:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shareon.securecontacts.app/#organization","name":"Shareon","url":"https://shareon.securecontacts.app/","logo":"https://shareon.securecontacts.app/icon-192.png"},{"@type":"WebSite","@id":"https://shareon.securecontacts.app/#website","url":"https://shareon.securecontacts.app/","name":"Shareon","inLanguage":["es","en"],"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"SoftwareApplication","@id":"https://shareon.securecontacts.app/#app","name":"Shareon","operatingSystem":"Android","applicationCategory":"BusinessApplication","softwareVersion":"1.3.1","softwareRequirements":"Android 8.0+","inLanguage":["es","en"],"image":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","url":"https://shareon.securecontacts.app/","description":"Shareon es una app para Android que abre y sincroniza archivos por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. IT la configura con Android Enterprise. En Google Play.","publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"WebPage","@id":"https://shareon.securecontacts.app/para-it#page","url":"https://shareon.securecontacts.app/para-it","name":"Shareon para IT: configuración gestionada de Android Enterprise","description":"Las 39 claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.","inLanguage":"es","isPartOf":{"@id":"https://shareon.securecontacts.app/#website"},"about":{"@id":"https://shareon.securecontacts.app/#app"},"primaryImageOfPage":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","dateModified":"2026-12-22"},{"@type":"BreadcrumbList","@id":"https://shareon.securecontacts.app/para-it#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://shareon.securecontacts.app/"},{"@type":"ListItem","position":2,"name":"Para IT","item":"https://shareon.securecontacts.app/para-it"}]},{"@type":"FAQPage","@id":"https://shareon.securecontacts.app/para-it#faq","inLanguage":"es","mainEntity":[{"@type":"Question","name":"¿Funciona con mi MDM?","acceptedAnswer":{"@type":"Answer","text":"Shareon declara su esquema de configuración gestionada como cualquier app de Android Enterprise, así que una consola EMM compatible muestra sus claves. No se ha probado todavía en un despliegue real de Intune ni de otro EMM: haz primero una prueba con pocos dispositivos."}},{"@type":"Question","name":"¿La versión de Google Play admite configuración gestionada?","acceptedAnswer":{"@type":"Answer","text":"Sí. Shareon 1.3.1 incluye el esquema y lee la configuración gestionada de Android Enterprise. La entrega desde una consola EMM real no se ha probado todavía."}},{"@type":"Question","name":"¿Qué pasa con una conexión que incumple la política?","acceptedAnswer":{"@type":"Answer","text":"Se queda en la lista, bloqueada y con el motivo, y aparece un aviso en Diagnóstico. Una edición local guardada con el mismo ID no la sustituye."}},{"@type":"Question","name":"¿Necesito auditoría para usar la app?","acceptedAnswer":{"@type":"Answer","text":"No. Sin audit_endpoint la app no registra ni envía ningún evento."}}]}]}</script>
+<style>:root{--navy:#09273a;--navy-2:#0f3550;--teal:#00796b;--teal-dark:#00695c;--teal-soft:#e0f2ef;--ink:#13232f;--muted:#44525d;--line:#d5dde3;--bg:#fff;--bg-2:#f4f7f9;--focus:#e85d04;--warn-bg:#fff4e0;--warn-line:#c77700}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--teal-dark);text-underline-offset:.15em}
+a:hover{color:var(--navy)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+img{max-width:100%;height:auto}
+.skip{position:absolute;left:8px;top:-60px;z-index:10;background:#fff;color:var(--navy);padding:10px 16px;border-radius:6px;font-weight:600}
+.skip:focus{top:8px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--navy);color:#fff}
+.site-head .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem;margin-right:auto}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand:hover{color:#fff}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 4px}
+.nav a,.lang a{display:inline-block;color:#d7f0ec;text-decoration:none;padding:10px 10px;border-radius:6px;font-size:.95rem;min-height:44px}
+.nav a:hover,.lang a:hover{background:var(--navy-2);color:#fff}
+.nav a[aria-current=page]{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
+.lang a{border:1px solid #5d8197}
+.site-head :focus-visible{outline-color:#ffc96b}
+main{display:block;padding-bottom:48px}
+.hero{background:var(--navy);color:#e8f6f4;padding:28px 0 44px}
+.hero h1{color:#fff}
+.hero p{max-width:46rem}
+.hero .lead{font-size:1.2rem;color:#e8f6f4}
+.hero a:not(.btn){color:#a9e6dc}
+.hero :focus-visible{outline-color:#ffc96b}
+h1{font-size:clamp(1.8rem,4.6vw,2.7rem);line-height:1.15;margin:.4em 0 .4em;letter-spacing:-.01em}
+h2{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.25;margin:2.2em 0 .6em}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+.page-head{background:var(--bg-2);border-bottom:1px solid var(--line);padding:20px 0 24px}
+.page-head p{color:var(--muted);max-width:46rem;margin:0}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:.9rem;color:var(--muted)}
+.crumbs li+li::before{content:"›";margin-right:6px}
+.badge{display:inline-block;background:#ffd166;color:#3d2c00;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+.btn{display:inline-block;background:#ffd166;color:#2b2000;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:8px;min-height:48px}
+.btn:hover{background:#ffe29a;color:#2b2000}
+.btn-alt{background:transparent;color:#fff;border:2px solid #a9e6dc}
+.btn-alt:hover{background:var(--navy-2);color:#fff}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 8px}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn-line);padding:12px 16px;border-radius:4px;margin:20px 0}
+.note p{margin:.3em 0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.card h3{margin-top:0}
+.card p{margin:.4em 0}
+.figure{margin:32px 0}
+.figure img{display:block;border-radius:10px;border:1px solid var(--line)}
+.figure figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+thead th{background:var(--bg-2)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--bg-2);padding:.1em .3em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#0c1d2a;color:#e6f1f6;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.toc{background:var(--bg-2);border-radius:8px;padding:12px 18px;margin:20px 0}
+.toc ul{margin:.3em 0;padding-left:1.2em}
+.faq dt{font-weight:700;margin-top:1.2em}
+.faq dd{margin:.3em 0 0}
+.muted{color:var(--muted)}
+.site-foot{background:var(--bg-2);border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;padding:28px 0}
+.site-foot ul{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.site-foot a{display:inline-block;padding:6px 0}
+.site-foot p{margin:.4em 0}
+@media (min-width:860px){.hero{padding:40px 0 56px}.two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.help-form{max-width:40rem;margin:16px 0 8px}
+.field{margin:0 0 20px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field input[type=text],.field input[type=email],.field select,.field textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid #6b7a86;border-radius:6px;padding:10px 12px;min-height:48px}
+.field textarea{resize:vertical;min-height:10rem}
+.field [aria-invalid=true]{border-color:#b3261e}
+.field-check{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.field-check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--teal-dark)}
+.field-check label{font-weight:400;margin:0}
+.field-check .field-error{grid-column:1/-1}
+.hint{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+.req{color:#b3261e;font-weight:700}
+.field-error{color:#b3261e;font-weight:600;margin:6px 0 0}
+.error-summary{border:3px solid #b3261e;border-radius:8px;padding:12px 18px;margin:16px 0;max-width:40rem}
+.error-summary h2{font-size:1.2rem;margin:.2em 0 .4em}
+.error-summary a{color:#b3261e;font-weight:600}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.turnstile{margin:0 0 20px;min-height:65px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
+<script src="/assets/analytics-consent.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/logo-64-805a880a.webp" width="32" height="32" alt="">Shareon</a>
+<nav class="nav" aria-label="Principal"><ul><li><a href="/">Inicio</a></li><li><a href="/para-it" aria-current="page">Para IT</a></li><li><a href="/seguridad">Seguridad</a></li><li><a href="/protocolos">Protocolos</a></li><li><a href="/cambios">Cambios</a></li><li><a href="/ayuda">Ayuda</a></li><li><a href="/privacidad">Privacidad</a></li></ul></nav>
+<div class="lang"><a href="/en/for-it" hreflang="en" lang="en">English</a></div>
+</div></header>
+<main id="contenido" tabindex="-1">
+<div class="page-head"><div class="wrap">
+<nav class="crumbs" aria-label="Ruta de navegación"><ol><li><a href="/">Inicio</a></li><li aria-current="page">Para IT</li></ol></nav>
+<h1>Shareon para IT: configuración gestionada</h1>
+<p>Todo lo que Shareon permite administrar se envía con la configuración gestionada de Android Enterprise (managed configurations). El esquema está en la app, así que una consola EMM compatible muestra cada clave con su título y su descripción.</p>
+</div></div>
+<div class="wrap">
+
+<div class="note" role="note">
+  <p><strong>Configuración gestionada en la versión de Google Play.</strong> Shareon 1.3.1, publicada en Producción, incluye el esquema de configuración gestionada y aplica los valores que Android le entrega desde el MDM.</p>
+  <p>No se ha probado todavía un despliegue real en Intune ni en otro EMM, perfil de trabajo o dispositivo físico gestionado. Lo que sigue describe el comportamiento implementado y probado con pruebas automáticas.</p>
+</div>
+
+<nav class="toc" aria-label="En esta página"><ul>
+  <li><a href="#claves">Resumen de claves</a></li>
+  <li><a href="#conexiones">Varias conexiones (connections_json)</a></li>
+  <li><a href="#politicas">Políticas y DLP</a></li>
+  <li><a href="#auditoria">Auditoría hacia el SIEM</a></li>
+  <li><a href="#estado">Estado en la consola MDM y diagnóstico</a></li>
+  <li><a href="#retirada">Retirar una conexión</a></li>
+  <li><a href="#faq">Preguntas frecuentes</a></li>
+</ul></nav>
+
+<h2 id="claves">Resumen de claves</h2>
+<p>La app declara 39 claves en <code>app_restrictions.xml</code>. Todas son opcionales.</p>
+<section class="table-wrap" aria-label="Claves de configuración gestionada por grupo" tabindex="0"><table>
+<caption class="sr-only">Claves de configuración gestionada por grupo</caption>
+<thead><tr><th scope="col">Grupo</th><th scope="col">Claves</th><th scope="col">Por defecto</th></tr></thead>
+<tbody>
+<tr><th scope="row">Conexión 1</th><td><code>smb_display_name</code>, <code>protocol</code>, <code>smb_host</code>, <code>smb_share</code>, <code>smb_path</code>, <code>smb_domain</code>, <code>smb_username</code>, <code>smb_password</code>, <code>smb_port</code></td><td><code>protocol</code> = <code>smb</code>; <code>smb_port</code> = 445</td></tr>
+<tr><th scope="row">Conexión 1: SMB</th><td><code>smb_encrypt</code>, <code>smb_read_only</code></td><td>true, false</td></tr>
+<tr><th scope="row">Conexión 1: SFTP</th><td><code>host_key</code> (huella <code>SHA256:…</code>), <code>ssh_private_key</code> (OpenSSH/PEM)</td><td>—</td></tr>
+<tr><th scope="row">Varias conexiones</th><td><code>connections_json</code></td><td>—</td></tr>
+<tr><th scope="row">Bloqueo y operaciones</th><td><code>lock_connections</code>, <code>allow_user_connections</code>, <code>allow_upload</code>, <code>allow_create_folder</code>, <code>allow_rename</code>, <code>allow_delete</code>, <code>allow_export</code>, <code>require_app_lock</code></td><td>true (excepto <code>require_app_lock</code> = false)</td></tr>
+<tr><th scope="row">Protocolos y cifrado</th><td><code>allowed_protocols</code>, <code>allow_insecure_connections</code>, <code>require_sftp_host_key</code></td><td>todos, true, false</td></tr>
+<tr><th scope="row">Auditoría</th><td><code>audit_endpoint</code>, <code>audit_format</code>, <code>audit_token</code>, <code>audit_include_paths</code></td><td>vacío (sin auditoría), <code>json</code>, —, true</td></tr>
+<tr><th scope="row">Apps OAuth propias</th><td><code>oauth_dropbox_app_key</code>, <code>oauth_onedrive_client_id</code>, <code>oauth_box_client_id</code>, <code>oauth_box_client_secret</code></td><td>—</td></tr>
+<tr><th scope="row">Identidad (variables)</th><td><code>user_name</code>, <code>user_email</code>, <code>device_name</code>, <code>device_serial</code></td><td>Rellenan <code>%USER_NAME%</code>, <code>%EMAIL%</code>, <code>%DEVICE_NAME%</code>, <code>%SERIAL%</code></td></tr>
+<tr><th scope="row">Otras</th><td><code>config_version</code>, <code>support_message</code></td><td>—</td></tr>
+</tbody></table></section>
+<ul>
+  <li><code>protocol</code> admite <code>smb</code>, <code>sftp</code>, <code>ftps</code>, <code>ftp</code>, <code>webdavs</code>, <code>webdav</code> y <code>s3</code>.</li>
+  <li><code>smb_host</code> admite una URL, por ejemplo <code>smb://cuenta.file.core.windows.net/share1/docs</code>.</li>
+  <li>Los booleanos se aceptan también como texto (<code>"true"</code>, <code>"false"</code>, <code>"1"</code>, <code>"sí"</code>). Un valor no reconocido vuelve a su valor seguro por defecto y genera un aviso <code>config_warnings</code> que nombra la clave y el valor aplicado, nunca el recibido.</li>
+  <li>La contraseña enviada por MDM la pueden ver sus administradores. Si se deja vacía, la app la pide una vez y la guarda cifrada en el dispositivo.</li>
+</ul>
+
+<h2 id="conexiones">Varias conexiones (<code>connections_json</code>)</h2>
+<p>Una lista de conexiones en JSON. También acepta <code>{"connections":[...]}</code> y el JSON de FE File Explorer.</p>
+<pre tabindex="0"><code>[
+  {"id": "azure", "name": "Azure Files", "host": "cuenta.file.core.windows.net",
+   "share": "docs", "domain": "AZURE", "username": "cuenta"},
+  {"id": "sftp", "name": "Servidor SSH", "protocol": "sftp", "host": "files.empresa.com",
+   "username": "%USER_NAME%", "path": "/home/%USER_NAME%",
+   "host_key": "SHA256:&lt;huella del servidor&gt;"},
+  {"id": "nube", "name": "Nextcloud",
+   "host": "https://nube.empresa.com/remote.php/dav/files/%USER_NAME%",
+   "username": "%USER_NAME%"},
+  {"id": "s3", "name": "Backups S3", "protocol": "s3", "host": "s3.eu-west-1.amazonaws.com",
+   "share": "mi-bucket", "region": "eu-west-1", "read_only": true}
+]</code></pre>
+<ul>
+  <li><code>protocol</code> se puede omitir si <code>host</code> es una URL (<code>smb://</code>, <code>sftp://</code>, <code>ftps://</code>, <code>ftp://</code>, <code>davs://</code>, <code>https://</code>, <code>http://</code>).</li>
+  <li><code>share</code> es la carpeta compartida en SMB (obligatoria), la ruta base en WebDAV, la carpeta raíz en SFTP y FTP, y el bucket en S3.</li>
+  <li>Una <code>private_key</code> viaja en la configuración y la pueden ver los administradores del MDM. Mejor una clave dedicada y de solo lectura en el servidor.</li>
+</ul>
+
+<h2 id="politicas">Políticas y DLP</h2>
+<ul>
+  <li><strong>Protocolos permitidos.</strong> Las conexiones con un protocolo que no permiten <code>allowed_protocols</code> o <code>allow_insecure_connections</code> se quedan en la lista, bloqueadas y con el motivo, y el usuario no puede crearlas. <code>allow_insecure_connections</code> = false quita FTP, WebDAV por HTTP y SMB sin cifrar.</li>
+  <li><strong>Huellas SFTP.</strong> Con <code>require_sftp_host_key</code> = true, una conexión SFTP necesita una <code>host_key</code> válida en formato <code>SHA256:…</code>; una clave recordada por primera conexión (TOFU) no basta. Las huellas MD5 ya no se aceptan. <a href="/seguridad#sftp">Cómo migrar</a>.</li>
+  <li><strong>Operaciones.</strong> <code>allow_upload</code>, <code>allow_create_folder</code>, <code>allow_rename</code>, <code>allow_delete</code> y <code>allow_export</code> limitan lo que el usuario puede hacer con los archivos.</li>
+  <li><strong>Conexiones propias.</strong> <code>allow_user_connections</code> decide si el usuario puede añadir las suyas y <code>lock_connections</code> si puede editar las gestionadas.</li>
+  <li><strong>Bloqueo de la app.</strong> <code>require_app_lock</code> exige desbloquear con biometría o PIN.</li>
+</ul>
+<p>La política se vuelve a comprobar al reutilizar sesiones, antes y después de cada operación y durante el progreso de descargas, subidas y sincronizaciones. Las comprobaciones son cooperativas: una llamada de red ya en curso puede esperar a su tiempo límite, y no se pueden deshacer los bytes que el servidor ya aceptó.</p>
+<p>En FTPS (comprobado), cada conexión TLS nueva comprueba la CA actual del perfil y se rechaza si se ha retirado; una conexión de datos ya abierta puede terminar, pero el archivo no se publica con su nombre final. En WebDAVS y S3, una transferencia ya iniciada puede terminar. Para cortar de inmediato una sesión abierta, retire o modifique también la conexión en el MDM.</p>
+<p><strong>Certificados en el perfil.</strong> Las CA instaladas por el usuario o el MDM solo se admiten en conexiones gestionadas que conservan el protocolo, el servidor y el puerto originales, y nunca en AWS S3; el colector de auditoría que configura IT también las admite. Para que la confianza no dependa de certificados que cada persona añade por su cuenta, impida la instalación manual de certificados en el perfil, distribuya las CA solo con la política de certificados de su consola EMM y revise el almacén de certificados del perfil antes del despliegue. Android no indica a ShareOn quién instaló cada CA.</p>
+
+<h2 id="auditoria">Auditoría hacia el SIEM</h2>
+<p>Con <code>audit_endpoint</code> la app registra cada acción y la envía a tu SIEM. Sin esa clave no registra nada.</p>
+<p>Con <code>audit_include_paths=false</code>, ShareOn envía como hash las rutas de la operación en <code>path</code> y <code>target</code> cuando están presentes. El campo <code>share</code> sigue incluyendo en claro el recurso compartido o la carpeta base configurada para la conexión. En SFTP, FTP, WebDAV y servicios de nube, esa carpeta puede ser una ruta. Por ejemplo, si la base es <code>/equipos/persona-017</code>, el colector puede leer ese valor aunque se oculten las rutas de la operación. Esta opción no anonimiza el evento.</p>
+<p>La auditoría también incluye las conexiones propias del empleado, permitidas por defecto, y las conexiones de empresa que pueda modificar si se desactiva <code>lock_connections</code>. En ambos casos, la carpeta base se envía en claro y puede identificar a una persona. Si TI necesita controlar todas las carpetas base, desactive <code>allow_user_connections</code> y mantenga activado <code>lock_connections</code> antes de activar la auditoría.</p>
+<p>Antes de activar la auditoría, revise las carpetas base. Use nombres neutros y evite nombres de personas, cuentas, identificadores individuales y datos sensibles. Si la base puede identificar a alguien y no debe llegar al colector, mantenga desactivada la auditoría de ShareOn hasta configurar una base adecuada. Si ya hubo envíos, revise con el responsable del colector los registros recibidos, su acceso y conservación.</p>
+<section class="table-wrap" aria-label="Auditoría hacia el SIEM" tabindex="0"><table>
+<caption class="sr-only">Auditoría hacia el SIEM</caption>
+<thead><tr><th scope="col">Aspecto</th><th scope="col">Detalle</th></tr></thead>
+<tbody>
+<tr><th scope="row">Eventos</th><td><code>connect</code>, <code>login_failed</code>, <code>file_open</code>, <code>file_offline</code>, <code>export_share</code>, <code>export_open_with</code>, <code>export_save</code>, <code>file_upload</code>, <code>folder_create</code>, <code>file_rename</code>, <code>file_delete</code>, <code>folder_sync</code>, <code>config_applied</code>. Cada uno con <code>outcome</code> = <code>success</code>, <code>failure</code> o <code>blocked</code> (bloqueado por política).</td></tr>
+<tr><th scope="row">Contenido</th><td>Usuario, correo, dispositivo y número de serie (de las variables de identidad), conexión, protocolo, servidor, carpeta, ruta, tamaño y error.</td></tr>
+<tr><th scope="row">Destinos</th><td><code>https://…</code> por POST (<code>json</code>, <code>cef</code> o <code>splunk_hec</code>) o <code>tls://host:6514</code> (syslog RFC 5424 sobre TLS, en CEF o JSON). HTTP y syslog sin cifrar se rechazan.</td></tr>
+<tr><th scope="row">Token</th><td>Un valor suelto va como <code>Authorization: Bearer …</code> (<code>Splunk …</code> con HEC). También admite <code>Cabecera: valor</code>. Diagnóstico lo oculta.</td></tr>
+<tr><th scope="row">Entrega</th><td>Cola en disco de hasta 5000 eventos (si se llena, se descartan los más antiguos y se cuentan), envío con WorkManager cuando hay red, reintentos con espera exponencial y lotes de 200.</td></tr>
+</tbody></table></section>
+<p>Ejemplos: Splunk con <code>https://splunk:8088/services/collector/event</code> y <code>splunk_hec</code>; QRadar, ArcSight o un reenviador AMA de Sentinel con <code>tls://colector:6514</code> y <code>cef</code>; Logstash, Cribl o Fluent Bit con <code>https://…</code> y <code>json</code>.</p>
+
+<h2 id="estado">Estado en la consola MDM y diagnóstico</h2>
+<p>La app publica su estado a la consola EMM (keyed app states) en <code>config</code>, <code>config_warnings</code> y <code>audit_delivery</code>. Un fallo de entrega activo o una pérdida registrada, como el desbordamiento de la cola, se publica como <code>ERROR</code>.</p>
+<p>La pantalla Diagnóstico muestra las políticas efectivas y el motivo de cada bloqueo, el estado de la huella y de las credenciales sin su valor, la cola de auditoría con el último envío y un botón «Enviar ahora». No muestra nombres de conexión, URL, rutas, usuarios ni el endpoint del colector, y no envía ningún informe por su cuenta.</p>
+<p>La app relee la configuración al iniciar y al volver a primer plano, y escucha <code>ACTION_APPLICATION_RESTRICTIONS_CHANGED</code>. Si falla una lectura de la configuración, conserva la última política aplicada.</p>
+
+<h2 id="retirada">Retirar una conexión</h2>
+<p>Envía la conexión con <code>status: delete</code>. La app borra su contraseña, clave privada, tokens OAuth, tareas y estado de sincronización, configuración local y archivos sin conexión. No borra la carpeta compartida del dispositivo ni archivos del usuario fuera de sus cachés. Diagnóstico muestra la limpieza pendiente; espera a que llegue a cero antes de reutilizar el mismo ID.</p>
+
+<h2 id="faq">Preguntas frecuentes</h2>
+<dl class="faq"><dt>¿Funciona con mi MDM?</dt><dd>Shareon declara su esquema de configuración gestionada como cualquier app de Android Enterprise, así que una consola EMM compatible muestra sus claves. No se ha probado todavía en un despliegue real de Intune ni de otro EMM: haz primero una prueba con pocos dispositivos.</dd><dt>¿La versión de Google Play admite configuración gestionada?</dt><dd>Sí. Shareon 1.3.1 incluye el esquema y lee la configuración gestionada de Android Enterprise. La entrega desde una consola EMM real no se ha probado todavía.</dd><dt>¿Qué pasa con una conexión que incumple la política?</dt><dd>Se queda en la lista, bloqueada y con el motivo, y aparece un aviso en Diagnóstico. Una edición local guardada con el mismo ID no la sustituye.</dd><dt>¿Necesito auditoría para usar la app?</dt><dd>No. Sin audit_endpoint la app no registra ni envía ningún evento.</dd></dl>
+
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<nav aria-label="Pie de página"><ul><li><a href="/">Inicio</a></li><li><a href="/para-it">Para IT</a></li><li><a href="/seguridad">Seguridad</a></li><li><a href="/protocolos">Protocolos</a></li><li><a href="/cambios">Cambios</a></li><li><a href="/ayuda">Ayuda</a></li><li><a href="/privacidad">Privacidad</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></nav>
+<p>Shareon 1.3.1 está en Producción de Google Play. Paquete <code>app.shareon</code>.</p>
+<p>¿Una duda o un problema? Usa el <a href="/ayuda">formulario de ayuda</a>.</p>
+<p>Contenido revisado frente al repositorio el 2026-12-22.</p>
+</div></footer>
+</body>
+</html>

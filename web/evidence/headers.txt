@@ -1,0 +1,35 @@
+# curl -sI http://127.0.0.1:8797/  (wrangler dev, 2026-12-08T13:57:01Z)
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Cache-Control: public, max-age=0, must-revalidate
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'sha256-CwUu6kAuj5Y0d7Ujzys+seHZymO9k8SBKUcZJm0N+6o='; img-src 'self'; font-src 'none'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+Referrer-Policy: strict-origin-when-cross-origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+
+
+# curl -sI http://127.0.0.1:8797/assets/og-*.jpg
+HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Cache-Control: public, max-age=31536000, immutable
+X-Content-Type-Options: nosniff
+
+# 404
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+
+# Normalización
+/index.html    301 -> http://127.0.0.1:8797/
+/para-it.html  301 -> http://127.0.0.1:8797/para-it
+/en            301 -> http://127.0.0.1:8797/en/
+/en/for-it/    301 -> http://127.0.0.1:8797/en/for-it
+
+# http -> https (Host: shareon-web.<cuenta>.workers.dev; wrangler dev reescribe el esquema de Location)
+HTTP/1.1 301 Moved Permanently
+Location: http://shareon-web.<cuenta>.workers.dev/para-it

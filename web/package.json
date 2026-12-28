@@ -1,0 +1,20 @@
+{
+  "name": "shareon-web",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:draft": "WEB_BUILD_MODE=draft node scripts/build.mjs",
+    "check:build": "node scripts/build.mjs && git diff --exit-code -- public src/csp-hashes.js",
+    "dev": "wrangler dev --port 8797 --ip 127.0.0.1 --infer-origin-from-routes=false --var TURNSTILE_SITE_KEY:1x00000000000000000000AA --var TURNSTILE_SECRET_KEY:1x0000000000000000000000000000000AA --var SUPPORT_DESTINATION:destino-local@example.com",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs",
+    "test:browser": "node tests/browser/analytics-consent.mjs",
+    "validate": "html-validate \"public/**/*.html\""
+  },
+  "devDependencies": {
+    "html-validate": "11.29.0",
+    "wrangler": "4.173.1"
+  }
+}

@@ -1,0 +1,23 @@
+# Abrir un archivo: la fila aparece, se abre la vista previa y se vuelve a la carpeta.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- tapOn: "Open ${CONN}|Abrir ${CONN}"
+- extendedWaitUntil:
+    visible: ${FILE}
+    timeout: 15000
+- tapOn: ${FILE}
+- extendedWaitUntil:
+    visible: "Open in another app|Abrir con otra app"
+    timeout: 15000
+# La imagen se anuncia con el nombre del archivo; si no se puede decodificar sale este texto.
+- extendedWaitUntil:
+    visible:
+      text: ${FILE}
+      index: 1
+    timeout: 15000
+- assertNotVisible: "No preview for this file type.*|No hay vista previa.*"
+- takeScreenshot: abrir-vista-previa
+- tapOn: "Back|Atrás"
+- assertVisible: "Actions for .*|Acciones de .*"

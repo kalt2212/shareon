@@ -1,0 +1,144 @@
+
+> test:e2e
+> node --test --test-concurrency=1 tests/e2e/*.test.mjs
+
+TAP version 13
+# Subtest: /: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 1 - /: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 19.823958
+  type: 'test'
+  ...
+# Subtest: /para-it: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 2 - /para-it: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 12.378208
+  type: 'test'
+  ...
+# Subtest: /seguridad: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 3 - /seguridad: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 11.025166
+  type: 'test'
+  ...
+# Subtest: /protocolos: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 4 - /protocolos: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 9.248167
+  type: 'test'
+  ...
+# Subtest: /cambios: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 5 - /cambios: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 6.196084
+  type: 'test'
+  ...
+# Subtest: /privacidad: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 6 - /privacidad: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 5.9085
+  type: 'test'
+  ...
+# Subtest: /en/: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 7 - /en/: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 5.293917
+  type: 'test'
+  ...
+# Subtest: /en/for-it: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 8 - /en/for-it: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 6.0035
+  type: 'test'
+  ...
+# Subtest: /en/security: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 9 - /en/security: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 8.919291
+  type: 'test'
+  ...
+# Subtest: /en/protocols: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 10 - /en/protocols: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 5.597917
+  type: 'test'
+  ...
+# Subtest: /en/changelog: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 11 - /en/changelog: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 6.3775
+  type: 'test'
+  ...
+# Subtest: /en/privacy: 200, HTML, cabeceras de seguridad y caché que revalida
+ok 12 - /en/privacy: 200, HTML, cabeceras de seguridad y caché que revalida
+  ---
+  duration_ms: 5.145375
+  type: 'test'
+  ...
+# Subtest: normalización de URL con 301
+ok 13 - normalización de URL con 301
+  ---
+  duration_ms: 19.22075
+  type: 'test'
+  ...
+# Subtest: http:// redirige a https:// con 301
+ok 14 - http:// redirige a https:// con 301
+  ---
+  duration_ms: 12.893125
+  type: 'test'
+  ...
+# Subtest: ruta desconocida: 404 con la página 404 y cabeceras
+ok 15 - ruta desconocida: 404 con la página 404 y cabeceras
+  ---
+  duration_ms: 9.589208
+  type: 'test'
+  ...
+# Subtest: assets con hash: immutable; ficheros fijos: 1 h
+ok 16 - assets con hash: immutable; ficheros fijos: 1 h
+  ---
+  duration_ms: 53.369833
+  type: 'test'
+  ...
+# Subtest: POST: 405
+ok 17 - POST: 405
+  ---
+  duration_ms: 5.15825
+  type: 'test'
+  ...
+# Enlaces internos comprobados: 21
+#   200 /
+#   200 /.well-known/security.txt
+#   200 /apple-touch-icon.png
+#   200 /assets/logo-64-805a880a.webp
+#   200 /assets/social-preview-1280-c12573ba.webp
+#   200 /assets/social-preview-640-2d446ffc.webp
+#   200 /cambios
+#   200 /en/
+#   200 /en/changelog
+#   200 /en/for-it
+#   200 /en/privacy
+#   200 /en/protocols
+#   200 /en/security
+#   200 /favicon.ico
+#   200 /icon-192.png
+#   200 /llms.txt
+#   200 /para-it
+#   200 /privacidad
+#   200 /protocolos
+#   200 /seguridad
+#   301 /404.html
+# Subtest: rastreo: todos los enlaces y recursos internos responden 200 sin redirección
+ok 18 - rastreo: todos los enlaces y recursos internos responden 200 sin redirección
+  ---
+  duration_ms: 120.338667
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 480.796791

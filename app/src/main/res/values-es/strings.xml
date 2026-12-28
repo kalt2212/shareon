@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_smb_display_name_t">Conexión 1: nombre visible</string>
+    <string name="r_smb_display_name_d">Etiqueta que verá el usuario. Ej.: Azure Files - Documentos. Admite %USER_NAME%, %EMAIL%, %DEVICE_NAME%, %SERIAL%.</string>
+    <string name="r_smb_host_t">Conexión 1: servidor</string>
+    <string name="r_smb_host_d">cuenta.file.core.windows.net, IP o nas.local. También acepta smb://servidor/share/ruta.</string>
+    <string name="r_smb_share_t">Conexión 1: carpeta compartida (share)</string>
+    <string name="r_smb_share_d">Nombre del share. Ej.: share1</string>
+    <string name="r_smb_path_t">Conexión 1: subcarpeta inicial</string>
+    <string name="r_smb_path_d">Ruta dentro del share que se abre primero. Ej.: docs/Informes</string>
+    <string name="r_smb_domain_t">Conexión 1: dominio</string>
+    <string name="r_smb_domain_d">AZURE para Azure Files con clave de cuenta; dominio de AD en otros casos.</string>
+    <string name="r_smb_username_t">Conexión 1: usuario</string>
+    <string name="r_smb_username_d">Para Azure Files, el nombre de la cuenta de almacenamiento.</string>
+    <string name="r_smb_password_t">Conexión 1: contraseña (opcional)</string>
+    <string name="r_smb_password_d">Si se deja vacía, la app la pide una vez y la guarda cifrada en el dispositivo.</string>
+    <string name="r_smb_port_t">Conexión 1: puerto</string>
+    <string name="r_smb_port_d">Puerto SMB. Por defecto 445.</string>
+    <string name="r_smb_encrypt_t">Conexión 1: exigir cifrado SMB3</string>
+    <string name="r_smb_encrypt_d">Obligatorio para Azure Files desde fuera de Azure.</string>
+    <string name="r_smb_read_only_t">Conexión 1: solo lectura</string>
+    <string name="r_smb_read_only_d">Oculta subir, crear, renombrar y borrar en esta conexión.</string>
+    <string name="r_connections_json_t">Más conexiones (JSON)</string>
+    <string name="r_connections_json_d">Lista JSON: [{\"id\",\"name\",\"host\",\"share\",\"path\",\"domain\",\"username\",\"password\",\"port\",\"encrypt\",\"read_only\",\"status\"}]. status=delete elimina por id. Acepta también el formato de FE File Explorer.</string>
+    <string name="r_lock_connections_t">Bloquear conexiones gestionadas</string>
+    <string name="r_lock_connections_d">El usuario no puede editar ni borrar las conexiones enviadas por MDM.</string>
+    <string name="r_allow_user_connections_t">Permitir conexiones propias</string>
+    <string name="r_allow_user_connections_d">El usuario puede añadir sus propias conexiones SMB.</string>
+    <string name="r_allow_upload_t">Permitir subir archivos</string>
+    <string name="r_allow_upload_d">Subir archivos y fotos al servidor.</string>
+    <string name="r_allow_create_folder_t">Permitir crear carpetas</string>
+    <string name="r_allow_rename_t">Permitir renombrar</string>
+    <string name="r_allow_delete_t">Permitir borrar</string>
+    <string name="r_allow_export_t">Permitir exportar</string>
+    <string name="r_allow_export_d">Compartir, abrir en otras apps o sacar archivos de la app. La vista previa interna siempre está permitida.</string>
+    <string name="r_require_app_lock_t">Exigir bloqueo de la app</string>
+    <string name="r_require_app_lock_d">Huella, cara o PIN del dispositivo al abrir la app y al volver a ella.</string>
+    <string name="r_config_version_t">Versión de la configuración</string>
+    <string name="r_config_version_d">Al cambiarla, se vuelven a pedir las contraseñas guardadas de las conexiones gestionadas.</string>
+    <string name="r_protocol_t">Conexión 1: protocolo</string>
+    <string name="r_protocol_d">SMB, SFTP, FTPS, FTP, WebDAV (HTTPS), WebDAV (HTTP) o S3. En S3, smb_share es el bucket, smb_domain la región, el usuario la access key y la contraseña la secret key. En SFTP/FTP la carpeta compartida es opcional (raíz); en WebDAV es la ruta base, p. ej. remote.php/dav/files/%USER_NAME%. En connections_json usa la clave \"protocol\" en cada conexión. Dropbox, Google Drive, OneDrive y Box no llevan servidor: el usuario inicia sesión en el dispositivo la primera vez.</string>
+    <string name="r_host_key_t">Conexión 1: huella SSH del servidor (SFTP)</string>
+    <string name="r_host_key_d">SHA256:… tal como lo muestra ssh-keygen -l. Solo se admite SHA256: una huella MD5 (MD5:aa:bb:… o aa:bb:…) bloquea la conexión. Si se indica, la app rechaza cualquier otra clave. Vacío = se confía en la primera clave vista y se rechaza si cambia. En connections_json: \"host_key\".</string>
+    <string name="r_ssh_private_key_t">Conexión 1: clave privada SSH (SFTP)</string>
+    <string name="r_ssh_private_key_d">Texto completo de la clave (-----BEGIN OPENSSH PRIVATE KEY----- …). Si está cifrada, smb_password es su frase. En connections_json: \"private_key\".</string>
+    <string name="r_allowed_protocols_t">Protocolos permitidos</string>
+    <string name="r_allowed_protocols_d">Protocolos que se pueden usar. Las conexiones (gestionadas o del usuario) con otros protocolos se bloquean. Vacío = todos.</string>
+    <string name="r_allow_insecure_t">Permitir conexiones sin cifrar</string>
+    <string name="r_allow_insecure_d">Si se desactiva, se bloquean FTP, WebDAV por HTTP y SMB sin cifrado SMB3.</string>
+    <string name="r_support_message_t">Mensaje de soporte</string>
+    <string name="r_support_message_d">Texto que se muestra en errores y en Diagnóstico. Ej.: Contacta con IT, ext. 123</string>
+    <string name="r_user_name_t">Variable: nombre de usuario</string>
+    <string name="r_user_name_d">Valor para %USER_NAME%. Usa la variable de usuario de tu MDM.</string>
+    <string name="r_user_email_t">Variable: email</string>
+    <string name="r_user_email_d">Valor para %EMAIL%.</string>
+    <string name="r_device_name_t">Variable: nombre del dispositivo</string>
+    <string name="r_device_name_d">Valor para %DEVICE_NAME%. Si se deja vacío se usa el del sistema.</string>
+    <string name="r_device_serial_t">Variable: número de serie</string>
+    <string name="r_device_serial_d">Valor para %SERIAL%.</string>
+    <string name="r_oauth_dropbox_t">Dropbox: app key de la empresa</string>
+    <string name="r_oauth_dropbox_d">App key de vuestra propia app de Dropbox (PKCE, URI de redirección http://localhost:53682/). Vacío = la app incluida en Shareon.</string>
+    <string name="r_oauth_onedrive_t">OneDrive: client ID de la empresa</string>
+    <string name="r_oauth_onedrive_d">ID de aplicación (cliente) de vuestra app de Microsoft Entra («Móvil y escritorio», redirección http://localhost:53682/, Files.ReadWrite). Permite limitarla a vuestro tenant.</string>
+    <string name="r_oauth_box_id_t">Box: client ID de la empresa</string>
+    <string name="r_oauth_box_id_d">Client ID de vuestra app de Box (OAuth 2.0, URI de redirección http://localhost:53682/).</string>
+    <string name="r_oauth_box_secret_t">Box: client secret de la empresa</string>
+    <string name="r_oauth_box_secret_d">Client secret de esa misma app de Box.</string>
+    <string-array name="protocol_labels">
+        <item>SMB</item>
+        <item>SFTP</item>
+        <item>FTPS (TLS)</item>
+        <item>FTP</item>
+        <item>WebDAV (HTTPS)</item>
+        <item>WebDAV (HTTP)</item>
+        <item>S3</item>
+        <item>Dropbox</item>
+        <item>Google Drive</item>
+        <item>OneDrive</item>
+        <item>Box</item>
+    </string-array>
+    <string name="r_audit_endpoint_t">Auditoría: destino SIEM</string>
+    <string name="r_audit_endpoint_d">Dónde enviar el registro de actividad (abrir, descargar, compartir, subir, renombrar, borrar, sincronizar, inicios de sesión fallidos y acciones bloqueadas por política). https://… (colector HTTP, Splunk HEC, Logstash, Cribl…) o tls://host:6514 (syslog sobre TLS: QRadar, ArcSight, Sentinel AMA). Vacío = sin auditoría, no se registra nada. Usuario, email, dispositivo y número de serie salen de las variables de abajo.</string>
+    <string name="r_audit_format_t">Auditoría: formato</string>
+    <string name="r_audit_format_d">json (lista de objetos), cef (ArcSight CEF, una línea por evento) o splunk_hec (Splunk HTTP Event Collector). Syslog usa siempre cef o json.</string>
+    <string name="r_audit_token_t">Auditoría: token del colector</string>
+    <string name="r_audit_token_d">Se envía en Authorization: un valor suelto va como \"Bearer valor\" (\"Splunk valor\" con splunk_hec); \"Basic …\" o \"Splunk …\" van tal cual; \"Nombre-Cabecera: valor\" usa esa cabecera (p. ej. DD-API-KEY: …). Vacío = sin autenticación.</string>
+    <string name="r_audit_include_paths_t">Auditoría: incluir nombres de archivo</string>
+    <string name="r_audit_include_paths_d">Si desactiva esta opción, las rutas de las operaciones se envían como hashes. La carpeta base de la conexión se sigue enviando en claro.</string>
+    <string-array name="audit_format_labels">
+        <item>JSON</item>
+        <item>CEF (ArcSight)</item>
+        <item>Splunk HEC</item>
+    </string-array>
+    <string name="r_require_sftp_host_key_t">Exigir huella SSH configurada</string>
+    <string name="r_require_sftp_host_key_d">Bloquea SFTP sin una huella SHA256 explícita válida del servidor. Las claves TOFU recordadas no cumplen esta política. Por defecto: false.</string>
+</resources>

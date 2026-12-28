@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shareon protocols: SMB 3, SFTP, FTPS, FTP, WebDAV and S3</title>
+<meta name="description" content="What Shareon supports for each protocol: encrypted SMB 3, SFTP with key and fingerprint, explicit FTPS, FTP, WebDAV with Basic and Digest, and S3-compatible storage.">
+<link rel="canonical" href="https://shareon.securecontacts.app/en/protocols">
+<link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/protocolos">
+<link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/protocols">
+<link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/protocolos">
+<meta name="theme-color" content="#09273a">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Shareon">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:url" content="https://shareon.securecontacts.app/en/protocols">
+<meta property="og:title" content="Shareon protocols: SMB 3, SFTP, FTPS, FTP, WebDAV and S3">
+<meta property="og:description" content="What Shareon supports for each protocol: encrypted SMB 3, SFTP with key and fingerprint, explicit FTPS, FTP, WebDAV with Basic and Digest, and S3-compatible storage.">
+<meta property="og:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shareon: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shareon protocols: SMB 3, SFTP, FTPS, FTP, WebDAV and S3">
+<meta name="twitter:description" content="What Shareon supports for each protocol: encrypted SMB 3, SFTP with key and fingerprint, explicit FTPS, FTP, WebDAV with Basic and Digest, and S3-compatible storage.">
+<meta name="twitter:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shareon.securecontacts.app/#organization","name":"Shareon","url":"https://shareon.securecontacts.app/","logo":"https://shareon.securecontacts.app/icon-192.png"},{"@type":"WebSite","@id":"https://shareon.securecontacts.app/#website","url":"https://shareon.securecontacts.app/","name":"Shareon","inLanguage":["es","en"],"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"SoftwareApplication","@id":"https://shareon.securecontacts.app/#app","name":"Shareon","operatingSystem":"Android","applicationCategory":"BusinessApplication","softwareVersion":"1.3.1","softwareRequirements":"Android 8.0+","inLanguage":["es","en"],"image":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","url":"https://shareon.securecontacts.app/","description":"Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.","publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"WebPage","@id":"https://shareon.securecontacts.app/en/protocols#page","url":"https://shareon.securecontacts.app/en/protocols","name":"Shareon protocols: SMB 3, SFTP, FTPS, FTP, WebDAV and S3","description":"What Shareon supports for each protocol: encrypted SMB 3, SFTP with key and fingerprint, explicit FTPS, FTP, WebDAV with Basic and Digest, and S3-compatible storage.","inLanguage":"en","isPartOf":{"@id":"https://shareon.securecontacts.app/#website"},"about":{"@id":"https://shareon.securecontacts.app/#app"},"primaryImageOfPage":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","dateModified":"2026-12-22"},{"@type":"BreadcrumbList","@id":"https://shareon.securecontacts.app/en/protocols#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shareon.securecontacts.app/en/"},{"@type":"ListItem","position":2,"name":"Protocols","item":"https://shareon.securecontacts.app/en/protocols"}]}]}</script>
+<style>:root{--navy:#09273a;--navy-2:#0f3550;--teal:#00796b;--teal-dark:#00695c;--teal-soft:#e0f2ef;--ink:#13232f;--muted:#44525d;--line:#d5dde3;--bg:#fff;--bg-2:#f4f7f9;--focus:#e85d04;--warn-bg:#fff4e0;--warn-line:#c77700}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--teal-dark);text-underline-offset:.15em}
+a:hover{color:var(--navy)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+img{max-width:100%;height:auto}
+.skip{position:absolute;left:8px;top:-60px;z-index:10;background:#fff;color:var(--navy);padding:10px 16px;border-radius:6px;font-weight:600}
+.skip:focus{top:8px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--navy);color:#fff}
+.site-head .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem;margin-right:auto}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand:hover{color:#fff}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 4px}
+.nav a,.lang a{display:inline-block;color:#d7f0ec;text-decoration:none;padding:10px 10px;border-radius:6px;font-size:.95rem;min-height:44px}
+.nav a:hover,.lang a:hover{background:var(--navy-2);color:#fff}
+.nav a[aria-current=page]{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
+.lang a{border:1px solid #5d8197}
+.site-head :focus-visible{outline-color:#ffc96b}
+main{display:block;padding-bottom:48px}
+.hero{background:var(--navy);color:#e8f6f4;padding:28px 0 44px}
+.hero h1{color:#fff}
+.hero p{max-width:46rem}
+.hero .lead{font-size:1.2rem;color:#e8f6f4}
+.hero a:not(.btn){color:#a9e6dc}
+.hero :focus-visible{outline-color:#ffc96b}
+h1{font-size:clamp(1.8rem,4.6vw,2.7rem);line-height:1.15;margin:.4em 0 .4em;letter-spacing:-.01em}
+h2{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.25;margin:2.2em 0 .6em}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+.page-head{background:var(--bg-2);border-bottom:1px solid var(--line);padding:20px 0 24px}
+.page-head p{color:var(--muted);max-width:46rem;margin:0}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:.9rem;color:var(--muted)}
+.crumbs li+li::before{content:"›";margin-right:6px}
+.badge{display:inline-block;background:#ffd166;color:#3d2c00;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+.btn{display:inline-block;background:#ffd166;color:#2b2000;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:8px;min-height:48px}
+.btn:hover{background:#ffe29a;color:#2b2000}
+.btn-alt{background:transparent;color:#fff;border:2px solid #a9e6dc}
+.btn-alt:hover{background:var(--navy-2);color:#fff}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 8px}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn-line);padding:12px 16px;border-radius:4px;margin:20px 0}
+.note p{margin:.3em 0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.card h3{margin-top:0}
+.card p{margin:.4em 0}
+.figure{margin:32px 0}
+.figure img{display:block;border-radius:10px;border:1px solid var(--line)}
+.figure figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+thead th{background:var(--bg-2)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--bg-2);padding:.1em .3em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#0c1d2a;color:#e6f1f6;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.toc{background:var(--bg-2);border-radius:8px;padding:12px 18px;margin:20px 0}
+.toc ul{margin:.3em 0;padding-left:1.2em}
+.faq dt{font-weight:700;margin-top:1.2em}
+.faq dd{margin:.3em 0 0}
+.muted{color:var(--muted)}
+.site-foot{background:var(--bg-2);border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;padding:28px 0}
+.site-foot ul{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.site-foot a{display:inline-block;padding:6px 0}
+.site-foot p{margin:.4em 0}
+@media (min-width:860px){.hero{padding:40px 0 56px}.two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.help-form{max-width:40rem;margin:16px 0 8px}
+.field{margin:0 0 20px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field input[type=text],.field input[type=email],.field select,.field textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid #6b7a86;border-radius:6px;padding:10px 12px;min-height:48px}
+.field textarea{resize:vertical;min-height:10rem}
+.field [aria-invalid=true]{border-color:#b3261e}
+.field-check{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.field-check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--teal-dark)}
+.field-check label{font-weight:400;margin:0}
+.field-check .field-error{grid-column:1/-1}
+.hint{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+.req{color:#b3261e;font-weight:700}
+.field-error{color:#b3261e;font-weight:600;margin:6px 0 0}
+.error-summary{border:3px solid #b3261e;border-radius:8px;padding:12px 18px;margin:16px 0;max-width:40rem}
+.error-summary h2{font-size:1.2rem;margin:.2em 0 .4em}
+.error-summary a{color:#b3261e;font-weight:600}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.turnstile{margin:0 0 20px;min-height:65px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
+<script src="/assets/analytics-consent.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/en/"><img src="/assets/logo-64-805a880a.webp" width="32" height="32" alt="">Shareon</a>
+<nav class="nav" aria-label="Main"><ul><li><a href="/en/">Home</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security">Security</a></li><li><a href="/en/protocols" aria-current="page">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li></ul></nav>
+<div class="lang"><a href="/protocolos" hreflang="es" lang="es">Español</a></div>
+</div></header>
+<main id="contenido" tabindex="-1">
+<div class="page-head"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Protocols</li></ol></nav>
+<h1>Protocols</h1>
+<p>What Shareon supports for each protocol, which library it uses and its known limits.</p>
+</div></div>
+<div class="wrap">
+
+<section class="table-wrap" aria-label="Protocols at a glance" tabindex="0"><table>
+<caption class="sr-only">Protocols at a glance</caption>
+<thead><tr><th scope="col">Protocol</th><th scope="col">Encryption</th><th scope="col">Typical use</th><th scope="col"><code>protocol</code> value</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#smb">SMB 3</a></th><td>Yes, by default</td><td>Azure Files, NAS, Windows</td><td><code>smb</code></td></tr>
+<tr><th scope="row"><a href="#sftp">SFTP</a></th><td>Yes (SSH)</td><td>Linux and SSH servers</td><td><code>sftp</code></td></tr>
+<tr><th scope="row"><a href="#ftps">FTPS</a></th><td>Yes (explicit TLS)</td><td>FTP servers with TLS</td><td><code>ftps</code></td></tr>
+<tr><th scope="row"><a href="#ftp">FTP</a></th><td>No</td><td>Legacy servers</td><td><code>ftp</code></td></tr>
+<tr><th scope="row"><a href="#webdav">WebDAV</a></th><td>With HTTPS</td><td>Nextcloud, ownCloud, Synology</td><td><code>webdavs</code> / <code>webdav</code></td></tr>
+<tr><th scope="row"><a href="#s3">S3</a></th><td>With HTTPS</td><td>AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2</td><td><code>s3</code></td></tr>
+</tbody></table></section>
+
+<h2 id="smb">SMB 3</h2>
+<ul>
+  <li>smbj 0.15 library. SMB 3.1.1, 3.0.2 and 3.0 dialects, with data encryption.</li>
+  <li>NTLMv2 authentication. Kerberos and AD DS are not supported.</li>
+  <li>Port 445 by default. Many mobile carriers block it; the app detects and explains it.</li>
+  <li>Step-by-step diagnostics: DNS, TCP, negotiation, authentication, share and listing.</li>
+</ul>
+
+<h2 id="sftp">SFTP</h2>
+<ul>
+  <li>sshj 0.40 library. Password or OpenSSH/PEM private key authentication.</li>
+  <li>Server fingerprint pinned in <code>SHA256:…</code> format, or remembered on first connection. <a href="/en/security#sftp">More on fingerprints</a>.</li>
+  <li>Key exchange with <code>curve25519-sha256</code> first.</li>
+</ul>
+
+<h2 id="ftps">FTPS</h2>
+<ul>
+  <li>Apache Commons Net 3.11 library. Explicit mode (AUTH TLS).</li>
+  <li>Validates the certificate with the system CAs. Those installed by the user or the MDM only work on managed connections with no change of protocol, server or port; a personal connection with a private CA is rejected. <a href="/en/security#ca">More on certificates</a>.</li>
+  <li>Known limit: servers that require TLS session reuse on the data channel (vsftpd <code>require_ssl_reuse=YES</code>) may fail.</li>
+</ul>
+
+<h2 id="ftp">FTP</h2>
+<ul>
+  <li>Not encrypted: the app warns when you choose it.</li>
+  <li>IT can forbid it with <code>allow_insecure_connections</code> = false or by leaving it out of <code>allowed_protocols</code>.</li>
+</ul>
+
+<h2 id="webdav">WebDAV</h2>
+<ul>
+  <li>OkHttp 4.12 HTTP client. Over HTTPS or HTTP (the latter unencrypted).</li>
+  <li>Over HTTPS, private CAs have the same limit as with FTPS. <a href="/en/security#ca">More on certificates</a>.</li>
+  <li>Basic and Digest authentication; with Digest it prefers SHA-256 and warns when MD5 is used.</li>
+  <li>For servers such as Nextcloud, ownCloud or Synology. For Nextcloud, the address is <code>https://server/remote.php/dav/files/user</code>.</li>
+</ul>
+
+<h2 id="s3">S3</h2>
+<ul>
+  <li>Signature V4 (tested with the official AWS vectors) and path-style addressing.</li>
+  <li>User = access key ID, password = secret key, <code>share</code> = bucket (empty to list all), <code>region</code> to match the endpoint.</li>
+  <li>A bucket in a region other than the given server's shows as “folder does not exist”: use the endpoint of its region.</li>
+  <li>Over HTTPS, private CAs have the same limit as with FTPS and are not accepted on AWS S3. <a href="/en/security#ca">More on certificates</a>.</li>
+  <li>No temporary credentials (STS). <code>encrypt: false</code> uses HTTP and only makes sense for a local MinIO.</li>
+</ul>
+
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<nav aria-label="Footer"><ul><li><a href="/en/">Home</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security">Security</a></li><li><a href="/en/protocols">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></nav>
+<p>Shareon 1.3.1 is in Production on Google Play. Package <code>app.shareon</code>.</p>
+<p>A question or a problem? Use the <a href="/en/help">help form</a>.</p>
+<p>Content checked against the repository on 2026-12-22.</p>
+</div></footer>
+</body>
+</html>

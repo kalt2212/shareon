@@ -1,0 +1,125 @@
+# Static analysis of the Kotlin sources with Semgrep OSS, using the Android rules from MobSF
+# (p/mobsfscan, LGPL-3.0) kept in .github/ci/semgrep/ and the ten rules of p/kotlin. The licence
+# of those ten (Semgrep Rules License v1.0) does not allow distributing them, so they are not in
+# this repository: each run fetches them from semgrep/semgrep-rules at a fixed commit. The
+# result still only changes through a pull request. .semgrepignore files from the pull
+# request and nosemgrep comments are ignored, and .github/ci/semgrepignore is used instead
+# (it scans the test sources too); see .github/ci/README.md.
+# CodeQL is not used.
+# Semgrep runs without a token or login and sends no metrics.
+# Called by security-gate.yml (pull requests) and security-post-merge.yml (android).
+name: SAST
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  semgrep:
+    name: Semgrep (Kotlin, Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    container:
+      image: semgrep/semgrep@sha256:6e1b04340e60e910fbb4ddbf3c857ab0918f064417ad5ac530014ccb3cf8c8f1 # 1.186.0
+    env:
+      SEMGREP_SEND_METRICS: "off"
+      SEMGREP_ENABLE_VERSION_CHECK: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Without a .semgrepignore at the root, Semgrep applies its default list, which skips
+      # test/, tests/, build/, vendor/, dist/... at any depth. Use the pinned one instead.
+      - name: Use the pinned .semgrepignore
+        run: |
+          set -eu
+          find . -name .semgrepignore -not -path './.git/*' -print -delete
+          cp .github/ci/semgrepignore .semgrepignore
+      # Changing the commit or the list changes the rules: the guard asks for approval.
+      - name: Fetch the pinned Semgrep Kotlin rules
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: semgrep/semgrep-rules
+          ref: a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2 # 2026-11-10
+          path: .semgrep-rules
+          persist-credentials: false
+      # Out of the workspace, so they are not scanned. A missing file fails the job.
+      - name: Select the rules of p/kotlin
+        run: |
+          set -eu
+          dest="$RUNNER_TEMP/semgrep-kotlin"
+          rm -rf "$dest"
+          for f in \
+            java/lang/security/audit/crypto/des-is-deprecated.yaml \
+            java/lang/security/audit/crypto/desede-is-deprecated.yaml \
+            java/lang/security/audit/crypto/rsa-no-padding.yaml \
+            kotlin/gradle/security/build-gradle-password-hardcoded.yaml \
+            kotlin/lang/security/anonymous-ldap-bind.yaml \
+            kotlin/lang/security/ecb-cipher.yaml \
+            kotlin/lang/security/no-null-cipher.yaml \
+            kotlin/lang/security/use-of-md5.yaml \
+            kotlin/lang/security/use-of-sha1.yaml \
+            kotlin/lang/security/weak-rsa.yaml
+          do
+            mkdir -p "$dest/$(dirname "$f")"
+            cp ".semgrep-rules/$f" "$dest/$f"
+          done
+          rm -rf .semgrep-rules
+      # --max-target-bytes=0: no size limit (the default skips files over 1 MB without failing).
+      # One run writes every finding to SARIF (artifact) and JSON; the gate reads the same JSON,
+      # so the report and the result always come from the same rules.
+      - name: Scan
+        run: >-
+          semgrep scan --config .github/ci/semgrep/ --config "$RUNNER_TEMP/semgrep-kotlin"
+          --metrics off --disable-nosem
+          --max-target-bytes=0
+          --sarif-output=semgrep.sarif --json-output=semgrep.json
+      - name: Fail on high severity (ERROR)
+        shell: python3 {0}
+        run: |
+          import json, re, sys
+          # Semgrep can write a placeholder instead of SARIF without failing; reject it.
+          try:
+              sarif = json.load(open("semgrep.sarif"))
+              assert isinstance(sarif.get("runs"), list) and sarif["runs"]
+          except Exception as e:
+              print(f"semgrep.sarif is not a valid SARIF report: {e}")
+              sys.exit(2)
+          # Both rule sets must be loaded: 185 from mobsfscan.yml and the 10 of p/kotlin.
+          loaded = len(sarif["runs"][0]["tool"]["driver"]["rules"])
+          if loaded != 195:
+              print(f"Expected 195 Semgrep rules, {loaded} loaded")
+              sys.exit(2)
+          report = json.load(open("semgrep.json"))
+          # Partial-parse warnings are listed too; only errors mean the scan is incomplete.
+          errors = [e for e in report.get("errors", []) if e.get("level") == "error"]
+          if errors:
+              print("Semgrep reported errors:", json.dumps(errors, indent=2))
+              sys.exit(2)
+          # Test sources are scanned and their ERROR findings are listed (here and in the SARIF),
+          # but only code that ships in the APK blocks: test fixtures legitimately build TLS
+          # setups that mobsfscan flags (.github/ci/README.md).
+          # Anchored to the module root: a Kotlin package "src.test" under src/main still ships.
+          # Build files, which could point a source set at src/test, are watched by the guard.
+          test_re = re.compile(r"^(app|core)/src/(test|androidTest)[^/]*/")
+          high = [r for r in report["results"] if r["extra"]["severity"] == "ERROR"]
+          blocking = [r for r in high if not test_re.match(r["path"])]
+          for r in high:
+              tag = "" if r in blocking else " [test source, reported, not blocking]"
+              print(f'{r["path"]}:{r["start"]["line"]}: {r["check_id"]}{tag}: {r["extra"]["message"]}')
+          print(f'{len(report["results"])} findings, {len(high)} with severity ERROR, {len(blocking)} blocking')
+          if len(high) > len(blocking):
+              print(f'::warning::{len(high) - len(blocking)} ERROR finding(s) in test sources; see the semgrep-sarif artifact')
+          sys.exit(1 if blocking else 0)
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semgrep-sarif
+          path: |
+            semgrep.sarif
+            semgrep.json
+          if-no-files-found: error

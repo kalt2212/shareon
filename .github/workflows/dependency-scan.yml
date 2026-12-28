@@ -1,0 +1,110 @@
+# Fails when a dependency on a runtime classpath of :app or :core has a known vulnerability
+# in the OSV database; the rest of the resolved Gradle graph is reported without failing.
+# The repository has no GitHub Advanced Security, so dependency review and Dependabot alerts
+# are not available; OSV-Scanner reads Gradle lockfiles generated here and needs no token.
+# Called by security-gate.yml (pull requests) and security-post-merge.yml (android and
+# every Monday). OSV-Scanner reads only .github/ci/osv-scanner.toml; see .github/ci/README.md.
+name: Dependency scan
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  osv-scanner:
+    name: OSV-Scanner (Gradle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Runs the pull request's Gradle build logic: read-only token.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # The default v6 cache is a proprietary component with its own terms of use; it is not
+          # loaded when the cache is disabled.
+          cache-disabled: true
+      # This step runs the pull request's own Gradle build logic, so a change to the build
+      # files can shape the graph that is scanned. Review build-file changes as usual; the
+      # scan is dependency screening, not independent evidence about such a change.
+      # The repository does not commit lockfiles. An init script turns on dependency locking
+      # for this run only, so the resolved graph of :app and :core is written to gradle.lockfile.
+      - name: Write Gradle lockfiles
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/lock-all.gradle" <<'GRADLE'
+          allprojects {
+              dependencyLocking { lockAllConfigurations() }
+              buildscript {
+                  configurations.configureEach { resolutionStrategy.activateDependencyLocking() }
+              }
+          }
+          GRADLE
+          ./gradlew --init-script "$RUNNER_TEMP/lock-all.gradle" --write-locks --console=plain \
+            :app:dependencies :core:dependencies > "$RUNNER_TEMP/gradle-dependencies.txt"
+          find . -name '*gradle.lockfile' -not -path './.gradle/*' -print | sort | tee "$RUNNER_TEMP/lockfiles.txt"
+          test -s "$RUNNER_TEMP/lockfiles.txt"
+      - name: Install OSV-Scanner
+        env:
+          OSV_SCANNER_VERSION: 2.7.1
+          OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64" -o "$RUNNER_TEMP/osv-scanner"
+          echo "${OSV_SCANNER_SHA256}  $RUNNER_TEMP/osv-scanner" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+      # Report only: the whole graph, including the Gradle plugin classpath and the Android
+      # Gradle Plugin's internal tool configurations, which never ship in the APK.
+      - name: Scan full graph (report)
+        run: |
+          set -euo pipefail
+          args=()
+          while read -r f; do args+=(--lockfile "$f"); done < "$RUNNER_TEMP/lockfiles.txt"
+          # Exit code 1 means vulnerabilities found, which does not fail this step;
+          # any other non-zero code (no packages, network or parse error) does.
+          rc=0 rc2=0
+          "$RUNNER_TEMP/osv-scanner" scan source --config .github/ci/osv-scanner.toml --format table "${args[@]}" || rc=$?
+          "$RUNNER_TEMP/osv-scanner" scan source --config .github/ci/osv-scanner.toml --format json --output osv-full-graph.json "${args[@]}" || rc2=$?
+          for code in "$rc" "$rc2"; do [ "$code" -le 1 ] || exit "$code"; done
+          test -s osv-full-graph.json
+      # Gate: dependencies on a runtime classpath of :app or :core (the APK and the unit tests).
+      # The filter keeps a lockfile line when one of its configurations ends in RuntimeClasspath
+      # and is not an internal AGP configuration.
+      - name: Scan runtime dependencies (gate)
+        run: |
+          set -euo pipefail
+          args=()
+          for module in app core; do
+            mkdir -p "runtime/$module"
+            awk -F= '
+              /^#/ || NF < 2 { next }
+              { n = split($2, cfg, ",")
+                for (i = 1; i <= n; i++)
+                  if (cfg[i] ~ /[Rr]untimeClasspath$/ && cfg[i] !~ /^_internal/) { print; next } }
+            ' "$module/gradle.lockfile" > "runtime/$module/gradle.lockfile"
+            test -s "runtime/$module/gradle.lockfile"
+            args+=(--lockfile "runtime/$module/gradle.lockfile")
+          done
+          rc=0
+          "$RUNNER_TEMP/osv-scanner" scan source --config .github/ci/osv-scanner.toml --format json --output osv-runtime.json "${args[@]}" || rc=$?
+          [ "$rc" -le 1 ] || exit "$rc"
+          test -s osv-runtime.json
+          "$RUNNER_TEMP/osv-scanner" scan source --config .github/ci/osv-scanner.toml --format table "${args[@]}"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: osv-scanner
+          path: |
+            osv-full-graph.json
+            osv-runtime.json
+            **/*gradle.lockfile
+          if-no-files-found: error

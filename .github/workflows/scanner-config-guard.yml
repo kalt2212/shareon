@@ -1,0 +1,140 @@
+# Scanner configuration guard.
+#
+# Uses pull_request_target, so the version of this file on the base branch always runs,
+# never the pull request's: a pull request cannot change the guard to pass. It runs no code
+# from the pull request either: it checks out the base branch, fetches the head commits with
+# git fetch and only reads them with git log.
+#
+# Fails when the pull request changes the scanner configuration, any workflow, Dependabot or
+# a .gitattributes, or adds an inline suppression, unless a maintainer approved the exact current
+# head SHA with a commit status "security-config-approval" = success (CONTRIBUTING.md and
+# .github/ci/README.md). Denies by default: approval missing, for another SHA, revoked (the
+# latest status is not success), from another identity, or unreadable data. The
+# security-config-reviewed label is informative only. The decision is in
+# .github/ci/scanner-approval.sh, tested by .github/ci/tests/.
+name: Scanner config guard
+
+on:
+  pull_request_target:
+    branches: [android]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: scanner-config-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: scanner-config-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: read
+    steps:
+      # Checkout of the base branch (the default for pull_request_target), not of the pull
+      # request. The credentials stay only for the git fetch below; no pull request code runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Fetch the pull request head (objects only, no checkout)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
+          git cat-file -e "${HEAD_SHA}^{commit}"
+      - name: Find scanner config changes and inline suppressions
+        id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # Scanner configuration, .gitattributes (can hide content from gitleaks), Dependabot
+          # and any workflow, new or existing (a new one could fake a check).
+          # Gradle build files (*.gradle, *.gradle.kts, settings too): a sourceSet srcDir could
+          # ship code from src/test, which Semgrep does not block on (sast.yml).
+          # Tested by .github/ci/tests/test-config-re.sh.
+          config_re='(^|/)\.gitleaks(\.toml|ignore)$|gitleaks\.toml|(^|/)\.semgrepignore$|(^|/)\.?osv-scanner\.toml$|(^|/)\.gitattributes$|^\.github/ci/|^\.github/workflows/|^\.github/dependabot\.ya?ml$|\.gradle(\.kts)?$'
+          # Every commit of the pull request, not only the net diff: gitleaks scans each one.
+          # --no-renames: a rename lists the old and the new path.
+          # --diff-merges=combined: what a merge commit adds on its own.
+          # --text, --no-ext-diff, --no-textconv: attributes cannot turn a diff into "Binary
+          # files differ" or rewrite it. -z: paths without quoting.
+          opts=(--no-renames --diff-merges=combined --text --no-ext-diff --no-textconv)
+          # Output goes to files first: if git fails, set -e stops the job.
+          git log --format= --name-only -z "${opts[@]}" "${BASE_SHA}..${HEAD_SHA}" > names.z
+          : > changed.txt
+          while IFS= read -r -d '' path; do
+            path=${path#$'\n'}
+            if [[ -n "$path" && "$path" =~ $config_re ]]; then printf '%s\n' "$path" >> changed.txt; fi
+          done < names.z
+          sort -u -o changed.txt changed.txt
+          # Inline suppressions added. Only the files that name those words to explain them
+          # or to pass --disable-nosem are excluded; they are under config_re anyway.
+          git log --format= -p -U0 "${opts[@]}" "${BASE_SHA}..${HEAD_SHA}" -- . \
+            ':(exclude).github/workflows/scanner-config-guard.yml' \
+            ':(exclude).github/workflows/sast.yml' \
+            ':(exclude).github/workflows/secrets-scan.yml' \
+            ':(exclude).github/ci/README.md' \
+            ':(exclude).github/ci/tests' > patch.diff
+          # File headers ("--- a/x", "+++ b/x") are recognised by position, between "diff " and
+          # the first "@@", not by prefix: an added line "++ x" also starts with "+++ ".
+          # A hunk header starts with one "@" per parent plus one ("@@" normal, "@@@" two-parent
+          # merge, "@@@@" octopus...); a line is added when any of those N prefix columns is "+".
+          awk '/^diff /{hdr=1; next}
+               /^@@/{hdr=0; match($0, /^@+/); n=RLENGTH-1; next}
+               !hdr && n>0 && index(substr($0, 1, n), "+")' patch.diff > added.txt
+          { grep -E 'gitleaks:allow|nosemgrep|nosem\b' added.txt || true; } > inline.txt
+          # N-4: --text does not apply to the combined diff of a merge, so a file with a NUL byte
+          # changed in a merge commit shows as "Binary files ... differ" and its lines are not
+          # read. Treat that as a change that needs review.
+          awk '/^diff --(cc|combined) /{c=1; f=$3; next} /^diff /{c=0; next}
+               c && /^Binary files /{print "binary file in a merge commit: " f}' patch.diff >> changed.txt
+          sed -n '1,50p' inline.txt > inline-head.txt
+          if [[ -s changed.txt || -s inline.txt ]]; then
+            echo "touched=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Scanner configuration or workflows changed"
+              if [[ -s changed.txt ]]; then echo "Files:"; echo '```text'; cat changed.txt; echo '```'; fi
+              if [[ -s inline.txt ]]; then echo "Inline suppressions added:"; echo '```text'; cat inline-head.txt; echo '```'; fi
+            } >> "$GITHUB_STEP_SUMMARY"
+            cat changed.txt inline-head.txt
+          else
+            echo "touched=false" >> "$GITHUB_OUTPUT"
+            echo "The pull request does not touch the scanner configuration or the workflows."
+          fi
+      - name: Require a maintainer approval for the exact head SHA
+        if: steps.diff.outputs.touched == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # Identities that may approve. Changing it means changing this workflow, which the
+          # guard itself blocks without approval.
+          APPROVERS: kalt2212
+        run: |
+          set -uo pipefail
+          # Deny by default: if any read fails, the file or the SHA stays empty and
+          # scanner-approval.sh denies.
+          CURRENT_HEAD_SHA=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.head.sha') || CURRENT_HEAD_SHA=""
+          export CURRENT_HEAD_SHA
+          export STATUSES_FILE="$RUNNER_TEMP/statuses.json"
+          rm -f "$STATUSES_FILE"
+          if [[ "$EVENT_HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            gh api --paginate "repos/${REPO}/commits/${EVENT_HEAD_SHA}/statuses?per_page=100" --jq '.[]' \
+              | jq -s '.' > "$STATUSES_FILE.tmp" && mv "$STATUSES_FILE.tmp" "$STATUSES_FILE"
+          fi
+          # The security-config-reviewed label authorises nothing; it is only shown.
+          labels=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/labels" --jq '.[].name' 2>/dev/null || true)
+          if grep -qx 'security-config-reviewed' <<<"$labels"; then
+            echo "security-config-reviewed label present (informative, does not approve)."
+          fi
+          # Script from the base branch (the default checkout of pull_request_target).
+          bash .github/ci/scanner-approval.sh

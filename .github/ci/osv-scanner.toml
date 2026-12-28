@@ -1,0 +1,4 @@
+# OSV-Scanner configuration for CI. The workflow passes it with --config, so an
+# osv-scanner.toml added elsewhere by a pull request is not used.
+# No exceptions. An exception needs the exact advisory ID, the reason, an EffectiveUntil
+# date at most 30 days ahead and a link to a GitHub issue, and a maintainer's approval (CONTRIBUTING.md).

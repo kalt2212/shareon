@@ -1,0 +1,1 @@
+- Al abrir una carpeta o volver atrás, ahora se ve la lista correcta.

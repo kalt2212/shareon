@@ -1,0 +1,10 @@
+# Pinned .semgrepignore for CI. sast.yml deletes the .semgrepignore files of the
+# pull request and copies this one to the root. Without it Semgrep would apply its default
+# list, which skips test/, tests/, build/, vendor/, dist/... at any depth.
+# The test sources are scanned on purpose. Changing this file needs a maintainer's approval.
+/.git/
+/.gradle/
+/build/
+/app/build/
+/core/build/
+/.github/ci/semgrep/

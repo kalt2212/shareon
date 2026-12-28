@@ -1,0 +1,51 @@
+# Web pública (web/): build reproducible, HTML válido, pruebas del worker y pruebas contra
+# `wrangler dev` (cabeceras, redirecciones, 404, rastreo de enlaces). Solo corre si cambia web/**
+# o este fichero. No despliega: el despliegue lo hace un mantenedor (web/RUNBOOK.md).
+name: Web
+
+on:
+  pull_request:
+    paths: ["web/**", ".github/workflows/web.yml"]
+  push:
+    branches: [android]
+    paths: ["web/**", ".github/workflows/web.yml"]
+
+permissions: {}
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: public/ is up to date with content/ and src/
+        run: npm run check:build
+      - name: HTML validation
+        run: npm run validate
+      - name: Worker and static tests
+        run: npm test
+      - name: Tests against wrangler dev
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          npm run dev > wrangler.log 2>&1 &   # wrangler dev --port 8797 --ip 127.0.0.1 --infer-origin-from-routes=false
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:8797/ && break; sleep 1; done
+          npm run test:e2e || { cat wrangler.log; exit 1; }

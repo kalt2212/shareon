@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://shareon.securecontacts.app/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/en/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/para-it</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/para-it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/for-it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/para-it"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/en/for-it</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/para-it"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/for-it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/para-it"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/seguridad</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/seguridad"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/security"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/seguridad"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/en/security</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/seguridad"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/security"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/seguridad"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/protocolos</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/protocolos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/protocols"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/protocolos"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/en/protocols</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/protocolos"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/protocols"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/protocolos"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/cambios</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/cambios"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/changelog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/cambios"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/en/changelog</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/cambios"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/changelog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/cambios"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/ayuda</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/ayuda"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/help"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/ayuda"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/en/help</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/ayuda"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/help"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/ayuda"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/privacidad</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/privacidad"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/privacidad"/>
+  </url>
+  <url>
+    <loc>https://shareon.securecontacts.app/en/privacy</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/privacidad"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/privacidad"/>
+  </url>
+</urlset>

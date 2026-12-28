@@ -1,0 +1,75 @@
+# Repeats gitleaks, OSV-Scanner and Semgrep on android.
+# Without required checks a pull request can be merged with a scanner in red. This workflow
+# catches that after the merge, and every Monday catches new dependency advisories. When a
+# scanner fails it opens, or comments on, an issue labelled security-gate. While that issue
+# is open nothing is published (CONTRIBUTING.md).
+name: Security post-merge
+
+on:
+  push:
+    branches: [android]
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC: new advisories without code changes
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: security-post-merge-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  secrets:
+    name: Secrets
+    uses: ./.github/workflows/secrets-scan.yml
+    permissions:
+      contents: read
+
+  dependencies:
+    name: Dependencies
+    uses: ./.github/workflows/dependency-scan.yml
+    permissions:
+      contents: read
+
+  sast:
+    name: SAST
+    uses: ./.github/workflows/sast.yml
+    permissions:
+      contents: read
+
+  report:
+    name: Open security-gate issue
+    needs: [secrets, dependencies, sast]
+    if: failure() || cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or update the security-gate issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          {
+            echo "Run: ${RUN_URL}"
+            echo "Event: ${EVENT}, commit ${SHA:0:7} on android"
+            echo
+            echo "Scanners that did not succeed:"
+            echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success") | "- \(.key): \(.value.result)"'
+            echo
+            echo "While this issue is open nothing is published (CONTRIBUTING.md). Close it when android is green again."
+          } > body.md
+          n=$(gh issue list --label security-gate --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [[ -n "$n" ]]; then
+            gh issue comment "$n" --body-file body.md
+            echo "::notice::Commented on issue #${n}"
+          else
+            gh issue create --title "security-gate: security scan failed on android" --label security-gate --body-file body.md
+          fi

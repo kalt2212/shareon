@@ -1,0 +1,83 @@
+# Single gate for every pull request.
+# GitHub only enforces these checks when branch protection requires them, so CONTRIBUTING.md
+# sets the rule: only the release manager merges, and only with "Security gate / security-gate" and
+# "Scanner config guard / scanner-config-guard" green.
+# The security-gate job aggregates tests and lint, gitleaks, OSV-Scanner, Semgrep and the
+# tests of the approval control, and fails unless every one of them succeeded. The scanner
+# config guard is a separate check (scanner-config-guard.yml, pull_request_target) that the
+# pull request cannot change.
+name: Security gate
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: security-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  secrets:
+    name: Secrets
+    uses: ./.github/workflows/secrets-scan.yml
+    permissions:
+      contents: read
+
+  dependencies:
+    name: Dependencies
+    uses: ./.github/workflows/dependency-scan.yml
+    permissions:
+      contents: read
+
+  sast:
+    name: SAST
+    uses: ./.github/workflows/sast.yml
+    permissions:
+      contents: read
+
+  approval-tests:
+    name: Approval control tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Tests of .github/ci/scanner-approval.sh, used by scanner-config-guard: only a current
+      # maintainer approval for the exact head SHA is accepted.
+      - name: Test the scanner approval control
+        run: bash .github/ci/tests/test-scanner-approval.sh
+      - name: Test the paths the guard watches
+        run: bash .github/ci/tests/test-config-re.sh
+      - name: Test which paths Semgrep treats as test sources
+        run: bash .github/ci/tests/test-sast-test-re.sh
+
+  security-gate:
+    name: security-gate
+    needs: [tests, secrets, dependencies, sast, approval-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every check to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result != "success") | .key] | join(", ")')
+          if [[ -n "$failed" ]]; then
+            echo "::error::security-gate is red: ${failed}. Do not merge."
+            exit 1
+          fi
+          echo "Every check succeeded."

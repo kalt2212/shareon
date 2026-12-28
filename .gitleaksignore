@@ -1,0 +1,2 @@
+# Falso positivo revisado a mano: un dato sintético de un test. Formato fichero:regla:línea.
+core/src/test/kotlin/app/shareon/core/ErrorPrivacyTest.kt:private-key:91

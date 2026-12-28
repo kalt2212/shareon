@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction
+        android:key="smb_display_name"
+        android:restrictionType="string"
+        android:title="@string/r_smb_display_name_t"
+        android:description="@string/r_smb_display_name_d" />
+    <restriction
+        android:key="protocol"
+        android:restrictionType="choice"
+        android:title="@string/r_protocol_t"
+        android:description="@string/r_protocol_d"
+        android:entries="@array/protocol_labels"
+        android:entryValues="@array/protocol_keys"
+        android:defaultValue="smb" />
+    <restriction
+        android:key="smb_host"
+        android:restrictionType="string"
+        android:title="@string/r_smb_host_t"
+        android:description="@string/r_smb_host_d" />
+    <restriction
+        android:key="smb_share"
+        android:restrictionType="string"
+        android:title="@string/r_smb_share_t"
+        android:description="@string/r_smb_share_d" />
+    <restriction
+        android:key="smb_path"
+        android:restrictionType="string"
+        android:title="@string/r_smb_path_t"
+        android:description="@string/r_smb_path_d" />
+    <restriction
+        android:key="smb_domain"
+        android:restrictionType="string"
+        android:title="@string/r_smb_domain_t"
+        android:description="@string/r_smb_domain_d" />
+    <restriction
+        android:key="smb_username"
+        android:restrictionType="string"
+        android:title="@string/r_smb_username_t"
+        android:description="@string/r_smb_username_d" />
+    <restriction
+        android:key="smb_password"
+        android:restrictionType="string"
+        android:title="@string/r_smb_password_t"
+        android:description="@string/r_smb_password_d" />
+    <restriction
+        android:key="smb_port"
+        android:restrictionType="integer"
+        android:title="@string/r_smb_port_t"
+        android:description="@string/r_smb_port_d"
+        android:defaultValue="445" />
+    <restriction
+        android:key="smb_encrypt"
+        android:restrictionType="bool"
+        android:title="@string/r_smb_encrypt_t"
+        android:description="@string/r_smb_encrypt_d"
+        android:defaultValue="true" />
+    <restriction
+        android:key="smb_read_only"
+        android:restrictionType="bool"
+        android:title="@string/r_smb_read_only_t"
+        android:description="@string/r_smb_read_only_d"
+        android:defaultValue="false" />
+    <restriction
+        android:key="connections_json"
+        android:restrictionType="string"
+        android:title="@string/r_connections_json_t"
+        android:description="@string/r_connections_json_d" />
+    <restriction
+        android:key="lock_connections"
+        android:restrictionType="bool"
+        android:title="@string/r_lock_connections_t"
+        android:description="@string/r_lock_connections_d"
+        android:defaultValue="true" />
+    <restriction
+        android:key="allow_user_connections"
+        android:restrictionType="bool"
+        android:title="@string/r_allow_user_connections_t"
+        android:description="@string/r_allow_user_connections_d"
+        android:defaultValue="true" />
+    <restriction
+        android:key="allow_upload"
+        android:restrictionType="bool"
+        android:title="@string/r_allow_upload_t"
+        android:description="@string/r_allow_upload_d"
+        android:defaultValue="true" />
+    <restriction
+        android:key="allow_create_folder"
+        android:restrictionType="bool"
+        android:title="@string/r_allow_create_folder_t"
+        android:defaultValue="true" />
+    <restriction
+        android:key="allow_rename"
+        android:restrictionType="bool"
+        android:title="@string/r_allow_rename_t"
+        android:defaultValue="true" />
+    <restriction
+        android:key="allow_delete"
+        android:restrictionType="bool"
+        android:title="@string/r_allow_delete_t"
+        android:defaultValue="true" />
+    <restriction
+        android:key="allow_export"
+        android:restrictionType="bool"
+        android:title="@string/r_allow_export_t"
+        android:description="@string/r_allow_export_d"
+        android:defaultValue="true" />
+    <restriction
+        android:key="require_app_lock"
+        android:restrictionType="bool"
+        android:title="@string/r_require_app_lock_t"
+        android:description="@string/r_require_app_lock_d"
+        android:defaultValue="false" />
+    <restriction
+        android:key="host_key"
+        android:restrictionType="string"
+        android:title="@string/r_host_key_t"
+        android:description="@string/r_host_key_d" />
+    <restriction
+        android:key="ssh_private_key"
+        android:restrictionType="string"
+        android:title="@string/r_ssh_private_key_t"
+        android:description="@string/r_ssh_private_key_d" />
+    <restriction
+        android:key="allowed_protocols"
+        android:restrictionType="multi-select"
+        android:title="@string/r_allowed_protocols_t"
+        android:description="@string/r_allowed_protocols_d"
+        android:entries="@array/protocol_labels"
+        android:entryValues="@array/protocol_keys" />
+    <restriction
+        android:key="allow_insecure_connections"
+        android:restrictionType="bool"
+        android:title="@string/r_allow_insecure_t"
+        android:description="@string/r_allow_insecure_d"
+        android:defaultValue="true" />
+    <restriction
+        android:key="require_sftp_host_key"
+        android:restrictionType="bool"
+        android:title="@string/r_require_sftp_host_key_t"
+        android:description="@string/r_require_sftp_host_key_d"
+        android:defaultValue="false" />
+    <restriction
+        android:key="oauth_dropbox_app_key"
+        android:restrictionType="string"
+        android:title="@string/r_oauth_dropbox_t"
+        android:description="@string/r_oauth_dropbox_d" />
+    <restriction
+        android:key="oauth_onedrive_client_id"
+        android:restrictionType="string"
+        android:title="@string/r_oauth_onedrive_t"
+        android:description="@string/r_oauth_onedrive_d" />
+    <restriction
+        android:key="oauth_box_client_id"
+        android:restrictionType="string"
+        android:title="@string/r_oauth_box_id_t"
+        android:description="@string/r_oauth_box_id_d" />
+    <restriction
+        android:key="oauth_box_client_secret"
+        android:restrictionType="string"
+        android:title="@string/r_oauth_box_secret_t"
+        android:description="@string/r_oauth_box_secret_d" />
+    <restriction
+        android:key="audit_endpoint"
+        android:restrictionType="string"
+        android:title="@string/r_audit_endpoint_t"
+        android:description="@string/r_audit_endpoint_d" />
+    <restriction
+        android:key="audit_format"
+        android:restrictionType="choice"
+        android:title="@string/r_audit_format_t"
+        android:description="@string/r_audit_format_d"
+        android:entries="@array/audit_format_labels"
+        android:entryValues="@array/audit_format_keys"
+        android:defaultValue="json" />
+    <restriction
+        android:key="audit_token"
+        android:restrictionType="string"
+        android:title="@string/r_audit_token_t"
+        android:description="@string/r_audit_token_d" />
+    <restriction
+        android:key="audit_include_paths"
+        android:restrictionType="bool"
+        android:title="@string/r_audit_include_paths_t"
+        android:description="@string/r_audit_include_paths_d"
+        android:defaultValue="true" />
+    <restriction
+        android:key="config_version"
+        android:restrictionType="string"
+        android:title="@string/r_config_version_t"
+        android:description="@string/r_config_version_d" />
+    <restriction
+        android:key="support_message"
+        android:restrictionType="string"
+        android:title="@string/r_support_message_t"
+        android:description="@string/r_support_message_d" />
+    <restriction
+        android:key="user_name"
+        android:restrictionType="string"
+        android:title="@string/r_user_name_t"
+        android:description="@string/r_user_name_d" />
+    <restriction
+        android:key="user_email"
+        android:restrictionType="string"
+        android:title="@string/r_user_email_t"
+        android:description="@string/r_user_email_d" />
+    <restriction
+        android:key="device_name"
+        android:restrictionType="string"
+        android:title="@string/r_device_name_t"
+        android:description="@string/r_device_name_d" />
+    <restriction
+        android:key="device_serial"
+        android:restrictionType="string"
+        android:title="@string/r_device_serial_t"
+        android:description="@string/r_device_serial_d" />
+</restrictions>
