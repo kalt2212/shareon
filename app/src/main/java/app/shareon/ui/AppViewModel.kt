@@ -153,6 +153,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         data class OpenUrl(val url: String, val oauthAttempt: Long? = null) : Effect
         /** Google Drive: Play services authorization (may show Google's consent screen). */
         data class GoogleAuthorize(val attemptId: String, val email: String?) : Effect
+        /** Asks once for the phone folder that receives a group of downloads. */
+        data object PickDownloadFolder : Effect
     }
     private val _effect = MutableStateFlow<Effect?>(null)
     val effect: StateFlow<Effect?> = _effect.asStateFlow()
@@ -749,6 +751,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             refresh()
         }
     }
+
+    fun deleteAll(entries: List<RemoteEntry>) = Unit
+    fun downloadAll(entries: List<RemoteEntry>) = Unit
+    fun finishDownloadAll(tree: Uri?) = Unit
 
     private fun validName(n: String): String = Paths.requireValidName(n)
 

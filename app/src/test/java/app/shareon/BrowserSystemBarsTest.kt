@@ -291,6 +291,28 @@ class BrowserSystemBarsTest {
         assertClearOfBars("chip", button("Tipo: PDF"))
     }
 
+    // ---- ADR-121: the selection bar ------------------------------------------------------------------
+
+    private fun checkSelectionBar(landscape: Boolean, navigation: Insets) {
+        render(true, landscape, navigation)
+        val row = screenNodes().single { it.config.contains(SemanticsActions.OnLongClick) && "file10.pdf" in labels(it) }
+        assertTrue(checkNotNull(row.config[SemanticsActions.OnLongClick].action).invoke())
+        settle()
+        for (label in listOf("Salir de la selección", "Seleccionar todo", "Descargar", "Borrar")) assertClearOfBars(label, button(label))
+        tapCenter(button("Seleccionar todo"))
+        assertTrue(screenNodes().any { "${files.size} seleccionados" in labels(it) })
+        assertClearOfBars("row", screenNodes().single { it.config.contains(SemanticsActions.OnLongClick) && "file10.pdf" in labels(it) })
+    }
+
+    @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun selectionBar_landscape_barOnTheRight() = checkSelectionBar(true, Insets.of(0, 0, 96, 0))
+
+    @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun selectionBar_landscape_barOnTheLeft() = checkSelectionBar(true, Insets.of(96, 0, 0, 0))
+
+    @Test @Config(qualifiers = "w360dp-h800dp-port-xhdpi")
+    fun selectionBar_portrait_threeButtons() = checkSelectionBar(false, Insets.of(0, 0, 0, 96))
+
     @After fun cleanup() {
         if (::content.isInitialized) content.disposeComposition()
         recomposer.cancel(); scope.cancel(); vm?.viewModelScope?.cancel()
