@@ -539,6 +539,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         exportInProgress = true
         viewModelScope.launch {
             var temporary: File? = null
+            var writing = false
             try {
                 val staged = stageExport(conn, entry) { temporary = it }
                 if (target == null) {
@@ -546,9 +547,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     temporary = null
                     _exportDestination.value = entry.name
                 } else {
+                    writing = true
                     saveStagedExport(staged, target)
                 }
             } catch (cancelled: CancellationException) {
+                if (!writing) auditExportCancelled(conn, entry, target?.authority.orEmpty())
                 throw cancelled
             } catch (error: Exception) {
                 audit(AuditAction.EXPORT_SAVE, AuditOutcome.FAILURE, conn, entry.path, target?.authority.orEmpty(), detail = detailOf(error))
@@ -570,10 +573,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }.getOrThrow()
         val hash = withContext(io) {
             checkExport(conn)
-            downloaded.inputStream().use { input -> exportHash(input, downloaded.length()) }
+            downloaded.inputStream().use { input -> exportHash(input, downloaded.length()) { stop?.get() != true } }
         }
         return StagedExport(conn, entry, downloaded, hash)
     }
+
+    /** An export that was started and then cancelled is recorded like any other that didn't finish. */
+    private fun auditExportCancelled(conn: SmbConnection, entry: RemoteEntry, target: String, detail: String = "cancelled") =
+        audit(AuditAction.EXPORT_SAVE, AuditOutcome.FAILURE, conn, entry.path, target, detail = detail)
 
     fun finishDownloadTo(target: Uri?) {
         val staged = pendingExport ?: return
@@ -591,12 +598,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Writes [staged] to [target], verifies it and records the audit event, for one download or for each of a group. */
+    /** Writes [staged] to [target], verifies it and records the audit event (cancellation too), for one download or for each of a group. */
     private suspend fun writeStagedExport(staged: StagedExport, target: Uri, position: String = "", stop: AtomicBoolean? = null): Result<Unit> {
         val (conn, entry, file, hash) = staged
         val cr = getApplication<Application>().contentResolver
         val progress = progressFor(L.t("Guardando ${entry.name}", "Saving ${entry.name}") + position, stop)
-        return ioResult { writeExport(cr, target, conn, entry, file, hash, progress) }
+        var cancelDetail = "cancelled"
+        val result = try {
+            ioResult { writeExport(cr, target, conn, file, hash, progress) { cancelDetail = it.name } }
+        } catch (cancelled: CancellationException) {
+            auditExportCancelled(conn, entry, target.authority.orEmpty(), cancelDetail)
+            throw cancelled
+        }
+        return result
             .onSuccess { audit(AuditAction.EXPORT_SAVE, AuditOutcome.SUCCESS, conn, entry.path, target.authority.orEmpty(), file.length()) }
             .onFailure { audit(AuditAction.EXPORT_SAVE, AuditOutcome.FAILURE, conn, entry.path, target.authority.orEmpty(), detail = detailOf(it)) }
     }
@@ -613,12 +627,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             .onFailure { fail(it) }
     }
 
-    private suspend fun exportHash(input: InputStream, expectedSize: Long): ByteArray {
+    private suspend fun exportHash(input: InputStream, expectedSize: Long, proceed: () -> Boolean): ByteArray {
         val digest = MessageDigest.getInstance("SHA-256")
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var size = 0L
         while (true) {
             coroutineContext.ensureActive()
+            if (!proceed()) throw CancellationException("Stopped by the user")
             val count = input.read(buffer)
             if (count < 0) break
             size += count
@@ -643,12 +658,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Stops with a CancellationException as soon as [progress] returns false. [onCancelled] then says how the
+     * document was left, unless nothing had been written to it.
+     */
     private suspend fun writeExport(
-        cr: ContentResolver, target: Uri, conn: SmbConnection, entry: RemoteEntry, file: File,
-        hash: ByteArray, progress: (Long, Long) -> Boolean,
+        cr: ContentResolver, target: Uri, conn: SmbConnection, file: File,
+        hash: ByteArray, progress: (Long, Long) -> Boolean, onCancelled: (ErrorKind) -> Unit,
     ) {
         val total = file.length()
-        progress(0, total)
+        fun report(done: Long) { if (!progress(done, total)) throw CancellationException("Stopped by the user") }
+        report(0)
         coroutineContext.ensureActive()
         val emptyBefore = documentSize(cr, target) == 0L
         file.inputStream().use { input ->
@@ -676,15 +696,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         coroutineContext.ensureActive()
                         out.write(buffer, 0, count)
                         copied += count
-                        progress(copied, total)
+                        report(copied)
                     }
                     verifyCopySize(total, copied)
                 }
                 checkExport(conn)
                 // Providers can misreport size or preserve an old tail after accepting "wt".
-                val actual = cr.openInputStream(target)?.use { exportHash(it, total) }
+                val actual = cr.openInputStream(target)?.use { exportHash(it, total) { progress(total, total) } }
                 if (actual == null || !actual.contentEquals(hash)) throw java.io.IOException("Export could not be verified")
                 checkExport(conn)
+                report(total)
                 coroutineContext.ensureActive()
             } catch (failure: Exception) {
                 // Even after revocation, discard corporate bytes. Never delete a provider document.
@@ -698,7 +719,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     else -> ErrorKind.EXPORT_CLEARED
                 }
                 if (failure is CancellationException) {
-                    audit(AuditAction.EXPORT_SAVE, AuditOutcome.FAILURE, conn, entry.path, target.authority.orEmpty(), detail = kind.name)
+                    onCancelled(kind)
                     throw failure
                 }
                 throw SmbErrors.of(kind, "Export interrupted")
@@ -739,8 +760,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun rename(entry: RemoteEntry, newName: String) = mutate(L.t("Renombrado", "Renamed"), policy.allowRename, AuditAction.RENAME, entry.path, Paths.join(Paths.parent(entry.path), newName)) { s -> s.rename(entry.path, validName(newName)) }
 
+    /**
+     * Only an FTP folder is emptied by us file by file, asking before each one. Everything else is a plain delete
+     * that runs to its end once sent.
+     */
+    private fun stopsMidway(conn: SmbConnection, entry: RemoteEntry) =
+        entry.isDirectory && conn.protocol in setOf(Protocol.FTP, Protocol.FTPS)
+
     fun delete(entry: RemoteEntry) = mutate(L.t("Eliminado: ${entry.name}", "Deleted: ${entry.name}"), policy.allowDelete, AuditAction.DELETE, entry.path) { session ->
-        if (!entry.isDirectory || session.conn.protocol !in setOf(Protocol.FTP, Protocol.FTPS)) {
+        if (!stopsMidway(session.conn, entry)) {
             session.delete(entry)
         } else {
             val stop = java.util.concurrent.atomic.AtomicBoolean()
@@ -798,9 +826,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * Runs [step] on each entry, one after another, and sums up what happened. One file failing does not stop the
      * rest, but losing the server or its credentials does: every other file would fail (or time out) the same way.
+     * [step] throws CancellationException when Cancel interrupted that entry, which it has already audited.
+     * [remark] adds a last line to the summary.
      */
     private fun runGroup(
         entries: List<RemoteEntry>, allDone: String, title: String, doneLabel: String, failedLabel: String,
+        remark: () -> String? = { null },
         step: suspend (entry: RemoteEntry, position: String, stop: AtomicBoolean) -> Result<Unit>,
     ) {
         groupInProgress = true
@@ -816,6 +847,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     val result = try { step(entry, position, stop) } catch (c: CancellationException) {
                         // Either this screen is gone (rethrown here) or the user pressed Cancel.
                         coroutineContext.ensureActive()
+                        failed += "• ${entry.name}: " + L.t("Cancelado", "Cancelled")
                         break
                     }
                     result.onSuccess { done++ }.onFailure {
@@ -833,6 +865,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 L.t("$doneLabel: $done de ${entries.size}.", "$doneLabel: $done of ${entries.size}."),
                 if (failed.isEmpty()) null else "$failedLabel:\n" + failed.joinToString("\n"),
                 if (untried == 0) null else L.t("Sin intentar: $untried.", "Not attempted: $untried."),
+                remark(),
             ).joinToString("\n\n"))
             refresh()
         }
@@ -856,16 +889,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return true
         }
         if (conn.readOnly || !policy.allowDelete) { entries.forEach(::blocked); toast(BLOCKED); return }
+        var unstoppable: String? = null
         runGroup(
             entries,
             allDone = if (entries.size == 1) L.t("1 elemento eliminado", "1 item deleted") else L.t("${entries.size} elementos eliminados", "${entries.size} items deleted"),
             title = L.t("No se ha eliminado todo", "Not everything was deleted"),
             doneLabel = L.t("Eliminados", "Deleted"), failedLabel = L.t("No se han podido eliminar", "Couldn't delete"),
+            remark = { unstoppable?.let { L.t("«$it» ya se estaba borrando y se ha eliminado con todo su contenido.", "“$it” was already being deleted and is gone with everything inside.") } },
         ) { entry, position, stop ->
             if (blocked(entry)) return@runGroup Result.failure(IllegalStateException(BLOCKED))
-            _transfer.value = Transfer(L.t("Eliminando ${entry.name}", "Deleting ${entry.name}") + position, 0, -1, cancel = { stop.set(true) })
-            // For everything but an FTP folder, deleteTree is a plain delete.
+            val label = L.t("Eliminando ${entry.name}", "Deleting ${entry.name}") + position
+            _transfer.value = when {
+                stopsMidway(conn, entry) -> Transfer(label, 0, -1, cancel = { stop.set(true) })
+                else -> {
+                    // The session deletes it in one call that nothing interrupts: only the entries after it can be spared.
+                    val note = if (entry.isDirectory) L.t("Una carpeta que ya se está borrando no se puede detener.", "A folder that is already being deleted can't be stopped.") else null
+                    val status = Transfer(label, 0, -1, note = note)
+                    if (entry === entries.last()) status else {
+                        lateinit var offered: Transfer
+                        offered = status.copy(cancelLabel = L.t("No borrar el resto", "Don't delete the rest"), cancel = {
+                            stop.set(true)
+                            _transfer.compareAndSet(offered, status.copy(note = L.t("Se detendrá al terminar este elemento.", "It will stop after this item.")))
+                        })
+                        offered
+                    }
+                }
+            }
             ioResult { a.sessions.use(conn) { s -> s.deleteTree(entry) { !stop.get() && viewModelScope.isActive } } }
+                .onSuccess { if (stop.get() && entry.isDirectory && !stopsMidway(conn, entry)) unstoppable = entry.name }
                 .onSuccess { audit(AuditAction.DELETE, AuditOutcome.SUCCESS, conn, entry.path) }
                 .onFailure { audit(AuditAction.DELETE, AuditOutcome.FAILURE, conn, entry.path, detail = detailOf(it)) }
         }
@@ -907,6 +958,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (exportBlocked(conn, entry)) return@runGroup Result.failure(IllegalStateException(BLOCKED))
             var temporary: File? = null
             var created: Uri? = null
+            var writing = false
             var saved = false
             try {
                 val staged = stageExport(conn, entry, position, stop) { temporary = it }
@@ -915,8 +967,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     val name = uniqueName(Paths.safeFileName(entry.name), names)
                     folder.create(name).also { created = it; names += name.lowercase() }
                 }
+                writing = true
                 writeStagedExport(staged, target, position, stop).also { saved = it.isSuccess }
             } catch (cancelled: CancellationException) {
+                if (!writing) auditExportCancelled(conn, entry, tree.authority.orEmpty())
                 throw cancelled
             } catch (error: Exception) {
                 audit(AuditAction.EXPORT_SAVE, AuditOutcome.FAILURE, conn, entry.path, tree.authority.orEmpty(), detail = detailOf(error))

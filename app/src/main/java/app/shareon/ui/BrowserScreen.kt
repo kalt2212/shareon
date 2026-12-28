@@ -226,7 +226,8 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
                     Column(clearOfSideBars.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                         Text(t.label + (if (t.done > 0 || t.total > 0) " · ${Fmt.size(t.done)}" else "") +
                             (if (t.total > 0) L.t(" de ${Fmt.size(t.total)}", " of ${Fmt.size(t.total)}") else ""), style = MaterialTheme.typography.bodySmall)
-                        t.cancel?.let { cancel -> TextButton(onClick = cancel) { Text(L.t("Cancelar", "Cancel")) } }
+                        t.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        t.cancel?.let { cancel -> TextButton(onClick = cancel) { Text(t.cancelLabel ?: L.t("Cancelar", "Cancel")) } }
                         if (t.total > 0) LinearProgressIndicator(progress = { (t.done.toFloat() / t.total).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                         else LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
@@ -336,8 +337,7 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
             AlertDialog(
                 onDismissRequest = { dialog = null },
                 title = { Text(if (count == 1) L.t("¿Eliminar 1 elemento?", "Delete 1 item?") else L.t("¿Eliminar $count elementos?", "Delete $count items?")) },
-                text = { Text(if (d.entries.any { it.isDirectory }) L.t("Se eliminarán del servidor, incluido todo el contenido de las carpetas marcadas. No se puede deshacer.", "They will be deleted from the server, including everything inside the selected folders. This can't be undone.")
-                    else L.t("Se eliminarán del servidor. No se puede deshacer.", "They will be deleted from the server. This can't be undone.")) },
+                text = { Text(deletionWarning(files = d.entries.count { !it.isDirectory }, folders = d.entries.count { it.isDirectory })) },
                 confirmButton = { TextButton(onClick = { vm.deleteAll(d.entries); dialog = null }) { Text(L.t("Eliminar", "Delete"), color = MaterialTheme.colorScheme.error) } },
                 dismissButton = { TextButton(onClick = { dialog = null }) { Text(L.t("Cancelar", "Cancel")) } },
             )
@@ -357,6 +357,22 @@ fun BrowserScreen(vm: AppViewModel, screen: Screen.Browser) {
         )
         null -> {}
     }
+}
+
+/** What a group deletion is about to remove. «Select all» marks folders too, so they are counted apart. */
+private fun deletionWarning(files: Int, folders: Int): String {
+    val counts = listOfNotNull(
+        when (files) { 0 -> null; 1 -> L.t("1 archivo", "1 file"); else -> L.t("$files archivos", "$files files") },
+        when (folders) { 0 -> null; 1 -> L.t("1 carpeta", "1 folder"); else -> L.t("$folders carpetas", "$folders folders") },
+    ).joinToString(L.t(" y ", " and "))
+    val removal = if (files + folders == 1) L.t("Se eliminará del servidor.", "It will be deleted from the server.")
+        else L.t("Se eliminarán del servidor.", "They will be deleted from the server.")
+    val contents = when (folders) {
+        0 -> ""
+        1 -> L.t(" La carpeta se borra con todo su contenido.", " The folder is deleted with everything inside it.")
+        else -> L.t(" Las carpetas se borran con todo su contenido.", " Folders are deleted with everything inside them.")
+    }
+    return "$counts. $removal$contents " + L.t("No se puede deshacer.", "This can't be undone.")
 }
 
 /** Replaces the folder's bar while something is marked. It is a TopAppBar too, so it stays clear of the system bars. */
