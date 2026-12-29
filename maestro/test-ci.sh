@@ -20,6 +20,8 @@ case "$*" in
   "logcat -d"*) cat "$E/logcat" 2>/dev/null;;
   "shell dumpsys window"*) [ -e "$E/aviso" ] && echo "  Window #3 Window{1a2b u0 $(cat "$E/aviso")}:";;
   "shell uiautomator"*) echo '<node resource-id="android:id/aerr_close" bounds="[70,1175][1010,1301]" /><node resource-id="android:id/aerr_wait" class="x" bounds="[70,1301][1010,1427]" />';;
+  "shell am force-stop"*) rm -f "$E/aviso";;
+  "shell settings put"*) [ -e "$E/cuelgue" ] && echo 'Application Not Responding: app.shareon' >"$E/aviso";;
   "shell input tap"*) echo "$*" >>"$E/toques"; rm -f "$E/aviso";;
   "shell cat /proc/stat") n=$(($(cat "$E/n" 2>/dev/null || echo 0) + 1)); echo "$n" >"$E/n"
     if [ -e "$E/ocupado" ]; then echo "cpu  $((n * 100)) 0 0 5 0 0 0 0 0 0"; else echo "cpu  5 0 0 $((n * 100)) 0 0 0 0 0 0"; fi;;
@@ -63,11 +65,19 @@ bien "  sin repetir, y los demás se pasan" 0 0 "abrir-1 descargar-1 ." "$(tr '\
 nuevo; echo "exit 9" >"$E/descargar-1"; prueba flujos descargar
 bien "huella distinta: rojo sin repetir" 1 $rc "APP: el resultado no es el esperado (código 9)" "$salida"
 
-nuevo; echo "echo 'Application Not Responding: app.shareon' >\$E/aviso; $paso" >"$E/abrir-1"; prueba flujos abrir
+nuevo; echo "echo 'Application Not Responding: app.shareon' >\$E/aviso; $paso" >"$E/abrir-1"; prueba flujos abrir descargar
 bien "la app no responde: rojo" 1 $rc "APP: Application Not Responding: app.shareon" "$salida"
+bien "  el guion siguiente se pasa igual" 0 0 "abrir-1 descargar-1 ." "$(tr '\n' ' ' <"$E/pasados")."
 
 nuevo; echo "echo '$SYSUI' >\$E/aviso; echo 'E AndroidRuntime: Process: app.shareon, PID: 7' >\$E/logcat; $paso" >"$E/abrir-1"; prueba flujos abrir
 bien "la app se cierra, aunque haya aviso del sistema: rojo" 1 $rc "APP: se cerró" "$salida"
+
+nuevo; echo "touch \$E/cuelgue; echo '$SYSUI' >\$E/aviso; $paso" >"$E/abrir-1"; ESPERA=1 prueba flujos abrir descargar
+bien "la app se cuelga antes del reintento: rojo" 1 $rc "CAUSA abrir: APP: Application Not Responding: app.shareon" "$salida"
+bien "  no se repite, y los demás se pasan" 0 0 "abrir-1 descargar-1 ." "$(tr '\n' ' ' <"$E/pasados")."
+
+nuevo; echo "echo 'Application Not Responding: app.shareon' >\$E/aviso" >"$E/horizontal-1"; prueba flujos horizontal
+bien "la app se cuelga al terminar: rojo" 1 $rc "RESULTADO al terminar: FALLO, por APP" "$salida"
 
 nuevo; echo "echo 'E TestRunner: Caused by: java.net.BindException: Address already in use' >\$E/logcat; exit 6" >"$E/horizontal-1"; prueba flujos horizontal
 bien "puerto de Maestro ocupado: se repite" 0 $rc "EMULADOR: el controlador de Maestro no arrancó: java.net.BindException" "$salida"
@@ -94,9 +104,11 @@ git init -q "$T/repo" && cd "$T/repo" || exit 1
 confirmar() { for f in "$@"; do mkdir -p "$(dirname "$f")"; echo "$RANDOM$RANDOM" >>"$f"; done; git add -A; git commit -qm x; git rev-parse HEAD; }
 base=$(confirmar app/a.kt web/a docs/a scripts/play_release.py)
 nuevo; echo "$base" >"$E/verdes"
-prueba sin-cambios; bien "repetir el mismo commit sí prueba" 1 $rc "se prueba" "$salida"
+prueba sin-cambios; bien "repetir el mismo commit sí prueba" 1 $rc "repetido a mano" "$salida"
 web=$(confirmar web/a docs/b.txt README.md core/LEEME.md scripts/play_release.py scripts/test_play_release.py)
 prueba sin-cambios; bien "solo web, docs, .md y publicación: no prueba" 0 $rc "Misma app que en $base" "$salida"
+printf '%s\n' "$web" "$base" >"$E/verdes"; prueba sin-cambios; bien "repetir un commit de web que ya pasó: prueba" 1 $rc "repetido a mano" "$salida"
+echo "$base" >"$E/verdes"
 touch "$E/sin-red"; prueba sin-cambios; bien "sin respuesta de CircleCI: prueba" 1 $rc "No se pueden leer" "$salida"; rm "$E/sin-red"
 confirmar app/a.kt >/dev/null; prueba sin-cambios; bien "cambia la app: prueba" 1 $rc "se prueba" "$salida"
 confirmar web/a >/dev/null; prueba sin-cambios; bien "web sobre un commit de la app sin verde: prueba" 1 $rc "se prueba" "$salida"

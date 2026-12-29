@@ -23,13 +23,13 @@ avisos() { en_dispositivo "dumpsys window windows" | grep -oE 'Application (Not 
 es_de_la_app() { grep -qE ": ${APP_ID//./[.]}(:.*)?$"; }
 
 # cerrar_avisos: pulsa Esperar (o Cerrar, si no hay otro botón) en los avisos del sistema.
-# Los de la app no se tocan: son un fallo suyo y tienen que verse.
+# Los de la app no se tocan: son un fallo suyo y tienen que verse. Entonces devuelve 2.
 cerrar_avisos() {
   local aviso xml marco boton intento
   for intento in 1 2 3 4; do
     aviso=$(avisos)
     [ -n "$aviso" ] || return 0
-    if es_de_la_app <<<"$aviso"; then echo "Aviso de la app en pantalla: $aviso"; return 1; fi
+    if es_de_la_app <<<"$aviso"; then echo "Aviso de la app en pantalla: $aviso"; return 2; fi
     echo "Aviso del sistema en pantalla, se cierra: $aviso"
     xml=$(en_dispositivo "uiautomator dump /data/local/tmp/aviso.xml >/dev/null 2>&1 && cat /data/local/tmp/aviso.xml")
     for boton in aerr_wait aerr_close; do
@@ -98,6 +98,15 @@ causa() {
   echo "APP: el guion falló sin rastro de un fallo del emulador"
 }
 
+# app_colgada <guion>: si hay un aviso de la app en pantalla, lo apunta como fallo. Abrirla otra vez lo taparía.
+app_colgada() {
+  cerrar_avisos
+  [ $? -eq 2 ] || return 1
+  anotar "CAUSA $1: APP: $(avisos)"
+  anotar "RESULTADO $1: FALLO, por APP"
+  en_dispositivo "am force-stop $APP_ID"
+}
+
 anotar() { echo "$1" | tee -a "$REGISTROS/causas.txt"; }
 
 flujos() {
@@ -105,7 +114,7 @@ flujos() {
   mkdir -p "$REGISTROS" || exit 3
   for guion in "$@"; do
     for intento in 1 2; do
-      cerrar_avisos
+      if app_colgada "$guion"; then fallos=1; break; fi
       nombre=$(date +%Y%m%d-%H%M%S)-$$-$intento
       rc=0
       INTENTO=$intento SUFIJO=$nombre bash "$EJECUTAR" "$guion" ci </dev/null || rc=$?
@@ -117,13 +126,16 @@ flujos() {
       motivo=$(causa "$rc" "$REGISTROS/ci-$nombre-$guion.txt" "$REGISTROS/ci-$nombre-$guion")
       anotar "CAUSA $guion (intento $intento): $motivo"
       case $intento-$motivo in
-        1-EMULADOR:*) echo "Se repite $guion una vez"; en_dispositivo "settings put system user_rotation 0"; listo 60;;
-        *) anotar "RESULTADO $guion: FALLO, por ${motivo%%:*}"; fallos=1; break;;
+        1-EMULADOR:*) echo "Se repite $guion una vez"; en_dispositivo "settings put system user_rotation 0"; listo "${ESPERA:-60}";;
+        *) anotar "RESULTADO $guion: FALLO, por ${motivo%%:*}"; fallos=1
+          # Su aviso, si lo hay, no debe contar como fallo del guion siguiente.
+          en_dispositivo "am force-stop $APP_ID"; break;;
       esac
     done
     # Sin la conexión que crea preparar, los demás no pueden pasar.
     if [ "$fallos" -eq 1 ] && [ "$guion" = preparar ]; then break; fi
   done
+  if app_colgada "al terminar"; then fallos=1; fi
   [ "$fallos" -ne 0 ] || anotar "RESULTADO: todos los guiones correctos"
   return "$fallos"
 }
@@ -136,9 +148,9 @@ sin_cambios() {
   verdes=$(set -o pipefail; curl -fsS --retry 2 --max-time 30 "https://circleci.com/api/v1.1/project/github/$proyecto?limit=100&filter=successful&shallow=true" |
     jq -r '.[] | select(.workflows.job_name == "qa-android" and .outcome == "success") | .vcs_revision') ||
     { echo "No se pueden leer las ejecuciones anteriores: se prueba la app"; return 1; }
+  if grep -qxF "$cabeza" <<<"$verdes"; then echo "Este commit ya pasó y se ha repetido a mano: se prueba"; return 1; fi
   for sha in $verdes; do
-    # Repetir a mano el mismo commit sí lo prueba.
-    [ "$sha" != "$cabeza" ] && git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || continue
+    git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || continue
     archivos=$(git diff --name-only --no-renames "$sha" HEAD) || continue
     if ! grep -qvE '^(web|docs)/|[.]md$|^scripts/(test_)?play_release[.]py$|^$' <<<"$archivos"; then
       echo "Misma app que en $sha, que pasó las pruebas: no se repiten"
