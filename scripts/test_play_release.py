@@ -688,6 +688,32 @@ class CommandTest(RepoCase):
         self.assertEqual(self.play.calls, ["POST ", "GET /e1/tracks", "DELETE /e1"])
 
 
+    def test_automatic_promotion_is_locked_to_the_approved_candidate(self):
+        release = {**OLD, "name": f"1.5.0 (8) {self.head[:12]}", "versionCodes": ["8"]}
+        self.play.live["internal"] = [release]
+        summary = {"track": "internal", "activeArtifacts": [{"versionCode": 8}],
+                   "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"}
+        self.play.summaries["internal"] = [summary]
+        base = ("promote", "--track", "production", "--rollout", "20")
+        def promote(commit=self.head, code="8"):
+            return self.main(*base, "--expected-commit", commit, "--expected-version-code", code)
+        for commit, code in (("0" * 40, "8"), (self.head, "9"), (self.head, "7")):
+            self.assertEqual(promote(commit, code)[0], 1)
+            self.nothing_changed()
+        self.play.live["production"] = [HALTED, OLD]
+        self.assertEqual(promote()[0], 1)
+        self.nothing_changed()
+        self.play.live["production"] = [OLD]
+        self.play.summaries["internal"] = [{**summary, "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_IN_REVIEW"}]
+        self.assertEqual(promote()[0], 1)
+        self.nothing_changed()
+        self.play.summaries["internal"] = [summary]
+        code, out = promote()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.play.live["production"][0]["versionCodes"], ["8"])
+        self.assertEqual(self.play.live["production"][0]["userFraction"], 0.2)
+        self.assertFalse(any("bundles?" in call for call in self.play.calls))
+
     def test_review_status_reports_published_without_an_edit(self):
         self.play.summaries["production"] = [{"track": "production", "activeArtifacts": [{"versionCode": c}],
             "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"} for c in (6, 7)]

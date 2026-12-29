@@ -58,6 +58,12 @@ python3 scripts/play_release.py review-status --track production --version-code 
 código no se puede distinguir, el comando falla; no se debe inferir la publicación a partir del estado del pipeline.
 Esta consulta no sube ni promociona nada. La firma y el acceso de publicación siguen en el Mac.
 
+El turno automático de Orca solo procesa candidatos futuros aprobados (código mayor que 7). Desde el Mac, llama a
+`promote --track production --rollout 20 --expected-commit <SHA completo> --expected-version-code <código>`
+solo después de verificar en Linear el QA independiente y la prueba real de internas para ese commit, código y AAB.
+El comando vuelve a validar CI, origen en internas y estado de publicación, y se detiene si ya hay un despliegue o
+borrador en producción. No compila ni sube otro bundle, ni amplía por sí solo el 20 %. El comando manual mantiene su uso.
+
 ## La compilación en CircleCI
 
 `build` pone la etiqueta `release-build-<12 primeros caracteres del commit>` en la cabeza de `android`, si su CI está en

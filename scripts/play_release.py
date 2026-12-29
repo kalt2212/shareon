@@ -709,14 +709,29 @@ def commit_of(release, gh=github):
 def cmd_promote(args):
     if args.source == args.track:
         raise ReleaseError("El canal de origen y el de destino son el mismo.")
-    with Edit(connect(args)) as edit:
+    automatic = args.expected_commit is not None or args.expected_version_code is not None
+    if automatic and (args.source != "internal" or args.track != PRODUCTION or args.rollout != 20 or
+            not re.fullmatch(r"[0-9a-f]{40}", args.expected_commit or "") or
+            not 8 <= (args.expected_version_code or 0) <= 2100000000):
+        raise ReleaseError("La promoción automática requiere internas, producción al 20 %, commit exacto y versionCode posterior a 7.")
+    api = connect(args)
+    with Edit(api) as edit:
         done = [r for r in edit.releases(args.source) if r["status"] == "completed"]
         if len(done) != 1 or len(done[0].get("versionCodes", [])) != 1:
             raise ReleaseError(f"El canal {args.source} no tiene una única versión completa que pasar.")
         release = done[0]
-        check_ci(commit_of(release))
-        edit.set_track(args.track, plan_release(args.track, edit.releases(args.track), int(release["versionCodes"][0]),
-                                                release["name"], release.get("releaseNotes", []), args.rollout))
+        sha = commit_of(release)
+        code = int(release["versionCodes"][0])
+        if automatic and (code != args.expected_version_code or sha != args.expected_commit):
+            raise ReleaseError("La versión en internas no coincide con el código y commit aprobados.")
+        check_ci(sha)
+        target = edit.releases(args.track)
+        if automatic:
+            if any(r["status"] != "completed" for r in target):
+                raise ReleaseError("Producción tiene un borrador, un despliegue activo o uno detenido: no se modifica.")
+            if lifecycle_of(api.release_summaries("internal"), "internal", code) != "PUBLISHED":
+                raise ReleaseError("Google Play no confirma la publicación de ese candidato en internas.")
+        edit.set_track(args.track, plan_release(args.track, target, code, release["name"], release.get("releaseNotes", []), args.rollout))
         edit.commit()
     say(f"Publicado: {release['name']} en {args.track}" + (f" al {args.rollout:g} %" if args.rollout else ""))
 
@@ -790,6 +805,8 @@ def parser():
     s.add_argument("--from", dest="source", default="internal", help="canal de origen (por defecto internal)")
     s.add_argument("--track", required=True, help="canal de destino")
     s.add_argument("--rollout", type=percentage(False), help="porcentaje inicial; obligatorio en producción")
+    s.add_argument("--expected-commit", help="commit completo aprobado; activa las guardas de promoción automática")
+    s.add_argument("--expected-version-code", type=int, help="versionCode aprobado en las pruebas internas")
     s.set_defaults(run=cmd_promote)
 
     s = sub.add_parser("rollout", help="amplía el despliegue de producción")
