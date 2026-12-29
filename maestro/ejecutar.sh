@@ -103,6 +103,8 @@ case $FLUJO in
     ;;
 esac
 
+# Si un guion anterior falló con el selector de archivos abierto, taparía la app.
+for app in com.google.android.documentsui com.android.documentsui; do en_dispositivo "am force-stop $app"; done
 "$MAESTRO" --device "$SERIAL" test --no-ansi --test-output-dir "$REGISTROS/$NOMBRE" \
   -e "APP_ID=${APP_ID:-app.shareon.qa}" -e "CONN=$CONN" "${DATOS[@]}" "$AQUI/$FLUJO.yaml" >>"$REGISTRO" 2>&1
 rc=$?
