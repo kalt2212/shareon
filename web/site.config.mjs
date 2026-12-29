@@ -15,10 +15,10 @@ export const APP_NAME = "Shareon"; // app_name en app/src/main/res/values/string
 export const PACKAGE = "app.shareon";
 // Versión publicada en Producción de Google Play (CHANGELOG.md, versionName en
 // app/build.gradle.kts).
-export const VERSION = "1.3.1";
+export const VERSION = "1.4.0";
 // Ficha pública de la app.
 export const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE}`;
 export const MIN_ANDROID = "8.0";
 
 // Fecha de la última revisión del contenido frente al repositorio.
-export const LAST_REVIEWED = "2026-12-22";
+export const LAST_REVIEWED = "2026-12-29";

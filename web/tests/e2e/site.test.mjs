@@ -24,10 +24,10 @@ const REQUIRED = {
 };
 
 for (const p of PAGES) {
-  test(`${p}: 200, HTML, cabeceras de seguridad y caché que revalida`, async () => {
+  test(`${p}: 200, HTML UTF-8, cabeceras de seguridad y caché que revalida`, async () => {
     const r = await get(p);
     assert.equal(r.status, 200);
-    assert.match(r.headers.get("content-type"), /^text\/html/);
+    assert.match(r.headers.get("content-type"), /^text\/html;\s*charset=utf-8$/i);
     for (const [h, re] of Object.entries(REQUIRED)) assert.match(r.headers.get(h) ?? "", re, h);
     assert.equal(r.headers.get("cache-control"), "public, max-age=0, must-revalidate");
   });
@@ -104,12 +104,13 @@ test("fuera de local: el dominio propio no lleva X-Robots-Tag", { skip: LOCAL ? 
 test("ruta desconocida: 404 con la página 404 y cabeceras", async () => {
   const r = await get("/no-existe", { headers: { "Sec-Fetch-Mode": "navigate", Accept: "text/html" } });
   assert.equal(r.status, 404);
+  assert.match(r.headers.get("content-type"), /^text\/html;\s*charset=utf-8$/i);
   assert.match(await r.text(), /<h1>Página no encontrada<\/h1>/);
   assert.equal(r.headers.get("x-content-type-options"), "nosniff");
   assert.match(r.headers.get("content-security-policy"), /frame-ancestors 'none'/);
 });
 
-test("assets con hash: immutable; ficheros fijos: 1 h", async () => {
+test("assets con hash: immutable; ficheros fijos: 1 h y charset=utf-8 en texto/XML", async () => {
   const home = await (await get("/")).text();
   const img = home.match(/\/assets\/[a-z0-9-]+-[0-9a-f]{8}\.(?:webp|jpg)/)[0];
   let r = await get(img);
@@ -119,6 +120,9 @@ test("assets con hash: immutable; ficheros fijos: 1 h", async () => {
     r = await get(p);
     assert.equal(r.status, 200, p);
     assert.equal(r.headers.get("cache-control"), "public, max-age=3600, must-revalidate", p);
+    if (/\.(txt|xml)$/.test(p)) {
+      assert.match(r.headers.get("content-type"), /;\s*charset=utf-8$/i, p);
+    }
   }
 });
 

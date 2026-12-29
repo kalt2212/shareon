@@ -11,6 +11,7 @@ import {
   ANALYTICS_LOADER_PATH,
   DATABUDDY_BASKET,
   cspFor,
+  withUtf8Charset,
 } from "../../src/headers.js";
 import { ORIGIN as SITE_ORIGIN } from "../../site.config.mjs";
 
@@ -162,4 +163,32 @@ test("verificación de Google: cuerpo exacto, text/html, sin tocar ASSETS", asyn
   assert.equal(h.status, 200);
   assert.equal(await h.text(), "");
   assert.equal((await get(`http://${CANONICAL_HOST}/googlea261a31bdc968f89.html`, env)).status, 301);
+});
+
+test("Content-Type añade charset=utf-8 en HTML, texto plano y XML sin duplicar ni tocar binarios", async () => {
+  assert.equal(withUtf8Charset("text/html"), "text/html; charset=utf-8");
+  assert.equal(withUtf8Charset("text/html; charset=utf-8"), "text/html; charset=utf-8");
+  assert.equal(withUtf8Charset("text/plain"), "text/plain; charset=utf-8");
+  assert.equal(withUtf8Charset("application/xml"), "application/xml; charset=utf-8");
+  assert.equal(withUtf8Charset("image/webp"), "image/webp");
+  assert.equal(withUtf8Charset(null), null);
+
+  for (const [path, raw, expected] of [
+    ["/", "text/html", "text/html; charset=utf-8"],
+    ["/en/", "text/html", "text/html; charset=utf-8"],
+    ["/robots.txt", "text/plain", "text/plain; charset=utf-8"],
+    ["/llms.txt", "text/plain", "text/plain; charset=utf-8"],
+    ["/.well-known/security.txt", "text/plain", "text/plain; charset=utf-8"],
+    ["/sitemap.xml", "application/xml", "application/xml; charset=utf-8"],
+    ["/assets/logo-64-805a880a.webp", "image/webp", "image/webp"],
+  ]) {
+    const r = await get(`${ORIGIN}${path}`, { ASSETS: assets(200, { "Content-Type": raw }) });
+    assert.equal(r.headers.get("Content-Type"), expected, path);
+    assert.equal(r.headers.get("X-Content-Type-Options"), "nosniff", path);
+    assert.equal(r.headers.get("X-Frame-Options"), "DENY", path);
+    assert.equal(r.headers.get("Strict-Transport-Security"), "max-age=31536000; includeSubDomains", path);
+  }
+  const notFound = await get(`${ORIGIN}/no-existe`, { ASSETS: assets(404, { "Content-Type": "text/html" }) });
+  assert.equal(notFound.status, 404);
+  assert.equal(notFound.headers.get("Content-Type"), "text/html; charset=utf-8");
 });

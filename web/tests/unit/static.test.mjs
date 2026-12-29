@@ -212,16 +212,30 @@ test("ninguna dirección de correo en lo publicado (HTML, llms.txt, security.txt
   for (const { path, src } of all) assert.ok(!src.includes(HELP_SENDER), path);
 });
 
-test("Shareon 1.3.0 en Producción de Google Play: CTA, JSON-LD y sin restos de la Alpha", () => {
+test("Shareon 1.4.0 en Producción de Google Play: CTA, JSON-LD y sin restos de la Alpha", () => {
+  assert.equal(VERSION, "1.4.0");
   for (const path of ["/", "/en/"]) {
-    assert.ok(all.find((x) => x.path === path).src.includes(`class="btn" href="${PLAY_URL}"`), path);
+    const src = all.find((x) => x.path === path).src;
+    assert.ok(src.includes(`class="btn" href="${PLAY_URL}"`), path);
+    assert.ok(src.includes("1.4.0"), path);
   }
   for (const { path, src } of all) {
     const ld = src.match(/"softwareVersion":"([^"]+)"/);
-    if (ld) assert.equal(ld[1], "1.3.1", path);
+    if (ld) assert.equal(ld[1], "1.4.0", path);
   }
   for (const f of publicTextFiles) {
     assert.doesNotMatch(readFileSync(f, "utf8"), /\balpha\b|prueba cerrada|closed test|canales de prueba|testing tracks/i, f);
+  }
+});
+
+test("sin menciones a Dropbox, Google Drive, OneDrive ni Box en lo publicado (ADR-146)", () => {
+  const FORBIDDEN_CLOUDS = /\b(?:dropbox|google\s+drive|onedrive|box)\b/i;
+  for (const f of publicTextFiles) {
+    const src = readFileSync(f, "utf8");
+    // En CSS puede aparecer box-sizing/box-shadow: comprobamos solo fuera de <style>.
+    const visible = f.endsWith(".html") ? src.replace(/<style>[\s\S]*?<\/style>/g, "") : src;
+    assert.doesNotMatch(visible, FORBIDDEN_CLOUDS, f);
+    assert.doesNotMatch(visible, /oauth_(?:dropbox|onedrive|box)/i, f);
   }
 });
 
@@ -231,9 +245,10 @@ test("cambios/changelog: una sola versión en Producción, y es VERSION", () => 
     const entries = [...src.matchAll(/<h2 id="v([\d-]+)">[\d.]+<\/h2>\s*<p class="muted">([^<]*)<\/p>/g)].map(
       ([, id, label]) => ({ version: id.replaceAll("-", "."), label }),
     );
-    assert.ok(entries.length >= 3, path);
+    assert.ok(entries.length >= 4, path);
     const production = entries.filter((e) => /en Producción de Google Play|in Production on Google Play/i.test(e.label));
     assert.deepEqual(production.map((e) => e.version), [VERSION], path);
+    assert.equal(entries.find((e) => e.version === "1.3.1")?.label, anterior, path);
     assert.equal(entries.find((e) => e.version === "1.3.0")?.label, anterior, path);
   }
 });
@@ -401,8 +416,8 @@ test("privacidad ES/EN: reclamación ante una autoridad de control, con la guía
   // Fecha de modificación del aviso en el JSON-LD y en el sitemap.
   const sitemap = readFileSync(join(pub, "sitemap.xml"), "utf8");
   for (const [p, src] of [["/privacidad", es], ["/en/privacy", en]]) {
-    assert.match(src, /"dateModified":"2026-12-23"/);
-    assert.ok(sitemap.includes(`<loc>${ORIGIN}${p}</loc>\n    <lastmod>2026-12-23</lastmod>`), p);
+    assert.match(src, /"dateModified":"2026-12-29"/);
+    assert.ok(sitemap.includes(`<loc>${ORIGIN}${p}</loc>\n    <lastmod>2026-12-29</lastmod>`), p);
   }
   for (const src of [es, en]) {
     assert.ok(src.includes("FAQ-1301"));
@@ -414,10 +429,14 @@ test("privacidad ES/EN: reclamación ante una autoridad de control, con la guía
   }
 });
 
-test("llms.txt enlaza la ayuda", () => {
+test("llms.txt enlaza la ayuda, refleja 1.4.0 y tiene secciones estructuradas", () => {
   const llms = readFileSync(join(pub, "llms.txt"), "utf8");
   assert.ok(llms.includes(`(${ORIGIN}/ayuda)`));
   assert.ok(llms.includes(`(${ORIGIN}/en/help)`));
+  assert.ok(llms.includes("1.4.0"));
+  assert.ok(llms.includes("## Resumen / Summary"));
+  assert.ok(llms.includes("## Datos clave / Key facts"));
+  assert.ok(llms.includes("## Páginas / Pages"));
 });
 
 // ---------- Responsable del tratamiento (ADR-87) ----------

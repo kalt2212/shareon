@@ -23,7 +23,7 @@ export const pages = [
   {
     id: "home",
     path: "/en/",
-    updated: "2026-12-18",
+    updated: "2026-12-29",
     nav: "Home",
     title: "Shareon: SMB 3, SFTP, FTPS, WebDAV and S3 files on Android, managed by MDM",
     description:
@@ -34,13 +34,31 @@ export const pages = [
 <p><span class="badge">On Google Play</span> Version ${VERSION} is released to Production on Google Play.</p>
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">View on Google Play</a><a class="btn btn-alt" href="/en/for-it">For IT: managed configuration</a></div>`,
     body: `
+<h2>What is Shareon</h2>
+<p>Shareon (version ${VERSION}, package <code>${PACKAGE}</code>) is an Android application to open, manage and sync remote files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. It runs on Android ${MIN_ANDROID} (API 26) or later, with a Spanish and English interface, and is released to Production on Google Play. The app connects directly from the device to the configured server, with no intermediary servers of its own and no analytics, advertising or crash-reporting SDK.</p>
+
 <h2>What it does</h2>
 <div class="grid">
-  <div class="card"><h3>Six protocols</h3><p>SMB 3 (Azure Files, NAS, Windows), SFTP with password or key, FTPS, FTP, WebDAV (Nextcloud, ownCloud, Synology…) and S3 (AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2). <a href="/en/protocols">Details per protocol</a>.</p></div>
-  <div class="card"><h3>Browse and work</h3><p>Sort, search, favourites, upload a file or photo, create folders, rename and delete. Preview images, text and PDF, and keep files offline.</p></div>
-  <div class="card"><h3>Folder sync</h3><p>Copies new or changed files between a device folder and the server. Periodic sync runs every 6 hours on Wi-Fi.</p></div>
-  <div class="card"><h3>Manageable by IT</h3><p>Connections, allowed protocols, pinned SSH fingerprints, mandatory encryption, allowed operations and audit to your SIEM, through <a href="/en/for-it">managed configuration</a>.</p></div>
+  <div class="card"><h3>Six protocols</h3><p>SMB 3 (Azure Files, NAS, Windows) encrypted by default, SFTP with password or key and SHA-256 host pinning, explicit FTPS, FTP, WebDAV (Nextcloud, ownCloud, Synology…) and S3 (AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2). <a href="/en/protocols">Details per protocol</a>.</p></div>
+  <div class="card"><h3>Browse and work</h3><p>Sort, search, filter by file type, favourites, upload files or photos, create folders, rename and delete. Starting in version 1.4.0, it adds multi-select to download or delete several files at once, image, text and PDF previews, and offline files.</p></div>
+  <div class="card"><h3>Folder sync</h3><p>Copies new or changed files between a device folder and the remote server. Periodic sync runs every 6 hours on Wi-Fi with WorkManager, does not propagate deletions, and flags files modified on both sides as conflicts.</p></div>
+  <div class="card"><h3>Manageable by IT</h3><p>IT teams can push connections, allowed protocols, pinned SSH fingerprints, mandatory encryption, DLP controls and audit events to their SIEM (JSON, CEF or Splunk HEC) through <a href="/en/for-it">Android Enterprise managed configuration</a>.</p></div>
 </div>
+
+<h2>Key facts</h2>
+${table(
+  ["Feature", "Detail"],
+  [
+    ["Version and availability", `Shareon ${VERSION} (package <code>${PACKAGE}</code>), released to Production on Google Play.`],
+    ["Requirements", `Android ${MIN_ANDROID} (API 26) or later. Spanish and English interface.`],
+    ["Published protocols", "SMB 3, SFTP, FTPS (AUTH TLS), FTP, WebDAV (HTTPS/HTTP) and S3-compatible storage."],
+    ["Folder sync", "Every 6 hours on Wi-Fi; preserves local edits on conflict and does not propagate deletions."],
+    ["On-device security", "Secrets encrypted with AES-256-GCM and Android Keystore, <code>allowBackup=false</code>, and optional biometric or PIN lock."],
+    ["IT management", "35 active keys for published protocols and MDM policies (out of 39 in <code>app_restrictions.xml</code>), EMM keyed app states, and optional SIEM audit."],
+    ["App privacy", "No user accounts of its own, no own intermediary servers carrying files, and no analytics or advertising SDK."],
+  ],
+  "Shareon key facts",
+)}
 
 <figure class="figure">
   <picture>
@@ -51,13 +69,11 @@ export const pages = [
 </figure>
 
 <h2>Screens</h2>
-<p>Connections · Browser · Image, text and PDF preview · Password · Connection editor with “Test connection” · Step-by-step diagnostics (DNS, TCP, negotiation, authentication, share and listing) · Biometric or PIN lock · Offline files.</p>
+<p>Connections (highlighting each connection's folder) · Browser with the ⋮ menu on files and folders and multi-select · Image, text and PDF preview · Password · Connection editor with “Test connection” · Step-by-step diagnostics (DNS, TCP, negotiation, authentication, share and listing) · Biometric or PIN lock · Offline files.</p>
 <p>The interface is in Spanish and English. Requires Android ${MIN_ANDROID} or later.</p>
 
-<h2>Cloud accounts</h2>
-<p>Shareon also works with Dropbox, Google Drive, OneDrive and Box. Each provider requires the app to be registered in its console: without that registration, the provider does not appear in the app. A company can use its own OAuth apps by sending their identifiers through managed configuration. These integrations were tested against simulations of the provider APIs, not against real accounts.</p>
-
 <h2>What it does not do yet</h2>
+<p>Shareon states its technical and rollout limits plainly. Version ${VERSION} is covered by automated tests and Android emulator flows, although managed configuration delivery from a real EMM console (such as Intune) has not been tested in production yet. Known limitations include:</p>
 <ul>
   <li>SMB with NTLMv2 only: no Kerberos or AD DS.</li>
   <li>Sync does not propagate deletions and leaves files changed on both sides untouched, flagging them as conflicts.</li>
@@ -71,7 +87,7 @@ export const pages = [
 {{faq}}
 
 <h2>Install Shareon</h2>
-<p>Version ${VERSION} is on the public Google Play listing.</p>
+<p>Version ${VERSION} is available on the public Google Play listing for Android ${MIN_ANDROID} or later. For questions or issues, use the <a href="/en/help">help form</a>.</p>
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">View on Google Play</a></div>
 
 <h2 id="help">Help</h2>
@@ -80,19 +96,19 @@ export const pages = [
     faq: [
       {
         q: "Is Shareon on Google Play?",
-        a: `Yes. Version ${VERSION} is released to Production on Google Play.`,
+        a: `Yes. Shareon ${VERSION} (package ${PACKAGE}) is released to Production on Google Play for devices running Android ${MIN_ANDROID} (API 26) or later, with a Spanish and English interface.`,
       },
       {
         q: "Do I need an MDM to use it?",
-        a: "No. Without an MDM the app works the same: each person adds their connections from the main screen. Managed configuration is optional.",
+        a: "No. Shareon works without an MDM on any compatible Android phone or tablet: each person adds and manages their own SMB 3, SFTP, FTPS, FTP, WebDAV or S3 connections from the main screen. Android Enterprise managed configuration is optional and applies only when deployed through an EMM console.",
       },
       {
         q: "Do my files go through Shareon servers?",
-        a: "No. According to the code, the app connects to the servers you configure, to the cloud providers whose account you connect and, if your organisation turns it on, to its audit SIEM. It includes no analytics or advertising SDK.",
+        a: "No. According to the published code, Shareon has no user accounts or intermediary servers of its own: files travel directly between the Android device and the servers you configure (SMB 3, SFTP, FTPS, FTP, WebDAV or S3), and audit events go only to your SIEM if your organisation enables audit_endpoint. The Android app includes no analytics, advertising or crash-reporting SDK.",
       },
       {
         q: "Which Android versions are supported?",
-        a: `Android ${MIN_ANDROID} (API 26) or later.`,
+        a: `Shareon supports Android ${MIN_ANDROID} (API 26) or later. Passwords and private keys are protected with Android Keystore and AES-256-GCM, and periodic folder sync runs on Wi-Fi through WorkManager.`,
       },
     ],
   },
@@ -100,11 +116,11 @@ export const pages = [
   {
     id: "it",
     path: "/en/for-it",
-    updated: "2026-12-18",
+    updated: "2026-12-29",
     nav: "For IT",
     title: "Shareon for IT: Android Enterprise managed configuration",
     description:
-      "Shareon's 39 managed configuration keys: connections, allowed protocols, SSH fingerprints, DLP, audit to your SIEM and status in the MDM console.",
+      "Shareon's managed configuration keys: connections, allowed protocols, SSH fingerprints, DLP, audit to your SIEM and status in the MDM console.",
     h1: "Shareon for IT: managed configuration",
     intro: `<p>Everything Shareon lets you manage is sent through Android Enterprise managed configurations. The schema ships with the app, so a compatible EMM console shows every key with its title and description.</p>`,
     body: `
@@ -124,7 +140,7 @@ export const pages = [
 </ul></nav>
 
 <h2 id="keys">Keys at a glance</h2>
-<p>The app declares 39 keys in <code>app_restrictions.xml</code>. All of them are optional.</p>
+<p>The app declares 39 keys in <code>app_restrictions.xml</code> (all optional). The 35 that apply to the published protocols and MDM management are summarised here.</p>
 ${table(
   ["Group", "Keys", "Default"],
   [
@@ -135,7 +151,6 @@ ${table(
     ["Locking and operations", "<code>lock_connections</code>, <code>allow_user_connections</code>, <code>allow_upload</code>, <code>allow_create_folder</code>, <code>allow_rename</code>, <code>allow_delete</code>, <code>allow_export</code>, <code>require_app_lock</code>", "true (except <code>require_app_lock</code> = false)"],
     ["Protocols and encryption", "<code>allowed_protocols</code>, <code>allow_insecure_connections</code>, <code>require_sftp_host_key</code>", "all, true, false"],
     ["Audit", "<code>audit_endpoint</code>, <code>audit_format</code>, <code>audit_token</code>, <code>audit_include_paths</code>", "empty (no audit), <code>json</code>, —, true"],
-    ["Own OAuth apps", "<code>oauth_dropbox_app_key</code>, <code>oauth_onedrive_client_id</code>, <code>oauth_box_client_id</code>, <code>oauth_box_client_secret</code>", "—"],
     ["Identity (variables)", "<code>user_name</code>, <code>user_email</code>, <code>device_name</code>, <code>device_serial</code>", "Fill <code>%USER_NAME%</code>, <code>%EMAIL%</code>, <code>%DEVICE_NAME%</code>, <code>%SERIAL%</code>"],
     ["Other", "<code>config_version</code>, <code>support_message</code>", "—"],
   ],
@@ -182,7 +197,7 @@ ${table(
 
 <h2 id="audit">Audit to your SIEM</h2>
 <p>With <code>audit_endpoint</code> the app records every action and sends it to your SIEM. Without that key it records nothing.</p>
-<p>With <code>audit_include_paths=false</code>, ShareOn sends hashes of operation paths in <code>path</code> and <code>target</code> when present. The <code>share</code> field still contains the share or base folder configured for the connection in plain text. With SFTP, FTP, WebDAV and cloud services, that folder can be a path. For example, if the base is <code>/equipos/persona-017</code>, the collector can read that value even when operation paths are hidden. This option does not anonymize the event.</p>
+<p>With <code>audit_include_paths=false</code>, ShareOn sends hashes of operation paths in <code>path</code> and <code>target</code> when present. The <code>share</code> field still contains the share or base folder configured for the connection in plain text. With SFTP, FTP and WebDAV, that folder can be a path. For example, if the base is <code>/equipos/persona-017</code>, the collector can read that value even when operation paths are hidden. This option does not anonymize the event.</p>
 <p>Auditing also covers employee-created connections, which are allowed by default, and company connections employees can edit when <code>lock_connections</code> is off. In both cases, the base folder is sent in plain text and may identify a person. If IT needs to control all base folders, turn off <code>allow_user_connections</code> and keep <code>lock_connections</code> on before enabling auditing.</p>
 <p>Before enabling auditing, review the base folders. Use neutral names and avoid personal names, accounts, individual identifiers and sensitive data. If a base folder may identify someone and must stay out of the collector, keep ShareOn auditing off until you configure a suitable base folder. If events have already been sent, review the records received, access to them and retention with the person responsible for the collector.</p>
 ${table(
@@ -204,7 +219,7 @@ ${table(
 <p>The app rereads its configuration on start and when it returns to the foreground, and listens for <code>ACTION_APPLICATION_RESTRICTIONS_CHANGED</code>. If reading the configuration fails, it keeps the last applied policy.</p>
 
 <h2 id="retire">Retiring a connection</h2>
-<p>Send the connection with <code>status: delete</code>. The app deletes its password, private key, OAuth tokens, sync jobs and state, local settings and offline files. It does not delete the shared device folder or user files outside its caches. Diagnostics shows pending clean-up; wait until it reaches zero before reusing the same ID.</p>
+<p>Send the connection with <code>status: delete</code>. The app deletes its password, private key, sync jobs and state, local settings and offline files. It does not delete the shared device folder or user files outside its caches. Diagnostics shows pending clean-up; wait until it reaches zero before reusing the same ID.</p>
 
 <h2 id="faq">Frequently asked questions</h2>
 {{faq}}
@@ -372,7 +387,7 @@ ${table(
   {
     id: "changelog",
     path: "/en/changelog",
-    updated: "2026-12-18",
+    updated: "2026-12-29",
     nav: "Changelog",
     title: "Shareon changelog: what is new in each version",
     description:
@@ -380,8 +395,25 @@ ${table(
     h1: "Changelog",
     intro: `<p>What changes for users and IT admins in each version. Summary of the project CHANGELOG.</p>`,
     body: `
-<h2 id="v1-3-1">1.3.1</h2>
+<h2 id="v1-4-0">1.4.0</h2>
 <p class="muted">Version in Production on Google Play.</p>
+<h3>Added</h3>
+<ul>
+  <li>Select several files to download or delete them at once: long press a row to mark it, then tap others. Downloads ask for one phone folder and never overwrite a file; deleting asks for one confirmation with the number of files and folders. If something fails or you cancel, a summary says what happened. IT admins: <code>allow_export</code>, <code>allow_delete</code> and read-only connections apply to each file, and each file has its own audit event.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+  <li>Redesigned connection list: each connection highlights its folder.</li>
+  <li>The ⋮ menu is now on folders too and replaces long press as the way to open actions for a single file or folder.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+  <li>In landscape with three-button navigation, the system bar no longer covers each file's menu or the add button inside a folder.</li>
+  <li>S3: when the region of a connection is wrong, ShareOn says so and names the correct region if the server gives it, instead of reporting a missing folder or a wrong password. “Test connection” and Diagnostics show the same message, and the app never changes the region by itself.</li>
+</ul>
+
+<h2 id="v1-3-1">1.3.1</h2>
+<p class="muted">Previous version.</p>
 <h3>Fixed</h3>
 <ul>
   <li>Opening a folder or going back now shows that folder's list in ShareOn. In 1.3.0 the previous list could stay on screen while taps acted on the new one.</li>
@@ -457,7 +489,7 @@ ${table(
     id: "privacy",
     path: "/en/privacy",
     // Aviso actualizado (ADR-87: reclamación ante una autoridad de control; analítica DataBuddy Free).
-    updated: "2026-12-23",
+    updated: "2026-12-29",
     nav: "Privacy",
     title: "Shareon privacy: what the app stores and where it connects",
     description:
@@ -476,7 +508,7 @@ ${table(
 <h2>What the app stores on your device</h2>
 <ul>
   <li><strong>Connections</strong>: server, folder, user name and options, plus your favourites and hidden connections.</li>
-  <li><strong>Secrets</strong>: passwords, SSH private keys, S3 access keys and Dropbox, Google Drive, OneDrive or Box tokens, encrypted with AES-256-GCM and an Android Keystore key.</li>
+  <li><strong>Secrets</strong>: passwords, SSH private keys and S3 access keys, encrypted with AES-256-GCM and an Android Keystore key.</li>
   <li><strong>Offline files and previews</strong>, in the app's private storage.</li>
   <li><strong>Sync state</strong>: sizes, dates and a fingerprint of each synced folder's configuration (no passwords, keys or tokens).</li>
   <li><strong>SSH fingerprints</strong> remembered for SFTP servers.</li>
@@ -487,7 +519,6 @@ ${table(
 <h2>Where it connects</h2>
 <ul>
   <li>To the servers that you or your organisation configure (SMB, SFTP, FTPS, FTP, WebDAV, S3). Files travel directly between the device and that server.</li>
-  <li>To Dropbox, Google Drive, OneDrive or Box only if you connect that account. You sign in on the provider's page; the app stores the access token.</li>
   <li>To your organisation's audit collector (SIEM), only if it sets <code>audit_endpoint</code>.</li>
 </ul>
 
