@@ -1,3 +1,6 @@
+# Two jobs. "qa-android" tests every push to the branches at the end of this file. "release-bundle"
+# builds the unsigned release bundle, only for a release-build-* tag; see docs/play-release.md.
+#
 # Android QA: builds the debug APK of the commit being pushed, opens it on an Android 14 emulator
 # and runs the Maestro flows in maestro/. Unit tests, lint and the security scans run in GitHub
 # Actions and are not repeated here.
@@ -5,9 +8,10 @@
 # One run is about 20 minutes of a large machine (20 credits per minute), so it does not run on every
 # branch: see the filter at the end of this file.
 #
-# It uses no secrets, contexts or OAuth credentials: never add any, the logs and artifacts of a
-# public repository are public. Downloads are pinned by version and SHA-256; the emulator, adb and
-# the build tools are the ones in the pinned machine image.
+# They use no secrets, contexts or OAuth credentials: never add any, the logs and artifacts of a
+# public repository are public. The only exception is the one docs/play-release.md describes for the
+# cloud keys. The signing key and the Google Play key never come here. Downloads are pinned by version
+# and SHA-256; the emulator, adb and the build tools are the ones in the pinned machine image.
 version: 2.1
 
 jobs:
@@ -192,6 +196,66 @@ jobs:
           path: ~/results
           destination: results
 
+  release-bundle:
+    machine:
+      image: android:2026.10.1
+    # 10 credits per minute.
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Check the commit
+          command: |
+            test "$(git rev-parse HEAD)" = "$CIRCLE_SHA1"
+            git fetch --quiet origin android
+            if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+              echo "This commit is not in android"
+              exit 1
+            fi
+            if [ -n "$SHAREON_STORE_PASSWORD" ]; then
+              echo "The signing key must not be in CircleCI: remove it"
+              exit 1
+            fi
+            git log -1 --format='Building %H %s'
+      - run:
+          name: Install the pinned Android platform
+          command: |
+            # compileSdk 36, revision 2. The machine image stops at API 35.
+            zip=$(mktemp)
+            curl -fsSL --retry 3 --retry-all-errors --max-time 240 -o "$zip" \
+              https://dl.google.com/android/repository/platform-36_r02.zip
+            echo "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e  $zip" | sha256sum -c -
+            rm -rf "$ANDROID_HOME/platforms/android-36"
+            unzip -q "$zip" -d "$ANDROID_HOME/platforms"
+      - run:
+          name: Build the unsigned release bundle
+          no_output_timeout: 20m
+          command: |
+            # The log stays in this step, where CircleCI masks private settings. In artifacts it does not.
+            rc=0
+            ./gradlew :app:bundleRelease --console=plain --no-daemon --no-build-cache \
+              -Pkotlin.compiler.execution.strategy=in-process > /tmp/build.log 2>&1 < /dev/null || rc=$?
+            tail -n 40 /tmp/build.log
+            exit "$rc"
+      - run:
+          name: Describe the bundle
+          command: |
+            mkdir ~/release
+            cp app/build/outputs/bundle/release/app-release.aab ~/release/
+            # Names of the cloud accounts with a key in this build, never the keys.
+            cloud=()
+            if [ -n "$SHAREON_DROPBOX_APP_KEY" ]; then cloud+=(dropbox); fi
+            if [ -n "$SHAREON_ONEDRIVE_CLIENT_ID" ]; then cloud+=(onedrive); fi
+            if [ -n "$SHAREON_BOX_CLIENT_ID" ]; then cloud+=(box); fi
+            if [ "$SHAREON_GDRIVE_ENABLED" = true ]; then cloud+=(google); fi
+            jq -n --arg commit "$CIRCLE_SHA1" \
+              --arg sha256 "$(sha256sum ~/release/app-release.aab | cut -d ' ' -f 1)" \
+              '{commit: $commit, sha256: $sha256, cloud: $ARGS.positional}' \
+              --args "${cloud[@]}" | tee ~/release/release.json
+      - store_artifacts:
+          path: ~/release
+          destination: release
+
 workflows:
   qa:
     jobs:
@@ -204,3 +268,12 @@ workflows:
                 - android
                 - /(.*\/)?adr-[0-9]+.*/
               ignore: /dependabot\/.*/
+  release:
+    jobs:
+      - release-bundle:
+          # Only by hand: "play_release.py build" pushes the tag. Never on a branch.
+          filters:
+            branches:
+              ignore: /.*/
+            tags:
+              only: /release-build-[0-9a-f]{12}/

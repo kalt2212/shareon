@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Builds the signed ShareOn bundle on the owner's Mac and publishes it on Google Play.
+"""Signs on the owner's Mac the ShareOn bundle that CircleCI built, and publishes it on Google Play.
 
 Usage: docs/play-release.md. Only the Python 3.9+ standard library, plus git, gh, openssl and a JDK 17.
 
 Rules this file must keep:
 - It only ever touches app.shareon.
-- publish refuses unless the checkout is the clean head of android with every check green, and it
-  builds a fresh clone of that commit, so no other file of the Mac can get into the bundle.
+- publish refuses unless the checkout is the clean head of android with every check green. The bundle
+  comes from the CircleCI build of that same commit, so no file of the Mac can get into it.
+- The signing key and the Google Play key never leave the Mac.
 - Nothing changes on Google Play until the edit is committed; any error before that deletes the edit.
 - No secret is printed, written to disk or passed on a command line, and no path of the Mac is printed.
 """
 import argparse
 import base64
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -25,6 +27,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from pathlib import Path
 
 PACKAGE = "app.shareon"
@@ -38,16 +41,16 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 KEY_ENV = "SHAREON_PLAY_KEY"
 KEYSTORE_ENV = "SHAREON_KEYSTORE_DIR"
+CIRCLECI = "https://circleci.com/api/v2"
+PROJECT = f"{CIRCLECI}/project/gh/{GITHUB_REPO}"
+ARTIFACTS = "https://output.circle-artifacts.com/"
+CONFIG = ".circleci/config.yml"
+BUILD_TAG = "release-build-"  # as in .circleci/config.yml
+PIPELINE_PAGES = 5
 AAB = "app/build/outputs/bundle/release/app-release.aab"
 MAX_NOTES = 500
 SHA_IN_NAME = 12
-OAUTH_KEYS = {  # oauth.properties key -> variable, as in app/build.gradle.kts
-    "dropbox.appKey": "SHAREON_DROPBOX_APP_KEY",
-    "onedrive.clientId": "SHAREON_ONEDRIVE_CLIENT_ID",
-    "box.clientId": "SHAREON_BOX_CLIENT_ID",
-    "box.clientSecret": "SHAREON_BOX_CLIENT_SECRET",
-    "google.enabled": "SHAREON_GDRIVE_ENABLED",
-}
+CLOUDS = ("dropbox", "onedrive", "box", "google")  # as release.json names them
 
 
 class ReleaseError(Exception):
@@ -115,7 +118,7 @@ def check_ci(sha, gh=github):
 
 def check_commit(repo, gh=github):
     """Returns the commit when the checkout is the clean, green head of android."""
-    # What gets built is a clean clone. This only avoids surprises with changes left out of it.
+    # What gets published is the commit. This only avoids surprises with changes left out of it.
     if run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=repo).strip():
         raise ReleaseError("Hay cambios sin confirmar en la copia de trabajo: no entrarían en la versión.")
     head = run(["git", "rev-parse", "HEAD"], cwd=repo).strip()
@@ -141,7 +144,92 @@ def clean_clone(repo, sha, folder):
     return clone
 
 
-# --- Signed build ------------------------------------------------------------------------------
+# --- Release bundle from CircleCI ----------------------------------------------------------------
+
+def fetch(url):
+    """Reads a public address of CircleCI. No credentials: the project is public."""
+    try:
+        with urllib.request.urlopen(url, timeout=120) as response:
+            return response.read()
+    except urllib.error.HTTPError as e:
+        raise ReleaseError(f"CircleCI ha respondido {e.code}.") from None
+    except OSError as e:  # URLError and timeouts
+        raise ReleaseError(f"Sin respuesta de CircleCI: {getattr(e, 'reason', e)}") from None
+
+
+def build_tag(sha):
+    return BUILD_TAG + sha[:SHA_IN_NAME]
+
+
+def find_build(sha, config):
+    """The addresses of the files of the last green release build of that exact commit.
+
+    CircleCI, not the files, says which commit and which configuration it ran.
+    """
+    def api(url):
+        return json.loads(fetch(url))
+
+    token = ""
+    for _ in range(PIPELINE_PAGES):
+        page = api(f"{PROJECT}/pipeline{token}")
+        for pipeline in page["items"]:  # newest first
+            if pipeline["vcs"].get("revision") != sha or pipeline["vcs"].get("tag") != build_tag(sha):
+                continue
+            # CircleCI can also run a configuration that is not in the repository.
+            if api(f"{CIRCLECI}/pipeline/{pipeline['id']}/config")["source"].strip() != config.strip():
+                raise ReleaseError("CircleCI no compiló con el .circleci/config.yml de ese commit.")
+            for workflow in api(f"{CIRCLECI}/pipeline/{pipeline['id']}/workflow")["items"]:
+                if workflow["name"] != "release" or workflow["status"] != "success":
+                    continue
+                for job in api(f"{CIRCLECI}/workflow/{workflow['id']}/job")["items"]:
+                    if job["name"] == "release-bundle" and job["status"] == "success":
+                        files = api(f"{PROJECT}/{job['job_number']}/artifacts")["items"]
+                        return {f["path"]: f["url"] for f in files if f["url"].startswith(ARTIFACTS)}
+        if not page.get("next_page_token"):
+            break
+        token = "?page-token=" + urllib.parse.quote(page["next_page_token"], safe="")
+    raise ReleaseError(f"No hay una compilación en verde de {sha[:SHA_IN_NAME]} en CircleCI: lánzala con «build» y espera a que termine.")
+
+
+def build_info(sha, files):
+    """What the build says about itself: the hash of the bundle and the cloud accounts it includes."""
+    if not {"release/release.json", "release/app-release.aab"} <= set(files):
+        raise ReleaseError("La compilación de CircleCI ya no tiene sus ficheros (caducan): repítela en CircleCI.")
+    try:
+        info = json.loads(fetch(files["release/release.json"]))
+        commit, digest, cloud = info["commit"], info["sha256"], [c for c in CLOUDS if c in info["cloud"]]
+    except (ValueError, KeyError, TypeError):
+        raise ReleaseError("CircleCI ha dado un release.json que no se entiende.") from None
+    if commit != sha:
+        raise ReleaseError("El bundle de CircleCI es de otro commit.")
+    return digest, cloud
+
+
+def download_bundle(sha, files, digest, folder):
+    data = fetch(files["release/app-release.aab"])
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ReleaseError("El bundle descargado no coincide con el hash de CircleCI.")
+    path = Path(folder) / "unsigned.aab"
+    path.write_bytes(data)
+    try:
+        with zipfile.ZipFile(path) as bundle:
+            # The Android Gradle plugin writes here the commit it built.
+            origin = bundle.read("base/root/META-INF/version-control-info.textproto").decode()
+    except (zipfile.BadZipFile, KeyError, UnicodeDecodeError):
+        raise ReleaseError("El bundle descargado no dice de qué commit sale.") from None
+    if re.findall(r'revision:\s*"([^"]*)"', origin) != [sha]:
+        raise ReleaseError("El bundle descargado se compiló desde otro commit.")
+    return path
+
+
+def check_cloud(found, without_cloud):
+    if not found and not without_cloud:
+        raise ReleaseError("El bundle de CircleCI no lleva claves de Dropbox, OneDrive, Box ni Google Drive: la versión saldría "
+                           "sin esas cuentas. Usa --without-cloud si es lo que quieres, o mira docs/play-release.md.")
+    return found
+
+
+# --- Signature ---------------------------------------------------------------------------------
 
 def read_properties(path):
     """Reads key=value lines like java.util.Properties, without its escapes."""
@@ -157,18 +245,14 @@ def read_properties(path):
     return values
 
 
-def signing_env(project, keystore_dir, env):
-    """The SHAREON_* variables that app/build.gradle.kts reads to sign the release built in project."""
+def signing_env(keystore_dir, env):
+    """The keystore, and the SHAREON_* variables that jarsigner and keytool read to open it."""
     props_file = keystore_dir / "keystore.properties"
     props = read_properties(props_file) if props_file.is_file() else {}
     store = keystore_dir / (env.get("SHAREON_STORE_FILE") or props.get("storeFile") or "shareon-upload.jks")
     if not store.is_file():
         raise ReleaseError(f"No está el almacén de firma {store.name} en la carpeta de --keystore-dir.")
-    out = {
-        # The build script resolves this against <project>/keystore/. The keystore is never copied.
-        "SHAREON_STORE_FILE": os.path.relpath(store.resolve(), project.resolve() / "keystore"),
-        "SHAREON_KEY_ALIAS": env.get("SHAREON_KEY_ALIAS") or props.get("keyAlias") or "shareon",
-    }
+    out = {"SHAREON_KEY_ALIAS": env.get("SHAREON_KEY_ALIAS") or props.get("keyAlias") or "shareon"}
     for var, key in (("SHAREON_STORE_PASSWORD", "storePassword"), ("SHAREON_KEY_PASSWORD", "keyPassword")):
         value = env.get(var) or props.get(key)
         if not value:
@@ -186,37 +270,6 @@ def find_java(env):
             if re.search(r'version "17[."]', done.stderr):
                 return Path(home)
     raise ReleaseError("No hay un JDK 17 (brew install openjdk@17, o JAVA_HOME).")
-
-
-def find_sdk(repo, env):
-    # AGP reads local.properties first.
-    local = repo / "local.properties"
-    sdk = read_properties(local).get("sdk.dir") if local.is_file() else None
-    sdk = repo / (sdk or env.get("ANDROID_HOME") or Path.home() / "Library/Android/sdk")
-    api = re.search(r"compileSdk\s*=\s*(\d+)", (repo / "app/build.gradle.kts").read_text()).group(1)
-    if not (sdk / f"platforms/android-{api}/android.jar").is_file():
-        raise ReleaseError(f"No está el SDK de Android con la plataforma {api} (local.properties, ANDROID_HOME o la carpeta de Android Studio).")
-    return sdk
-
-
-def cloud_env(repo, env):
-    """The SHAREON_* variables with the cloud keys: the clean clone has no oauth.properties."""
-    path = repo / "oauth.properties"
-    props = read_properties(path) if path.is_file() else {}
-    return {var: env.get(var, props.get(key, "")) for key, var in OAUTH_KEYS.items()}
-
-
-def cloud_providers(values):
-    return [key.split(".")[0] for key, var in OAUTH_KEYS.items()
-            if key != "box.clientSecret" and (values[var] == "true" if key == "google.enabled" else values[var])]
-
-
-def check_cloud(repo, env, without_cloud):
-    found = cloud_providers(cloud_env(repo, env))
-    if not found and not without_cloud:
-        raise ReleaseError("No hay oauth.properties ni variables SHAREON_* de Dropbox, OneDrive, Box o Google Drive: la "
-                           "versión saldría sin esas cuentas. Añádelas, o usa --without-cloud si es lo que quieres.")
-    return found
 
 
 def fingerprints(output):
@@ -242,26 +295,13 @@ def check_signature(java, aab, expected):
         raise ReleaseError("El bundle no está firmado con la clave de subida.")
 
 
-def gradle_command(heap_mb):
-    # The project asks for 4 GB plus a Kotlin daemon; this keeps a build inside an 8 GB Mac.
-    return ["./gradlew", ":app:bundleRelease", "--no-daemon", "--no-build-cache", "--max-workers=2", "--console=plain",
-            f"-Dorg.gradle.jvmargs=-Xmx{heap_mb}m -Dfile.encoding=UTF-8",
-            "-Pkotlin.compiler.execution.strategy=in-process"]
-
-
-def build(project, java, sdk, release_env, heap_mb):
-    aab = project / AAB
-    if aab.exists():
-        aab.unlink()  # never upload the bundle of an earlier build
-    env = {k: v for k, v in os.environ.items() if k != KEY_ENV}  # Gradle runs third-party code
-    env.update(release_env, JAVA_HOME=str(java), ANDROID_HOME=str(sdk))
-    with subprocess.Popen(gradle_command(heap_mb), cwd=project, env=env, text=True, errors="replace",
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as gradle:
-        for line in gradle.stdout:
-            say(line.rstrip("\n"))
-    if gradle.returncode != 0 or not aab.is_file():
-        raise ReleaseError("La compilación release ha fallado.")
-    return aab
+def sign(java, store, signing, unsigned, signed):
+    # The passwords go in variables, never as arguments. The keystore is not copied.
+    env = {k: v for k, v in os.environ.items() if k != KEY_ENV}
+    run([java / "bin/jarsigner", "-keystore", store, "-storepass:env", "SHAREON_STORE_PASSWORD",
+         "-keypass:env", "SHAREON_KEY_PASSWORD", "-sigalg", "SHA256withRSA", "-digestalg", "SHA-256",
+         "-signedjar", signed, unsigned, signing["SHAREON_KEY_ALIAS"]], env={**env, **signing}, what="La firma")
+    return signed
 
 
 def app_version(repo):
@@ -514,7 +554,7 @@ def keystore_dir(args):
 
 
 def check_new_version(edit, track, code, percent):
-    """Fails before the build when Play would reject the version."""
+    """Fails before the download when Play would reject the version."""
     used = edit.version_codes()
     if code in used:
         raise ReleaseError(f"La versión {code} ya está en Google Play: sube versionCode, o usa «promote» para pasarla de canal.")
@@ -528,16 +568,20 @@ def cmd_check(args):
     env, ok = os.environ, True
 
     def signing_ok():
-        store, signing = signing_env(args.repo, keystore_dir(args), env)
+        store, signing = signing_env(keystore_dir(args), env)
         return f"{store.name}, huella {min(store_fingerprint(find_java(env), store, signing))[:23]}…"
+
+    def build_ok():
+        sha = check_commit(args.repo)
+        _, cloud = build_info(sha, find_build(sha, (args.repo / CONFIG).read_text(encoding="utf-8")))
+        return f"en verde. Cuentas en la nube: {', '.join(cloud) or 'ninguna (hace falta --without-cloud)'}"
 
     def play_ok():
         with Edit(connect(args)) as edit:
             return f"{len(edit.tracks())} canales, última versión {max(edit.version_codes(), default='ninguna')}"
 
     steps = (("Commit y CI", lambda: check_commit(args.repo)[:SHA_IN_NAME]), ("JDK 17", lambda: "instalado" if find_java(env) else ""),
-             ("SDK de Android", lambda: "instalado" if find_sdk(args.repo, env) else ""), ("Firma", signing_ok),
-             ("Cuentas en la nube", lambda: ", ".join(check_cloud(args.repo, env, False))),
+             ("Compilación en CircleCI", build_ok), ("Firma", signing_ok),
              ("Notas de la versión", lambda: ", ".join(n["language"] for n in release_notes(args.repo))),
              ("Acceso a Google Play", play_ok))
     for label, step in steps:
@@ -557,38 +601,48 @@ def cmd_status(args):
                 say(f"  {describe(r)}")
 
 
+def cmd_build(args):
+    """Pushes the tag that starts the release build. It spends CircleCI credits, so it is always by hand."""
+    sha = check_commit(args.repo)
+    run(["gh", "api", "--method", "POST", f"repos/{GITHUB_REPO}/git/refs", "-f", f"ref=refs/tags/{build_tag(sha)}", "-f", f"sha={sha}"],
+        what=f"La creación de la etiqueta {build_tag(sha)}")
+    say(f"CircleCI está compilando {sha[:SHA_IN_NAME]}. «check» dice cuándo está lista: https://app.circleci.com/pipelines/github/{GITHUB_REPO}")
+
+
 def cmd_publish(args):
     sha = check_commit(args.repo)
     with tempfile.TemporaryDirectory(prefix="shareon-play-") as folder:
-        publish_commit(args, sha, clean_clone(args.repo, sha, folder))
+        publish_commit(args, sha, clean_clone(args.repo, sha, folder), Path(folder))
 
 
-def publish_commit(args, sha, project):
-    """Builds and publishes the clean clone. args.repo only gives the local settings from here on."""
+def publish_commit(args, sha, project, folder):
+    """Signs and publishes the CircleCI bundle. The version, notes and configuration come from the clean clone."""
     env = os.environ
     code, version = app_version(project)
     notes = release_notes(project)
-    providers = check_cloud(args.repo, env, args.without_cloud)
-    java, sdk = find_java(env), find_sdk(args.repo, env)
-    store, signing = signing_env(project, keystore_dir(args), env)
+    files = find_build(sha, (project / CONFIG).read_text(encoding="utf-8"))
+    digest, cloud = build_info(sha, files)
+    check_cloud(cloud, args.without_cloud)
+    java = find_java(env)
+    store, signing = signing_env(keystore_dir(args), env)
     expected = store_fingerprint(java, store, signing)
-    if not args.build_only:
+    if not args.sign_only:
         with Edit(connect(args)) as edit:
             check_new_version(edit, args.track, code, args.rollout)
     name = f"{version} ({code}) {sha[:SHA_IN_NAME]}"
-    say(f"Versión {name} → {args.track}. Cuentas en la nube: {', '.join(providers) or 'ninguna'}")
+    say(f"Versión {name} → {args.track}. Cuentas en la nube: {', '.join(cloud) or 'ninguna'}")
     for n in notes:
         say(f"Notas {n['language']}: {n['text']}")
 
-    aab = build(project, java, sdk, {**signing, **cloud_env(args.repo, env)}, args.gradle_heap)
+    aab = sign(java, store, signing, download_bundle(sha, files, digest, folder), folder / Path(AAB).name)
     check_signature(java, aab, expected)
-    if args.build_only:
+    if args.sign_only:
         (args.repo / AAB).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(aab, args.repo / AAB)
         say(f"Bundle firmado en {AAB}. No se ha subido nada.")
         return
-    if check_commit(args.repo) != sha:  # the build takes minutes; android may have moved
-        raise ReleaseError("El commit ha cambiado durante la compilación.")
+    if check_commit(args.repo) != sha:  # android may have moved meanwhile
+        raise ReleaseError("El commit ha cambiado mientras se preparaba la versión.")
     with Edit(connect(args)) as edit:
         check_new_version(edit, args.track, code, args.rollout)
         uploaded = edit.upload(aab)
@@ -664,7 +718,7 @@ def percentage(top_included):
 
 
 def parser():
-    p = argparse.ArgumentParser(description="Compila ShareOn firmado y lo publica en Google Play.")
+    p = argparse.ArgumentParser(description="Firma el ShareOn que compila CircleCI y lo publica en Google Play.")
     p.add_argument("--key", default=os.environ.get(KEY_ENV), help=f"llave JSON de la cuenta de servicio (o {KEY_ENV})")
     p.add_argument("--repo", type=lambda s: Path(s).expanduser().resolve(), default=Path(__file__).resolve().parent.parent,
                    help="clon del repositorio (por defecto, el de este script)")
@@ -674,12 +728,13 @@ def parser():
     sub.add_parser("check", help="dice qué falta en este Mac, sin publicar nada").set_defaults(run=cmd_check)
     sub.add_parser("status", help="muestra las versiones de cada canal").set_defaults(run=cmd_status)
 
-    s = sub.add_parser("publish", help="compila, firma y sube la cabeza de android")
+    sub.add_parser("build", help="lanza en CircleCI la compilación de la cabeza de android").set_defaults(run=cmd_build)
+
+    s = sub.add_parser("publish", help="descarga, firma y sube la compilación de la cabeza de android")
     s.add_argument("--track", default="internal", help="internal (por defecto), alpha, beta, production u otro canal")
     s.add_argument("--rollout", type=percentage(False), help="porcentaje inicial; obligatorio en producción")
     s.add_argument("--without-cloud", action="store_true", help="acepta una versión sin claves de Dropbox, OneDrive, Box ni Google Drive")
-    s.add_argument("--build-only", action="store_true", help="compila y comprueba la firma, sin subir nada")
-    s.add_argument("--gradle-heap", type=int, default=2048, metavar="MB", help="memoria de Gradle (por defecto 2048)")
+    s.add_argument("--sign-only", action="store_true", help="descarga, firma y comprueba la firma, sin subir nada")
     s.set_defaults(run=cmd_publish)
 
     s = sub.add_parser("promote", help="pasa a otro canal una versión ya subida con este script")
@@ -701,7 +756,7 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.command in ("publish", "promote") and (args.track == PRODUCTION) != (args.rollout is not None) \
-                and not getattr(args, "build_only", False):
+                and not getattr(args, "sign_only", False):
             raise ReleaseError("--rollout es obligatorio en producción y no se usa en los demás canales.")
         return args.run(args) or 0
     except ReleaseError as e:
