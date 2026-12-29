@@ -1,0 +1,13 @@
+# Subguion: con el menú de protocolos abierto, están los siete propios y ninguna nube.
+# La app se compila sin claves de Dropbox, OneDrive, Box ni Google Drive, como la que se publica.
+appId: ${APP_ID}
+---
+- assertVisible: "SMB"
+- assertVisible: "SFTP"
+- assertVisible: "FTPS [(]TLS[)]"
+- assertVisible: "FTP · .*"
+- assertVisible: "WebDAV [(]HTTPS[)]"
+- assertVisible: "WebDAV [(]HTTP[)] · .*"
+- assertVisible: "S3"
+- assertNotVisible: "(Dropbox|Google Drive|OneDrive|Box)( .*)?"
+- takeScreenshot: sin-nubes-protocolos

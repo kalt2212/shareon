@@ -1,4 +1,4 @@
-# ADR-121: marcar varios archivos, descargarlos, cancelar una descarga en curso y borrarlos.
+# ADR-121: marcar varios archivos, descargarlos, cancelar una descarga en curso, parar un borrado y borrarlos.
 # ejecutar.sh prepara los archivos y comprueba después lo que queda en el servidor y en el dispositivo.
 appId: ${APP_ID}
 ---
@@ -53,7 +53,32 @@ appId: ${APP_ID}
 - takeScreenshot: seleccion-5-descarga-cancelada
 - tapOn: "OK|Aceptar"
 
-# 4. Borrar los dos primeros, ahora confirmando.
+# 4. Borrar una carpeta y dos archivos, y parar con la carpeta a medias: ella se borra y los archivos se quedan.
+- longPressOn: "carpeta-lote"
+- tapOn: "lote-a[.]txt"
+- tapOn: "lote-b[.]txt"
+- assertVisible: "3 selected|3 seleccionados"
+- tapOn: "Delete|Borrar"
+- tapOn:
+    text: "Delete|Eliminar"
+    below: "2 files and 1 folder[.].*can't be undone.*|2 archivos y 1 carpeta[.].*No se puede deshacer.*"
+- extendedWaitUntil:
+    visible: "Don't delete the rest|No borrar el resto"
+    timeout: 15000
+- takeScreenshot: seleccion-6-borrado-en-curso
+- tapOn: "Don't delete the rest|No borrar el resto"
+- assertVisible: "It will stop after this item[.]|Se detendrá al terminar este elemento[.]"
+# borrado-lento.py retiene el borrado de la carpeta hasta esta petición.
+- evalScript: ${http.get(SEGUIR_URL)}
+- extendedWaitUntil:
+    visible: "Not everything was deleted|No se ha eliminado todo"
+    timeout: 15000
+- assertVisible: "Deleted: 1 of 3[.].*Not attempted: 2[.].*carpeta-lote.*|Eliminados: 1 de 3[.].*Sin intentar: 2[.].*carpeta-lote.*"
+- takeScreenshot: seleccion-7-borrado-parado
+- tapOn: "OK|Aceptar"
+- assertNotVisible: "carpeta-lote"
+
+# 5. Borrar los dos archivos, ahora hasta el final. También demuestra que parar no los borró.
 - longPressOn: "lote-a[.]txt"
 - tapOn: "lote-b[.]txt"
 - assertVisible: "2 selected|2 seleccionados"
@@ -68,4 +93,4 @@ appId: ${APP_ID}
 - assertNotVisible: "lote-a[.]txt"
 - assertNotVisible: "lote-b[.]txt"
 - assertVisible: "lote-c[.]txt"
-- takeScreenshot: seleccion-6-borrados
+- takeScreenshot: seleccion-8-borrados

@@ -7,8 +7,8 @@ Comprueban en un emulador que ShareOn abre la vista previa de una imagen y que l
 | `preparar` | Crea la conexión WebDAV ficticia |
 | `abrir` | Vista previa de una imagen |
 | `descargar` | Descarga de un archivo, con la huella igual |
-| `seleccion` | ADR-121: marcar varios archivos, Cancelar en la confirmación de borrado, descargarlos, cancelar una descarga en curso y borrarlos. Después se compara lo que queda en el servidor y en el dispositivo |
-| `region-s3` | ADR-120: aviso con la región correcta cuando la de la conexión no coincide, y carpeta abierta al corregirla |
+| `seleccion` | ADR-121: marcar varios archivos, Cancelar en la confirmación de borrado, descargarlos, cancelar una descarga en curso, parar un borrado con una carpeta a medias y borrarlos. Después se compara lo que queda en el servidor y en el dispositivo |
+| `region-s3` | ADR-120: aviso con la región correcta cuando la de la conexión no coincide, y carpeta abierta al corregirla. De paso, `sin-nubes.yaml` comprueba que el menú de protocolos no ofrece Dropbox, Google Drive, OneDrive ni Box en una app compilada sin sus claves |
 | `horizontal` | ADR-113: en horizontal y con la barra de tres botones a un lado, los menús se abren y ningún botón queda bajo la barra (`barras.py` mide los marcos) |
 
 CircleCI los pasa todos en Android 14 (`.circleci/config.yml`), en `android` y en las ramas con el número de un ticket (`adr-128-...`, `fix/adr-128-...`). Cada pasada gasta créditos del plan gratuito: agrupa los cambios antes de subirlos.
@@ -31,7 +31,8 @@ CircleCI los pasa todos en Android 14 (`.circleci/config.yml`), en `android` y e
 | `DAV_URL` | `http://10.0.2.2:8088` (el Mac visto desde el emulador) |
 | `PNG_ORIGEN` | `build/maestro/dav/imagen-ficticia-adr67.png`, en la raíz del repositorio |
 | `LOTE` | `build/maestro/dav-lote`: carpeta del segundo WebDAV. `seleccion` escribe y borra en ella |
-| `LOTE_URL` | `http://10.0.2.2:8089` |
+| `LOTE_PUERTO` | `8089`: puerto de ese WebDAV en esta máquina |
+| `LOTE_PASO` | `8091`: puerto de `borrado-lento.py`, que `ejecutar.sh` arranca y cierra. La app entra por él |
 | `S3_CLAVE`, `S3_SECRETO` | ninguno: claves inventadas del servidor S3 de prueba. Nunca unas reales |
 | `S3_SERVIDOR` | `10.0.2.2:8090` |
 | `S3_BUCKET`, `S3_ARCHIVO` | `qa-bucket`, `archivo-ficticio.txt` |
@@ -120,5 +121,6 @@ Esperado en la segunda: código 5 y `ya existe`, sin abrir Maestro y con la prim
 
 ## Límites
 
-- Cubre WebDAV local y, de S3, solo el aviso de región. No cubre otros protocolos, archivos grandes ni dispositivos físicos.
+- Cubre WebDAV local y, de S3, solo el aviso de región. La selección múltiple no se prueba aquí por SFTP, FTP, SMB ni S3.
+- Sin nubes, solo mira el menú de protocolos en inglés o español, con el APK de depuración. No cubre otros protocolos, archivos grandes ni dispositivos físicos.
 - `horizontal` prueba un solo sentido de giro, con la barra a la derecha.

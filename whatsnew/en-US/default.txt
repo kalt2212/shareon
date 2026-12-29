@@ -1,1 +1,5 @@
-- Opening a folder or going back now shows the correct list.
+- Long press to select several files, then download or delete them at once.
+- Each connection shows its server and folder, and opens with one tap.
+- The ⋮ menu is now on folders too.
+- In landscape, the Android navigation bar no longer covers the folder's buttons.
+- S3: if the region is wrong, the app says so and names the right one when it can.

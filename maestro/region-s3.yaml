@@ -14,6 +14,8 @@ appId: ${APP_ID}
     element: "Protocol: .*|Protocolo: .*"
     direction: UP
 - tapOn: "Protocol: .*|Protocolo: .*"
+# Aquí y no en un guion aparte: el menú ya está abierto y cada minuto de emulador gasta créditos.
+- runFlow: sin-nubes.yaml
 - tapOn: "S3"
 - assertVisible: "Protocol: S3|Protocolo: S3"
 - tapOn: "Bucket [(]op.*"
