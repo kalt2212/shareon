@@ -2,15 +2,25 @@
   <img src="docs/media/social-preview.png" alt="Shareon: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM" width="640">
 </p>
 
-# Shareon
+# ShareOn for Android
 
-**One Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3 — and IT can lock it down from any Android Enterprise MDM.**
+Browse your NAS from your phone and sync a folder over Wi-Fi. ShareOn connects to SMB 3, SFTP, FTPS, FTP, WebDAV and S3. Android Enterprise admins can configure connections and restrict protocols through MDM.
+
+[Install ShareOn on Google Play](https://play.google.com/store/apps/details?id=app.shareon)
 
 [![CI](https://github.com/kalt2212/shareon/actions/workflows/ci.yml/badge.svg)](https://github.com/kalt2212/shareon/actions/workflows/ci.yml)
 [![Secrets scan](https://github.com/kalt2212/shareon/actions/workflows/secrets-scan.yml/badge.svg)](https://github.com/kalt2212/shareon/actions/workflows/secrets-scan.yml)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-blue?logo=android)
 
-## Install
+## Try it with your NAS
+
+1. Connect your phone to the same Wi-Fi network as your NAS.
+2. Tap **Add connection**, choose **SMB** and enter your server and share details.
+3. Open a photo to preview it. To copy a folder to your phone, choose **Server → device** in the sync dialog and select a local folder.
+
+If ShareOn helps you access your files, star this repository to bookmark it.
+
+## Build from source
 
 With a phone connected over USB and the Android SDK installed:
 
