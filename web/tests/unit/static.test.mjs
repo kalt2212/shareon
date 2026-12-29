@@ -239,6 +239,13 @@ test("sin menciones a Dropbox, Google Drive, OneDrive ni Box en lo publicado (AD
   }
 });
 
+test("avisa del proveedor externo configurado por MDM: tokens guardados y destino de los archivos (ADR-146)", () => {
+  for (const path of ["/privacidad", "/para-it", "/"]) assert.match(page(path), /proveedor(?:es)? externos?/i, path);
+  for (const path of ["/en/privacy", "/en/for-it", "/en/"]) assert.match(page(path), /external providers?/i, path);
+  assert.match(page("/privacidad"), /proveedor externo configurado por tu organización, los tokens/);
+  assert.match(page("/en/privacy"), /external provider set up by your organisation, that account(?:'|&#39;)s tokens/);
+});
+
 test("cambios/changelog: una sola versión en Producción, y es VERSION", () => {
   for (const [path, anterior] of [["/cambios", "Versión anterior."], ["/en/changelog", "Previous version."]]) {
     const src = page(path);

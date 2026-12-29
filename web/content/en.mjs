@@ -35,7 +35,7 @@ export const pages = [
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">View on Google Play</a><a class="btn btn-alt" href="/en/for-it">For IT: managed configuration</a></div>`,
     body: `
 <h2>What is Shareon</h2>
-<p>Shareon (version ${VERSION}, package <code>${PACKAGE}</code>) is an Android application to open, manage and sync remote files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. It runs on Android ${MIN_ANDROID} (API 26) or later, with a Spanish and English interface, and is released to Production on Google Play. The app connects directly from the device to the configured server, with no intermediary servers of its own and no analytics, advertising or crash-reporting SDK.</p>
+<p>Shareon (version ${VERSION}, package <code>${PACKAGE}</code>) is an Android application to open, manage and sync remote files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. It runs on Android ${MIN_ANDROID} (API 26) or later, with a Spanish and English interface, and is released to Production on Google Play. The app connects directly from the device to the configured server (or to an external provider, if your organisation sets one up through its MDM), with no intermediary servers of its own and no analytics, advertising or crash-reporting SDK.</p>
 
 <h2>What it does</h2>
 <div class="grid">
@@ -54,7 +54,7 @@ ${table(
     ["Published protocols", "SMB 3, SFTP, FTPS (AUTH TLS), FTP, WebDAV (HTTPS/HTTP) and S3-compatible storage."],
     ["Folder sync", "Every 6 hours on Wi-Fi; preserves local edits on conflict and does not propagate deletions."],
     ["On-device security", "Secrets encrypted with AES-256-GCM and Android Keystore, <code>allowBackup=false</code>, and optional biometric or PIN lock."],
-    ["IT management", "35 active keys for published protocols and MDM policies (out of 39 in <code>app_restrictions.xml</code>), EMM keyed app states, and optional SIEM audit."],
+    ["IT management", "39 optional keys in <code>app_restrictions.xml</code> (35 for protocols and MDM policies, 4 for external providers), EMM keyed app states, and optional SIEM audit."],
     ["App privacy", "No user accounts of its own, no own intermediary servers carrying files, and no analytics or advertising SDK."],
   ],
   "Shareon key facts",
@@ -104,7 +104,7 @@ ${table(
       },
       {
         q: "Do my files go through Shareon servers?",
-        a: "No. According to the published code, Shareon has no user accounts or intermediary servers of its own: files travel directly between the Android device and the servers you configure (SMB 3, SFTP, FTPS, FTP, WebDAV or S3), and audit events go only to your SIEM if your organisation enables audit_endpoint. The Android app includes no analytics, advertising or crash-reporting SDK.",
+        a: "No. According to the published code, Shareon has no user accounts or intermediary servers of its own: files travel directly between the Android device and the servers you configure (SMB 3, SFTP, FTPS, FTP, WebDAV or S3). If your organisation sets up access to an external provider through its MDM and you sign in to it, the files of that connection go to that provider. Audit events go only to your SIEM if your organisation enables audit_endpoint. The Android app includes no analytics, advertising or crash-reporting SDK.",
       },
       {
         q: "Which Android versions are supported?",
@@ -141,6 +141,7 @@ ${table(
 
 <h2 id="keys">Keys at a glance</h2>
 <p>The app declares 39 keys in <code>app_restrictions.xml</code> (all optional). The 35 that apply to the published protocols and MDM management are summarised here.</p>
+<p>The other 4 let a company set up its own OAuth apps for external providers. If you send them and the policy allows those connections, the user can sign in to that provider: the app stores the tokens encrypted on the device, and the files of that connection go to the provider, not to a server of yours. This integration has only been tested against simulations, not with real accounts. More in <a href="/en/privacy">Privacy</a>.</p>
 ${table(
   ["Group", "Keys", "Default"],
   [
@@ -197,7 +198,7 @@ ${table(
 
 <h2 id="audit">Audit to your SIEM</h2>
 <p>With <code>audit_endpoint</code> the app records every action and sends it to your SIEM. Without that key it records nothing.</p>
-<p>With <code>audit_include_paths=false</code>, ShareOn sends hashes of operation paths in <code>path</code> and <code>target</code> when present. The <code>share</code> field still contains the share or base folder configured for the connection in plain text. With SFTP, FTP and WebDAV, that folder can be a path. For example, if the base is <code>/equipos/persona-017</code>, the collector can read that value even when operation paths are hidden. This option does not anonymize the event.</p>
+<p>With <code>audit_include_paths=false</code>, ShareOn sends hashes of operation paths in <code>path</code> and <code>target</code> when present. The <code>share</code> field still contains the share or base folder configured for the connection in plain text. With SFTP, FTP, WebDAV and external providers, that folder can be a path. For example, if the base is <code>/equipos/persona-017</code>, the collector can read that value even when operation paths are hidden. This option does not anonymize the event.</p>
 <p>Auditing also covers employee-created connections, which are allowed by default, and company connections employees can edit when <code>lock_connections</code> is off. In both cases, the base folder is sent in plain text and may identify a person. If IT needs to control all base folders, turn off <code>allow_user_connections</code> and keep <code>lock_connections</code> on before enabling auditing.</p>
 <p>Before enabling auditing, review the base folders. Use neutral names and avoid personal names, accounts, individual identifiers and sensitive data. If a base folder may identify someone and must stay out of the collector, keep ShareOn auditing off until you configure a suitable base folder. If events have already been sent, review the records received, access to them and retention with the person responsible for the collector.</p>
 ${table(
@@ -219,7 +220,7 @@ ${table(
 <p>The app rereads its configuration on start and when it returns to the foreground, and listens for <code>ACTION_APPLICATION_RESTRICTIONS_CHANGED</code>. If reading the configuration fails, it keeps the last applied policy.</p>
 
 <h2 id="retire">Retiring a connection</h2>
-<p>Send the connection with <code>status: delete</code>. The app deletes its password, private key, sync jobs and state, local settings and offline files. It does not delete the shared device folder or user files outside its caches. Diagnostics shows pending clean-up; wait until it reaches zero before reusing the same ID.</p>
+<p>Send the connection with <code>status: delete</code>. The app deletes its password, private key, OAuth tokens, sync jobs and state, local settings and offline files. It does not delete the shared device folder or user files outside its caches. Diagnostics shows pending clean-up; wait until it reaches zero before reusing the same ID.</p>
 
 <h2 id="faq">Frequently asked questions</h2>
 {{faq}}
@@ -508,7 +509,7 @@ ${table(
 <h2>What the app stores on your device</h2>
 <ul>
   <li><strong>Connections</strong>: server, folder, user name and options, plus your favourites and hidden connections.</li>
-  <li><strong>Secrets</strong>: passwords, SSH private keys and S3 access keys, encrypted with AES-256-GCM and an Android Keystore key.</li>
+  <li><strong>Secrets</strong>: passwords, SSH private keys, S3 access keys and, if you sign in to an external provider set up by your organisation, that account's tokens, encrypted with AES-256-GCM and an Android Keystore key.</li>
   <li><strong>Offline files and previews</strong>, in the app's private storage.</li>
   <li><strong>Sync state</strong>: sizes, dates and a fingerprint of each synced folder's configuration (no passwords, keys or tokens).</li>
   <li><strong>SSH fingerprints</strong> remembered for SFTP servers.</li>
@@ -519,6 +520,7 @@ ${table(
 <h2>Where it connects</h2>
 <ul>
   <li>To the servers that you or your organisation configure (SMB, SFTP, FTPS, FTP, WebDAV, S3). Files travel directly between the device and that server.</li>
+  <li>To an external provider, only if your organisation sets up that access through its MDM and you sign in to it. You do so on the provider's page, so the app does not receive your password: it stores the access tokens on the device. The files of that connection travel between the device and that provider, which handles them under its own terms.</li>
   <li>To your organisation's audit collector (SIEM), only if it sets <code>audit_endpoint</code>.</li>
 </ul>
 

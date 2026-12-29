@@ -155,6 +155,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 
 <h2 id="keys">Keys at a glance</h2>
 <p>The app declares 39 keys in <code>app_restrictions.xml</code> (all optional). The 35 that apply to the published protocols and MDM management are summarised here.</p>
+<p>The other 4 let a company set up its own OAuth apps for external providers. If you send them and the policy allows those connections, the user can sign in to that provider: the app stores the tokens encrypted on the device, and the files of that connection go to the provider, not to a server of yours. This integration has only been tested against simulations, not with real accounts. More in <a href="/en/privacy">Privacy</a>.</p>
 <section class="table-wrap" aria-label="Managed configuration keys by group" tabindex="0"><table>
 <caption class="sr-only">Managed configuration keys by group</caption>
 <thead><tr><th scope="col">Group</th><th scope="col">Keys</th><th scope="col">Default</th></tr></thead>
@@ -210,7 +211,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 
 <h2 id="audit">Audit to your SIEM</h2>
 <p>With <code>audit_endpoint</code> the app records every action and sends it to your SIEM. Without that key it records nothing.</p>
-<p>With <code>audit_include_paths=false</code>, ShareOn sends hashes of operation paths in <code>path</code> and <code>target</code> when present. The <code>share</code> field still contains the share or base folder configured for the connection in plain text. With SFTP, FTP and WebDAV, that folder can be a path. For example, if the base is <code>/equipos/persona-017</code>, the collector can read that value even when operation paths are hidden. This option does not anonymize the event.</p>
+<p>With <code>audit_include_paths=false</code>, ShareOn sends hashes of operation paths in <code>path</code> and <code>target</code> when present. The <code>share</code> field still contains the share or base folder configured for the connection in plain text. With SFTP, FTP, WebDAV and external providers, that folder can be a path. For example, if the base is <code>/equipos/persona-017</code>, the collector can read that value even when operation paths are hidden. This option does not anonymize the event.</p>
 <p>Auditing also covers employee-created connections, which are allowed by default, and company connections employees can edit when <code>lock_connections</code> is off. In both cases, the base folder is sent in plain text and may identify a person. If IT needs to control all base folders, turn off <code>allow_user_connections</code> and keep <code>lock_connections</code> on before enabling auditing.</p>
 <p>Before enabling auditing, review the base folders. Use neutral names and avoid personal names, accounts, individual identifiers and sensitive data. If a base folder may identify someone and must stay out of the collector, keep ShareOn auditing off until you configure a suitable base folder. If events have already been sent, review the records received, access to them and retention with the person responsible for the collector.</p>
 <section class="table-wrap" aria-label="Audit to your SIEM" tabindex="0"><table>
@@ -231,7 +232,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 <p>The app rereads its configuration on start and when it returns to the foreground, and listens for <code>ACTION_APPLICATION_RESTRICTIONS_CHANGED</code>. If reading the configuration fails, it keeps the last applied policy.</p>
 
 <h2 id="retire">Retiring a connection</h2>
-<p>Send the connection with <code>status: delete</code>. The app deletes its password, private key, sync jobs and state, local settings and offline files. It does not delete the shared device folder or user files outside its caches. Diagnostics shows pending clean-up; wait until it reaches zero before reusing the same ID.</p>
+<p>Send the connection with <code>status: delete</code>. The app deletes its password, private key, OAuth tokens, sync jobs and state, local settings and offline files. It does not delete the shared device folder or user files outside its caches. Diagnostics shows pending clean-up; wait until it reaches zero before reusing the same ID.</p>
 
 <h2 id="faq">Frequently asked questions</h2>
 <dl class="faq"><dt>Does it work with my MDM?</dt><dd>Shareon declares its managed configuration schema like any Android Enterprise app, so a compatible EMM console shows its keys. It has not been tested in a real Intune or other EMM deployment yet: start with a few devices.</dd><dt>Does the Google Play version support managed configuration?</dt><dd>Yes. Shareon 1.4.0 includes the schema and reads Android Enterprise managed configuration. Delivery from a real EMM console has not been tested yet.</dd><dt>What happens to a connection that breaks the policy?</dt><dd>It stays listed, blocked and with the reason, and a warning appears in Diagnostics. A saved local edit with the same ID does not replace it.</dd><dt>Do I need audit to use the app?</dt><dd>No. Without audit_endpoint the app does not record or send any event.</dd></dl>

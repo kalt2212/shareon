@@ -149,7 +149,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 <h2>What the app stores on your device</h2>
 <ul>
   <li><strong>Connections</strong>: server, folder, user name and options, plus your favourites and hidden connections.</li>
-  <li><strong>Secrets</strong>: passwords, SSH private keys and S3 access keys, encrypted with AES-256-GCM and an Android Keystore key.</li>
+  <li><strong>Secrets</strong>: passwords, SSH private keys, S3 access keys and, if you sign in to an external provider set up by your organisation, that account's tokens, encrypted with AES-256-GCM and an Android Keystore key.</li>
   <li><strong>Offline files and previews</strong>, in the app's private storage.</li>
   <li><strong>Sync state</strong>: sizes, dates and a fingerprint of each synced folder's configuration (no passwords, keys or tokens).</li>
   <li><strong>SSH fingerprints</strong> remembered for SFTP servers.</li>
@@ -160,6 +160,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 <h2>Where it connects</h2>
 <ul>
   <li>To the servers that you or your organisation configure (SMB, SFTP, FTPS, FTP, WebDAV, S3). Files travel directly between the device and that server.</li>
+  <li>To an external provider, only if your organisation sets up that access through its MDM and you sign in to it. You do so on the provider's page, so the app does not receive your password: it stores the access tokens on the device. The files of that connection travel between the device and that provider, which handles them under its own terms.</li>
   <li>To your organisation's audit collector (SIEM), only if it sets <code>audit_endpoint</code>.</li>
 </ul>
 

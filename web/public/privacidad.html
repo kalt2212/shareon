@@ -149,7 +149,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 <h2>Qué guarda la app en tu dispositivo</h2>
 <ul>
   <li><strong>Conexiones</strong>: servidor, carpeta, usuario y opciones, más tus favoritos y las conexiones ocultas.</li>
-  <li><strong>Secretos</strong>: contraseñas, claves privadas SSH y claves de acceso S3, cifrados con AES-256-GCM y una clave del Android Keystore.</li>
+  <li><strong>Secretos</strong>: contraseñas, claves privadas SSH, claves de acceso S3 y, si inicias sesión en un proveedor externo configurado por tu organización, los tokens de esa cuenta, cifrados con AES-256-GCM y una clave del Android Keystore.</li>
   <li><strong>Archivos sin conexión y vistas previas</strong>, en el espacio privado de la app.</li>
   <li><strong>Estado de sincronización</strong>: tamaños, fechas y una huella de la configuración de cada carpeta sincronizada (sin contraseñas, claves ni tokens).</li>
   <li><strong>Huellas SSH</strong> recordadas de los servidores SFTP.</li>
@@ -160,6 +160,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 <h2>A qué se conecta</h2>
 <ul>
   <li>A los servidores que configuras tú o tu organización (SMB, SFTP, FTPS, FTP, WebDAV, S3). Los archivos van directamente entre el dispositivo y ese servidor.</li>
+  <li>A un proveedor externo, solo si tu organización configura ese acceso por MDM e inicias sesión en él. Lo haces en la página del proveedor, así que la app no recibe tu contraseña: guarda en el dispositivo los tokens de acceso. Los archivos de esa conexión van entre el dispositivo y ese proveedor, que los trata según sus propias condiciones.</li>
   <li>Al colector de auditoría (SIEM) de tu organización, solo si lo configura con <code>audit_endpoint</code>.</li>
 </ul>
 
