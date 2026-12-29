@@ -3,6 +3,7 @@
 // como un entrypoint.
 
 import { STYLE_HASHES } from "./csp-hashes.js";
+import { ANALYTICS_ENABLED } from "../site.config.mjs";
 
 // Host canónico (dominio propio). Debe coincidir con ORIGIN de site.config.mjs (lo comprueba
 // tests/unit/worker.test.mjs).
@@ -10,6 +11,7 @@ export const CANONICAL_HOST = "shareon.securecontacts.app";
 // `wrangler dev`: sin redirección a https ni noindex (para medir con Lighthouse en local).
 export const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
+// Solo con ANALYTICS_ENABLED (site.config.mjs); apagada, todas las páginas usan CSP_BASE.
 // SC-7 / B4 opción 1: DataBuddy solo se carga tras consentimiento expreso, desde el cargador
 // propio del mismo origen. CSP3 exige host en script-src: la entrada del cargador se forma con
 // url.origin + "/assets/analytics-consent.js" en cada respuesta, sin URL fijas de entorno, sin
@@ -39,10 +41,12 @@ export const CSP_BASE = [
 // CSP general para un origen dado (siempre url.origin en withHeaders; aquí se exporta para el
 // origen canónico y las pruebas).
 export const cspFor = (origin) =>
-  CSP_BASE.replace("script-src 'none'", `script-src ${DATABUDDY_SCRIPT_URL} ${origin}${ANALYTICS_LOADER_PATH}`).replace(
-    "connect-src 'self'",
-    `connect-src 'self' ${DATABUDDY_BASKET}`,
-  );
+  ANALYTICS_ENABLED
+    ? CSP_BASE.replace("script-src 'none'", `script-src ${DATABUDDY_SCRIPT_URL} ${origin}${ANALYTICS_LOADER_PATH}`).replace(
+        "connect-src 'self'",
+        `connect-src 'self' ${DATABUDDY_BASKET}`,
+      )
+    : CSP_BASE;
 export const CSP = cspFor(`https://${CANONICAL_HOST}`);
 
 // Páginas del formulario de ayuda (/ayuda, /en/help): CSP exactamente como en master, con

@@ -20,5 +20,10 @@ export const VERSION = "1.4.0";
 export const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE}`;
 export const MIN_ANDROID = "8.0";
 
+// Único interruptor de la analítica de la web (DataBuddy). Apagada hasta que seguridad la apruebe
+// (ADR-146). En false no se publica el cargador ni el aviso, la CSP no admite databuddy.cc y
+// Privacidad y llms.txt dicen que la web no usa analítica. Para activarla: true, `npm run build` y PR.
+export const ANALYTICS_ENABLED = false;
+
 // Fecha de la última revisión del contenido frente al repositorio.
 export const LAST_REVIEWED = "2026-12-29";

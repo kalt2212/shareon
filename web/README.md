@@ -4,7 +4,12 @@ Sitio estático de https://shareon.securecontacts.app, servido por un Cloudflare
 Workers Static Assets. No tiene URL de workers.dev ni de vista previa (`workers_dev` y
 `preview_urls` desactivados). La web no muestra ninguna dirección de correo: el contacto es el
 formulario de ayuda. Español en `/` (idioma principal) e inglés en `/en/`. Sin JavaScript en línea:
-el único script propio es el cargador `/assets/analytics-consent.js`, que mantiene DataBuddy
+hoy la web no carga ningún script propio ni analítica.
+
+La analítica (DataBuddy) está apagada con `ANALYTICS_ENABLED = false` en `site.config.mjs`, a la
+espera de la aprobación de seguridad: sin cargador, sin aviso y sin databuddy.cc en la CSP. Para
+activarla: cambia ese valor a `true`, ejecuta `npm run build` y abre un PR. Encendida, el único script
+propio es el cargador `/assets/analytics-consent.js`, que mantiene DataBuddy
 (plan Free, fijado con SRI, `cdn.databuddy.cc`, eventos a `basket.databuddy.cc`) desactivado por
 defecto y solo lo carga tras aceptación expresa; nunca se carga en el formulario de ayuda ni en sus
 confirmaciones (`/ayuda`, `/ayuda/enviada`, `/en/help`, `/en/help/sent`). Cloudflare Turnstile solo
@@ -16,11 +21,11 @@ Desplegar, previsualizar y volver atrás: [RUNBOOK.md](RUNBOOK.md).
 
 | Ruta | Qué es |
 | --- | --- |
-| `site.config.mjs` | Origen, dirección de contacto, versión y fecha de revisión. |
+| `site.config.mjs` | Origen, dirección de contacto, versión, fecha de revisión y el interruptor de la analítica (`ANALYTICS_ENABLED`). |
 | `content/es.mjs`, `content/en.mjs` | Texto de cada página. Solo hechos del repositorio (README, CHANGELOG, SECURITY, whatsnew) o del código. |
 | `src/site.css` | Estilos. Van en línea en cada página; su hash entra en la CSP. |
-| `scripts/build.mjs` | Genera `public/` y `src/csp-hashes.js`, y copia el cargador a `/assets/analytics-consent.js`. Sin dependencias. |
-| `src/analytics-consent.js` | Aviso de consentimiento y cargador dinámico de DataBuddy (solo tras «Aceptar», sin GPC ni en páginas de ayuda). |
+| `scripts/build.mjs` | Genera `public/` y `src/csp-hashes.js`, y, con la analítica encendida, copia el cargador a `/assets/analytics-consent.js`. Sin dependencias. |
+| `src/analytics-consent.js` | Aviso de consentimiento y cargador dinámico de DataBuddy (solo tras «Aceptar», sin GPC ni en páginas de ayuda). Solo se publica con `ANALYTICS_ENABLED`. |
 | `media-src/`, `scripts/images.sh`, `media/` | Imágenes de origen, cómo se optimizan y el resultado (WebP, JPEG Open Graph 1200×630, iconos). |
 | `public/` | **Generado**: lo que sirve el Worker. Se versiona para que el despliegue no dependa del build. |
 | `src/worker.js`, `src/headers.js` | cualquier `*.workers.dev` → dominio propio (301, por si acaso), http → https, 301 al normalizar URL, cabeceras de seguridad y de caché, 405 para métodos que no son GET/HEAD. |
@@ -29,7 +34,7 @@ Desplegar, previsualizar y volver atrás: [RUNBOOK.md](RUNBOOK.md).
 | `wrangler.jsonc` | Worker `shareon-web`: dominio propio `shareon.securecontacts.app` (`custom_domain`), sin workers.dev ni vistas previas. |
 | `tests/unit/` | Worker con un ASSETS falso y comprobaciones del HTML generado (SEO, enlaces, JSON-LD). |
 | `tests/e2e/` | Contra `wrangler dev` o el dominio propio: cabeceras, redirecciones, 404, rastreo de enlaces. |
-| `tests/browser/` | Prueba opcional en Chrome real (CDP) del consentimiento, CSP, foco y tráfico de red. |
+| `tests/browser/` | Prueba opcional en Chrome real (CDP): con la analítica apagada, sin aviso ni peticiones a terceros salvo Turnstile en ayuda; encendida, consentimiento, CSP, foco y tráfico de red. |
 
 Páginas: inicio, para IT (configuración gestionada), seguridad, protocolos (con anclas `#smb`, `#sftp`,
 `#ftps`, `#ftp`, `#webdav`, `#s3`), cambios, ayuda (formulario), privacidad y 404, en los dos idiomas,

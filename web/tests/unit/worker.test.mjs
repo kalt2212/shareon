@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import {
   cacheControlFor,
   CSP,
+  CSP_BASE,
   CANONICAL_HOST,
   DATABUDDY_SCRIPT_URL,
   ANALYTICS_LOADER_PATH,
@@ -13,7 +14,7 @@ import {
   cspFor,
   withUtf8Charset,
 } from "../../src/headers.js";
-import { ORIGIN as SITE_ORIGIN } from "../../site.config.mjs";
+import { ORIGIN as SITE_ORIGIN, ANALYTICS_ENABLED } from "../../site.config.mjs";
 
 const assets = (status = 200, headers = { "Content-Type": "text/html; charset=utf-8" }) => ({
   calls: [],
@@ -89,7 +90,19 @@ test("las páginas llevan todas las cabeceras de seguridad y no se marcan noinde
   assert.equal(r.headers.get("X-Robots-Tag"), null);
 });
 
-test("CSP mínima: cargador con url.origin (CSP3), sin URL fijas de entorno ni unsafe-*", () => {
+const ON = { skip: ANALYTICS_ENABLED ? false : "analítica apagada: lo cubre analytics-switch.test.mjs" };
+
+test("analítica apagada: CSP sin scripts ni DataBuddy en ninguna página (ADR-146; la de ayuda, en help.test.mjs)", { skip: ANALYTICS_ENABLED ? "analítica encendida" : false }, async () => {
+  assert.equal(CSP, CSP_BASE);
+  for (const path of ["/", "/privacidad", "/en/", "/en/privacy", "/no-existe", "/ayuda/enviada", "/en/help/sent"]) {
+    const csp = (await get(`${ORIGIN}${path}`)).headers.get("Content-Security-Policy");
+    assert.doesNotMatch(csp, /databuddy|analytics-consent/, path);
+    assert.match(csp, /connect-src 'self';/, path);
+    assert.match(csp, /script-src 'none';/, path);
+  }
+});
+
+test("CSP mínima: cargador con url.origin (CSP3), sin URL fijas de entorno ni unsafe-*", ON, () => {
   assert.doesNotMatch(CSP, /unsafe-|\*/);
   assert.equal(DATABUDDY_SCRIPT_URL, "https://cdn.databuddy.cc/databuddy.2026-12-21.1.js");
   assert.equal(ANALYTICS_LOADER_PATH, "/assets/analytics-consent.js");
@@ -108,7 +121,7 @@ test("CSP mínima: cargador con url.origin (CSP3), sin URL fijas de entorno ni u
   assert.doesNotMatch(readFileSync(new URL("../../src/headers.js", import.meta.url), "utf8"), /localhost:8797|127\.0\.0\.1:8797/);
 });
 
-test("withHeaders deriva el cargador de url.origin en producción y en ensayo", async () => {
+test("withHeaders deriva el cargador de url.origin en producción y en ensayo", ON, async () => {
   const prod = await get(`${ORIGIN}/privacidad`);
   assert.equal(prod.headers.get("Content-Security-Policy"), CSP);
   assert.ok(prod.headers.get("Content-Security-Policy").includes(`${ORIGIN}/assets/analytics-consent.js`));

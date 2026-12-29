@@ -7,7 +7,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
-import { ORIGIN, CONTACT_URL, PLAY_URL, VERSION } from "../../site.config.mjs";
+import { ORIGIN, CONTACT_URL, PLAY_URL, VERSION, ANALYTICS_ENABLED } from "../../site.config.mjs";
 import { HELP_SENDER } from "../../src/help-form.js";
 import { STYLE_HASHES } from "../../src/csp-hashes.js";
 import { CONTROLLER_NAME, CONTROLLER_PLACEHOLDER } from "../../content/controller.mjs";
@@ -35,6 +35,8 @@ const NOINDEX = /<meta name="robots" content="noindex">/;
 const pages = all.filter((p) => !NOINDEX.test(p.src));
 const CONSENT_LOADER = '<script src="/assets/analytics-consent.js" defer></script>';
 const NO_ANALYTICS_PATHS = new Set(["/ayuda", "/ayuda/enviada", "/en/help", "/en/help/sent"]);
+const ON = { skip: ANALYTICS_ENABLED ? false : "analítica apagada: lo cubre analytics-switch.test.mjs" };
+const OFF = { skip: ANALYTICS_ENABLED ? "analítica encendida" : false };
 const DATABUDDY_SCRIPT_URL = "https://cdn.databuddy.cc/databuddy.2026-12-21.1.js";
 const DATABUDDY_ATTRS = [
   ["src", "https://cdn.databuddy.cc/databuddy.2026-12-21.1.js"],
@@ -69,7 +71,7 @@ test("hay 14 páginas indexables (7 ES + 7 EN), una 404 y dos confirmaciones noi
   assert.deepEqual(all.filter((p) => NOINDEX.test(p.src)).map((p) => p.path).sort(), ["/404", "/ayuda/enviada", "/en/help/sent"]);
 });
 
-test("cargador propio de consentimiento: copia exacta y atributos fijados con SRI", () => {
+test("cargador propio de consentimiento: copia exacta y atributos fijados con SRI", ON, () => {
   const loader = readFileSync(join(pub, "assets", "analytics-consent.js"), "utf8");
   assert.equal(loader, readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "analytics-consent.js"), "utf8"));
   const attrs = vm.runInNewContext(loader.match(/var SCRIPT_ATTRS = (\[[\s\S]*?\]);\n/)[1]);
@@ -77,6 +79,15 @@ test("cargador propio de consentimiento: copia exacta y atributos fijados con SR
   assert.doesNotMatch(loader, /\.innerHTML\s*=/);
   assert.match(loader, /document\.createElement\("script"\)/);
   assert.ok(loader.includes("shareon_analytics_consent"));
+});
+
+test("analítica apagada: nada de DataBuddy, cargador ni aviso en public/ (ADR-146)", OFF, () => {
+  assert.ok(!existsSync(join(pub, "assets", "analytics-consent.js")));
+  for (const f of files) assert.doesNotMatch(readFileSync(f, "latin1"), /databuddy|analytics-consent|shareon_analytics/i, f);
+  assert.match(page("/privacidad"), /<h2>Esta web<\/h2>\n<p>Esta web no usa cookies propias, analítica ni fuentes de terceros\./);
+  assert.match(page("/en/privacy"), /<h2>This website<\/h2>\n<p>This website uses no cookies of its own, analytics or third-party fonts\./);
+  const llms = readFileSync(join(pub, "llms.txt"), "utf8");
+  assert.match(llms, /Esta web \/ This website: no usa analítica .* uses no analytics/);
 });
 
 for (const { path, src } of all) {
@@ -91,9 +102,9 @@ for (const { path, src } of all) {
     assert.match(src, /<main id="contenido"/);
     // Ninguna etiqueta <script> de DataBuddy en el HTML; solo el cargador propio en páginas no de ayuda.
     assert.doesNotMatch(src, /<script[^>]+databuddy/i);
-    assert.equal((src.match(/<script[^>]+src=/g) ?? []).length, NO_ANALYTICS_PATHS.has(path) ? 0 : 1, "scripts externos");
+    assert.equal((src.match(/<script[^>]+src=/g) ?? []).length, !ANALYTICS_ENABLED || NO_ANALYTICS_PATHS.has(path) ? 0 : 1, "scripts externos");
     const head = src.slice(0, src.indexOf("</head>"));
-    if (NO_ANALYTICS_PATHS.has(path)) assert.doesNotMatch(head, /analytics-consent\.js/, "sin cargador en páginas de ayuda");
+    if (!ANALYTICS_ENABLED || NO_ANALYTICS_PATHS.has(path)) assert.doesNotMatch(head, /analytics-consent\.js/, "sin cargador");
     else assert.ok(head.includes(CONSENT_LOADER), "cargador propio en <head>");
     assert.doesNotMatch(src, /data-track-errors|session-replay|data-identify/);
     assert.doesNotMatch(src, /<link[^>]+rel="stylesheet"/);
@@ -333,7 +344,7 @@ test("privacidad ES/EN: sección del formulario con datos, finalidad, envío por
   for (const re of [/name \(optional\)/, /by email[^<]*to the Shareon team/, /Cloudflare Turnstile/, /as long as needed to handle your request/]) assert.match(en, re);
 });
 
-test("privacidad ES/EN: consentimiento previo, GPC, almacenamiento, alcance, IP, encargado, retención y retirada", () => {
+test("privacidad ES/EN: consentimiento previo, GPC, almacenamiento, alcance, IP, encargado, retención y retirada", ON, () => {
   const es = page("/privacidad");
   const en = page("/en/privacy");
   for (const src of [es, en]) {

@@ -1,5 +1,7 @@
 // Prueba en navegador real (Google Chrome headless vía CDP, sin dependencias npm).
 // Requiere `npm run dev` en marcha y Chrome instalado (CHROME_BIN o /Applications/Google Chrome.app).
+// Con ANALYTICS_ENABLED apagado recorre todas las páginas y comprueba que no hay aviso, almacenamiento
+// ni peticiones a terceros (salvo Turnstile en el formulario de ayuda).
 // Uso: BASE_URL=http://127.0.0.1:8797 node tests/browser/analytics-consent.mjs
 // No forma parte de `npm test`: comprueba CSP, ejecución real del cargador y tráfico de red.
 import { spawn } from "node:child_process";
@@ -7,6 +9,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ANALYTICS_ENABLED } from "../../site.config.mjs";
 
 const BASE = (process.env.BASE_URL ?? "http://127.0.0.1:8797").replace(/\/$/, "");
 const CHROME = process.env.CHROME_BIN ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -87,7 +90,7 @@ async function cdpConnect(url) {
   };
 }
 
-try {
+tour: try {
   const c = await cdpConnect(await launchChrome());
   const requests = [];
   const failed = [];
@@ -122,6 +125,32 @@ try {
   const reset = () => { requests.length = 0; failed.length = 0; cspErrors.length = 0; headers.clear(); };
   const cdn = () => requests.filter((r) => r.url.startsWith("https://cdn.databuddy.cc") || r.url.startsWith("https://basket.databuddy.cc"));
   const bannerButtons = `(() => [...document.querySelectorAll('#analytics-consent-actions button')].map(b => b.textContent))()`;
+
+  if (!ANALYTICS_ENABLED) {
+    const PATHS = ["/", "/para-it", "/seguridad", "/protocolos", "/cambios", "/privacidad", "/ayuda", "/ayuda/enviada", "/no-existe",
+      "/en/", "/en/for-it", "/en/security", "/en/protocols", "/en/changelog", "/en/privacy", "/en/help", "/en/help/sent"];
+    for (const p of PATHS) {
+      reset();
+      await goto(BASE + p);
+      await sleep(1000);
+      const help = p === "/ayuda" || p === "/en/help";
+      assert.ok(requests.some((r) => r.url === BASE + p), `página cargada: ${p}`);
+      const outside = requests.map((r) => r.url).filter((u) => /^(https?|wss?):/.test(u) && new URL(u).origin !== new URL(BASE).origin);
+      const unexpected = outside.filter((u) => !(help && new URL(u).origin === "https://challenges.cloudflare.com"));
+      assert.deepEqual(unexpected, [], `peticiones a terceros en ${p}`);
+      if (help) assert.ok(outside.length > 0, `Turnstile en ${p}`);
+      assert.equal(await evalJS("!!document.querySelector('#analytics-consent, #analytics-consent-toggle')"), false, p);
+      assert.equal(await evalJS("localStorage.length + sessionStorage.length"), 0, `almacenamiento en ${p}`);
+      assert.equal(await evalJS("document.cookie"), "", `cookies en ${p}`);
+      const main = Object.entries(headers.get(BASE + p)).find(([k]) => k.toLowerCase() === "content-security-policy")[1];
+      assert.doesNotMatch(main, /databuddy|analytics-consent/, p);
+      assert.ok(main.includes(help ? "script-src https://challenges.cloudflare.com;" : "script-src 'none';"), p);
+      assert.deepEqual(cspErrors, [], `violaciones de CSP en ${p}`);
+      console.log(`ok ${p}: ${help ? "solo Turnstile" : "sin peticiones a terceros"}, sin aviso ni almacenamiento`);
+    }
+    console.log(`OK: analítica apagada en ${PATHS.length} páginas`);
+    break tour;
+  }
 
   // 1. Sin decidir: CSP3 válida, aviso visible, sin script/did/tráfico.
   reset();
