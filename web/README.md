@@ -36,7 +36,7 @@ Desplegar, previsualizar y volver atrás: [RUNBOOK.md](RUNBOOK.md).
 | `tests/e2e/` | Contra `wrangler dev` o el dominio propio: cabeceras, redirecciones, 404, rastreo de enlaces. |
 | `tests/browser/` | Prueba opcional en Chrome real (CDP): con la analítica apagada, sin aviso ni peticiones a terceros salvo Turnstile en ayuda; encendida, consentimiento, CSP, foco y tráfico de red. |
 
-Páginas: inicio, para IT (configuración gestionada), seguridad, protocolos (con anclas `#smb`, `#sftp`,
+Páginas: inicio, guía de NAS por SMB (`/sincronizar-android-nas-smb`, `/en/sync-android-nas-smb`), para IT (configuración gestionada), seguridad, protocolos (con anclas `#smb`, `#sftp`,
 `#ftps`, `#ftp`, `#webdav`, `#s3`), cambios, ayuda (formulario), privacidad y 404, en los dos idiomas,
 más la confirmación del formulario (`/ayuda/enviada`, `/en/help/sent`, noindex y fuera del sitemap).
 
@@ -66,7 +66,11 @@ están al día.
 
 ## Reglas del contenido
 
-- Nada inventado: sin precios, clientes, certificaciones ni versiones Premium. Si algo no está en el
+- Guía de NAS: los nombres de botones y mensajes se copian del código de la versión publicada
+  (`app/`, `core/`). Al publicar otra versión, compruébalos de nuevo. Los pasos se escriben una sola
+  vez (`howto` en `content/*.mjs`) y de ahí salen la lista visible y el HowTo de JSON-LD.
+- El único precio admitido es el que publica la ficha de Google Play (`PLAY_PRICE`, hoy 0).
+- Nada inventado: sin otros precios, clientes, certificaciones ni versiones Premium. Si algo no está en el
   repositorio, no va en la web.
 - Shareon está en Producción de Google Play (`VERSION` y `PLAY_URL` en `site.config.mjs`): la llamada a
   la acción es «Ver en Google Play».
@@ -75,8 +79,9 @@ están al día.
 ## Línea base
 
 - HTML válido, `lang`, un solo `h1`, descripción, canonical, `hreflang` es/en/x-default, Open Graph y
-  Twitter con imagen 1200×630, JSON-LD (Organization, WebSite, SoftwareApplication sin precio ni
-  valoraciones, WebPage, BreadcrumbList y FAQPage donde hay preguntas frecuentes).
+  Twitter con imagen 1200×630, JSON-LD (Organization, WebSite, SoftwareApplication con enlace a
+  Google Play y su precio, sin valoraciones, WebPage, BreadcrumbList, HowTo en la guía de NAS y
+  FAQPage donde hay preguntas frecuentes).
 - `robots.txt`, `sitemap.xml` con alternates, `/.well-known/security.txt`, `llms.txt`, `favicon.ico`,
   `apple-touch-icon.png`, `icon-192.png`.
 - Cabeceras: HSTS, CSP sin `unsafe-*` (`script-src 'none'`, estilos por hash; en `/ayuda` y

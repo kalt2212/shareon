@@ -21,6 +21,7 @@ export const ui = {
   navLabel: "Main",
   langSwitch: "Español",
   home: "Home",
+  stepId: "step",
   crumbsLabel: "Breadcrumb",
   footerStatus: `Shareon ${VERSION} is in Production on Google Play. Package <code>${PACKAGE}</code>.`,
   footerContact: `A question or a problem? Use the <a href="/en/help">help form</a>.`,
@@ -51,7 +52,7 @@ export const pages = [
 <div class="grid">
   <div class="card"><h3>Six protocols</h3><p>SMB 3 (Azure Files, NAS, Windows) encrypted by default, SFTP with password or key and SHA-256 host pinning, explicit FTPS, FTP, WebDAV (Nextcloud, ownCloud, Synology…) and S3 (AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2). <a href="/en/protocols">Details per protocol</a>.</p></div>
   <div class="card"><h3>Browse and work</h3><p>Sort, search, filter by file type, favourites, upload files or photos, create folders, rename and delete. Starting in version 1.4.0, it adds multi-select to download or delete several files at once, image, text and PDF previews, and offline files.</p></div>
-  <div class="card"><h3>Folder sync</h3><p>Copies new or changed files between a device folder and the remote server. Periodic sync runs every 6 hours on Wi-Fi with WorkManager, does not propagate deletions, and flags files modified on both sides as conflicts.</p></div>
+  <div class="card"><h3>Folder sync</h3><p>Copies new or changed files between a device folder and the remote server. Periodic sync runs every 6 hours on Wi-Fi with WorkManager, does not propagate deletions, and flags files modified on both sides as conflicts. <a href="/en/sync-android-nas-smb">Guide to syncing with a NAS</a>.</p></div>
   <div class="card"><h3>Manageable by IT</h3><p>IT teams can push connections, allowed protocols, pinned SSH fingerprints, mandatory encryption, DLP controls and audit events to their SIEM (JSON, CEF or Splunk HEC) through <a href="/en/for-it">Android Enterprise managed configuration</a>.</p></div>
 </div>
 
@@ -59,7 +60,7 @@ export const pages = [
 ${table(
   ["Feature", "Detail"],
   [
-    ["Version and availability", `Shareon ${VERSION} (package <code>${PACKAGE}</code>), released to Production on Google Play.`],
+    ["Version and availability", `Shareon ${VERSION} (package <code>${PACKAGE}</code>), released to Production on Google Play. Free to download.`],
     ["Requirements", `Android ${MIN_ANDROID} (API 26) or later. Spanish and English interface.`],
     ["Published protocols", "SMB 3, SFTP, FTPS (AUTH TLS), FTP, WebDAV (HTTPS/HTTP) and S3-compatible storage."],
     ["Folder sync", "Every 6 hours on Wi-Fi; preserves local edits on conflict and does not propagate deletions."],
@@ -124,6 +125,94 @@ ${table(
   },
 
   {
+    id: "nas",
+    path: "/en/sync-android-nas-smb",
+    updated: "2026-12-29",
+    nav: "NAS guide",
+    title: "How to sync an Android folder with a NAS over SMB | Shareon",
+    description:
+      "Steps to copy or sync a folder on your Android phone with a NAS over SMB and Wi-Fi using Shareon: requirements, limits and what to do if it won't connect.",
+    h1: "How to sync an Android folder with a NAS over SMB",
+    // App labels: SyncScreens.kt, EditorScreen.kt, ConnectionsScreen.kt, BrowserScreen.kt and
+    // SmbErrors.kt in 1.4.0. Behaviour: Sync.kt, SyncJobs.kt, SafTree.kt and SmbSession.kt.
+    intro: `<p>To sync an Android folder with a NAS, join the same Wi-Fi network, create an SMB connection in Shareon with the NAS address and its shared folder, open it and tap ⋮ and “Sync this folder”. Choose the copy direction and the folder on your phone. It can repeat every 6 hours.</p>`,
+    body: `
+<nav class="toc" aria-label="On this page"><ul>
+  <li><a href="#requirements">What you need</a></li>
+  <li><a href="#steps">Steps</a></li>
+  <li><a href="#direction">Which direction to choose</a></li>
+  <li><a href="#afterwards">Repeat, check or remove the sync</a></li>
+  <li><a href="#limits">Limits worth knowing</a></li>
+  <li><a href="#wont-connect">If it won't connect</a></li>
+</ul></nav>
+
+<h2 id="requirements">What you need</h2>
+<ul>
+  <li>A phone or tablet with Android ${MIN_ANDROID} or later and <a href="${PLAY_URL}">Shareon, free on Google Play</a>. This guide covers version ${VERSION}.</li>
+  <li>A NAS with SMB turned on and a shared folder. Shareon uses encrypted SMB 3; if you turn encryption off, it also accepts SMB 2. It does not support SMB 1.</li>
+  <li>Your NAS user name and password. To copy from the phone to the NAS, that user needs write permission on the folder.</li>
+  <li>The phone and the NAS on the same network.</li>
+</ul>
+
+<h2 id="steps">Steps</h2>
+{{howto}}
+
+<h2 id="direction">Which direction to choose</h2>
+${table(
+  ["Option in the app", "What it does", "When to use it"],
+  [
+    ["“Server → device”", "Copies new or changed files on the NAS to the phone.", "Carrying documents or music from the NAS on your phone."],
+    ["“Device → server”", "Copies new or changed files on the phone to the NAS.", "Saving your phone's photos to the NAS."],
+    ["“Both ways”", "Copies new or changed files on each side to the other.", "Working on the same files in both places."],
+  ],
+  "Sync directions",
+)}
+<p>The contents of the folder you choose, including subfolders, are copied straight into the folder you have open on the NAS. To keep them apart from other files, open a dedicated folder first.</p>
+<p>If the connection has “Read-only” turned on, only “Server → device” is offered.</p>
+
+<h2 id="afterwards">Repeat, check or remove the sync</h2>
+<p>On the “Connections” screen, open the ⋮ menu at the top and go to “Syncs”. Each folder shows the date and result of its last run. The first button, “Sync now”, runs it again; the bin button removes the sync but does not delete the copied files.</p>
+
+<h2 id="limits">Limits worth knowing</h2>
+<ul>
+  <li><strong>It is not instant.</strong> If you tick the repeat option, it runs every 6 hours when the network is unmetered and the battery is not low. If the NAS is out of reach at that moment, for example because you are on another Wi-Fi network, that run fails and the next one tries again.</li>
+  <li><strong>It never deletes anything.</strong> A file deleted on one side stays on the other. With “Both ways” it comes back wherever you deleted it; with a one-way sync, it comes back if you delete it at the destination.</li>
+  <li><strong>It does not keep older versions.</strong> If you change a file at the source, the new copy replaces the previous one. Do not rely on it as your only backup.</li>
+  <li><strong>You resolve conflicts.</strong> If a file has changed on both sides, Shareon leaves both copies alone and lists it in the summary. Compare the two, delete the one you don't want and sync again.</li>
+  <li><strong>An interrupted copy may be left incomplete on the NAS.</strong> It may show up as a conflict next time. Check that the original on the phone is fine, delete the incomplete copy on the NAS and sync again.</li>
+  <li><strong>Some names are skipped without a warning.</strong> Files and folders are not copied if their name contains <code>\\ / : * ? " &lt; &gt; |</code> or starts or ends with a space.</li>
+</ul>
+
+<h2 id="wont-connect">If it won't connect</h2>
+<p>Tap “Test connection” in the connection editor or in the connection's ⋮ menu. The test runs in this order and stops at the first failure: DNS, TCP, SMB negotiation, authentication, shared folder and folder listing. Find the message you see below.</p>
+${table(
+  ["Message in the app", "What to check"],
+  [
+    ["“No servers found”", "This only affects the automatic search: the NAS may not announce itself on the network. Check that the phone is on the same Wi-Fi network, or type the NAS IP address in “Server”."],
+    ["“Server not found”", "Check the name you typed. If it still fails, use the NAS IP address."],
+    ["“Can't connect to that server port”", "Check that the NAS is on, that SMB is enabled and that its IP address has not changed. The usual port is 445. Mobile carriers often block it: use the NAS's Wi-Fi network or a VPN."],
+    ["“Incorrect user name or password”", "Enter your NAS user, not one from another account. “Domain” can stay empty if your NAS doesn't use one. Shareon signs in with NTLMv2, not Kerberos."],
+    ["“The shared folder or base path doesn't exist”", "“Shared folder (share)” takes the name of the share exactly as the NAS shows it. Subfolders go in “Start subfolder (optional)”."],
+    ["“You don't have permission for this folder or action”", "Give that user access to the folder on the NAS, including write access if you want to upload files."],
+    ["“The server doesn't support SMB3 encryption”", "Turn on SMB 3 encryption on the NAS if it allows it. If not, and only on a trusted network, edit the connection and turn off “Require SMB3 encryption (mandatory for Azure Files)”: files will travel unencrypted over that network."],
+  ],
+  "Connection error messages and what to check",
+)}
+<p>Still not working? Write to us from the <a href="/en/help">help form</a> with the step that fails, without passwords or server names. More technical detail in <a href="/en/protocols#smb">SMB 3 in Shareon</a> and <a href="/en/security#network">Network security</a>.</p>
+`,
+    // Single source for the visible steps ({{howto}}) and the JSON-LD HowTo.
+    howto: [
+      { name: "Connect the phone to the NAS's network", text: "Use the same Wi-Fi network the NAS is on." },
+      { name: "Create an SMB connection", text: "Open Shareon, tap “Add connection” and check that it says “Protocol: SMB”. Tap “Find servers on my network” and pick your NAS. If it isn't listed, type its name or IP address in “Server”." },
+      { name: "Enter the folder and user", text: "Type the folder name in “Shared folder (share)” and fill in “User name” and “Password” with your NAS details. Leave SMB3 encryption on." },
+      { name: "Test and save", text: "Tap “Test connection”. When you see “All good.”, tap “Save”." },
+      { name: "Open the NAS folder", text: "Tap the connection and go to the folder you want to sync. Tap the ⋮ menu at the top and choose “Sync this folder”." },
+      { name: "Choose the direction", text: "Select “Server → device”, “Device → server” or “Both ways”. To have it repeat on its own, also tick “Repeat every 6 hours on Wi-Fi”." },
+      { name: "Choose the folder on the phone", text: "Tap “Choose device folder”, select the folder and grant access. The first copy starts right away: keep the app open until “Sync finished” appears, then check the summary." },
+    ],
+  },
+
+  {
     id: "it",
     path: "/en/for-it",
     updated: "2026-12-29",
@@ -132,7 +221,8 @@ ${table(
     description:
       "Shareon's managed configuration keys: connections, allowed protocols, SSH fingerprints, DLP, audit to your SIEM and status in the MDM console.",
     h1: "Shareon for IT: managed configuration",
-    intro: `<p>Everything Shareon lets you manage is sent through Android Enterprise managed configurations. The schema ships with the app, so a compatible EMM console shows every key with its title and description.</p>`,
+    intro: `<p>IT teams configure Shareon from their MDM: they can push connections, limit protocols, prevent uploading, deleting or exporting files, and log activity to their SIEM. Every key is optional. Delivery from a real EMM console has not been tested yet.</p>
+<p>Everything Shareon lets you manage is sent through Android Enterprise managed configurations. The schema ships with the app, so a compatible EMM console shows every key with its title and description.</p>`,
     body: `
 <div class="note" role="note">
   <p><strong>Managed configuration in the Google Play version.</strong> Shareon ${VERSION}, released to Production, includes the managed configuration schema and applies the values that Android delivers to it from the MDM.</p>
@@ -327,13 +417,14 @@ ssh-keygen -l -E sha256 -f keys.txt   # copy the SHA256:… of that same line</c
   {
     id: "protocols",
     path: "/en/protocols",
-    updated: "2026-12-18",
+    updated: "2026-12-29",
     nav: "Protocols",
     title: "Shareon protocols: SMB 3, SFTP, FTPS, FTP, WebDAV and S3",
     description:
       "What Shareon supports for each protocol: encrypted SMB 3, SFTP with key and fingerprint, explicit FTPS, FTP, WebDAV with Basic and Digest, and S3-compatible storage.",
     h1: "Protocols",
-    intro: `<p>What Shareon supports for each protocol, which library it uses and its known limits.</p>`,
+    intro: `<p>Shareon connects over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. SFTP and FTPS always encrypt the connection; SMB and S3 do so by default, WebDAV only over HTTPS, and FTP never. For a NAS or Windows PC on your network, SMB is the usual choice.</p>
+<p>What Shareon supports for each protocol, which library it uses and its known limits.</p>`,
     body: `
 ${table(
   ["Protocol", "Encryption", "Typical use", "<code>protocol</code> value"],
@@ -350,10 +441,11 @@ ${table(
 
 <h2 id="smb">SMB 3</h2>
 <ul>
-  <li>smbj 0.15 library. SMB 3.1.1, 3.0.2 and 3.0 dialects, with data encryption.</li>
+  <li>smbj 0.15 library. SMB 3.1.1, 3.0.2 and 3.0 dialects, with data encryption. If encryption is turned off for the connection, SMB 2.1 and 2.0.2 too.</li>
   <li>NTLMv2 authentication. Kerberos and AD DS are not supported.</li>
   <li>Port 445 by default. Many mobile carriers block it; the app detects and explains it.</li>
   <li>Step-by-step diagnostics: DNS, TCP, negotiation, authentication, share and listing.</li>
+  <li>Guide: <a href="/en/sync-android-nas-smb">sync an Android folder with a NAS</a>.</li>
 </ul>
 
 <h2 id="sftp">SFTP</h2>
@@ -388,7 +480,7 @@ ${table(
 <ul>
   <li>Signature V4 (tested with the official AWS vectors) and path-style addressing.</li>
   <li>User = access key ID, password = secret key, <code>share</code> = bucket (empty to list all), <code>region</code> to match the endpoint.</li>
-  <li>A bucket in a region other than the given server's shows as “folder does not exist”: use the endpoint of its region.</li>
+  <li>If the connection's region is not the bucket's, the app says so and shows the correct one when the server provides it. Edit the connection with the matching server and region.</li>
   <li>Over HTTPS, private CAs have the same limit as with FTPS and are not accepted on AWS S3. <a href="/en/security#ca">More on certificates</a>.</li>
   <li>No temporary credentials (STS). <code>encrypt: false</code> uses HTTP and only makes sense for a local MinIO.</li>
 </ul>
@@ -488,6 +580,7 @@ ${table(
 
 <h2 id="before">Before you write</h2>
 <ul>
+  <li>If the app won't connect to your NAS, first try <a href="/en/sync-android-nas-smb#wont-connect">what to check for each error message</a>.</li>
   <li>For a connection problem, include the app version, the Android version and the protocol. The app's Diagnostics screen shows the step that fails.</li>
   <li>Do not include passwords, private keys, tokens or real server names.</li>
   <li>For a vulnerability, choose “Other question”, start the message with “Security” and do not post it publicly. More in <a href="/en/security#report">Security</a>.</li>

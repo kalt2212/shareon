@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to sync an Android folder with a NAS over SMB | Shareon</title>
+<meta name="description" content="Steps to copy or sync a folder on your Android phone with a NAS over SMB and Wi-Fi using Shareon: requirements, limits and what to do if it won't connect.">
+<link rel="canonical" href="https://shareon.securecontacts.app/en/sync-android-nas-smb">
+<link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/sincronizar-android-nas-smb">
+<link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/sync-android-nas-smb">
+<link rel="alternate" hreflang="x-default" href="https://shareon.securecontacts.app/sincronizar-android-nas-smb">
+<meta name="theme-color" content="#09273a">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Shareon">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:url" content="https://shareon.securecontacts.app/en/sync-android-nas-smb">
+<meta property="og:title" content="How to sync an Android folder with a NAS over SMB | Shareon">
+<meta property="og:description" content="Steps to copy or sync a folder on your Android phone with a NAS over SMB and Wi-Fi using Shareon: requirements, limits and what to do if it won't connect.">
+<meta property="og:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shareon: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to sync an Android folder with a NAS over SMB | Shareon">
+<meta name="twitter:description" content="Steps to copy or sync a folder on your Android phone with a NAS over SMB and Wi-Fi using Shareon: requirements, limits and what to do if it won't connect.">
+<meta name="twitter:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shareon.securecontacts.app/#organization","name":"Shareon","url":"https://shareon.securecontacts.app/","logo":"https://shareon.securecontacts.app/icon-192.png"},{"@type":"WebSite","@id":"https://shareon.securecontacts.app/#website","url":"https://shareon.securecontacts.app/","name":"Shareon","inLanguage":["es","en"],"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"SoftwareApplication","@id":"https://shareon.securecontacts.app/#app","name":"Shareon","operatingSystem":"Android","applicationCategory":"BusinessApplication","softwareVersion":"1.4.0","softwareRequirements":"Android 8.0+","inLanguage":["es","en"],"image":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","url":"https://shareon.securecontacts.app/","description":"Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.","installUrl":"https://play.google.com/store/apps/details?id=app.shareon","sameAs":"https://play.google.com/store/apps/details?id=app.shareon","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","url":"https://play.google.com/store/apps/details?id=app.shareon"},"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"WebPage","@id":"https://shareon.securecontacts.app/en/sync-android-nas-smb#page","url":"https://shareon.securecontacts.app/en/sync-android-nas-smb","name":"How to sync an Android folder with a NAS over SMB | Shareon","description":"Steps to copy or sync a folder on your Android phone with a NAS over SMB and Wi-Fi using Shareon: requirements, limits and what to do if it won't connect.","inLanguage":"en","isPartOf":{"@id":"https://shareon.securecontacts.app/#website"},"about":{"@id":"https://shareon.securecontacts.app/#app"},"primaryImageOfPage":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","dateModified":"2026-12-29"},{"@type":"BreadcrumbList","@id":"https://shareon.securecontacts.app/en/sync-android-nas-smb#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shareon.securecontacts.app/en/"},{"@type":"ListItem","position":2,"name":"NAS guide","item":"https://shareon.securecontacts.app/en/sync-android-nas-smb"}]},{"@type":"HowTo","@id":"https://shareon.securecontacts.app/en/sync-android-nas-smb#howto","name":"How to sync an Android folder with a NAS over SMB","description":"Steps to copy or sync a folder on your Android phone with a NAS over SMB and Wi-Fi using Shareon: requirements, limits and what to do if it won't connect.","inLanguage":"en","mainEntityOfPage":{"@id":"https://shareon.securecontacts.app/en/sync-android-nas-smb#page"},"step":[{"@type":"HowToStep","position":1,"name":"Connect the phone to the NAS's network","text":"Use the same Wi-Fi network the NAS is on.","url":"https://shareon.securecontacts.app/en/sync-android-nas-smb#step-1"},{"@type":"HowToStep","position":2,"name":"Create an SMB connection","text":"Open Shareon, tap “Add connection” and check that it says “Protocol: SMB”. Tap “Find servers on my network” and pick your NAS. If it isn't listed, type its name or IP address in “Server”.","url":"https://shareon.securecontacts.app/en/sync-android-nas-smb#step-2"},{"@type":"HowToStep","position":3,"name":"Enter the folder and user","text":"Type the folder name in “Shared folder (share)” and fill in “User name” and “Password” with your NAS details. Leave SMB3 encryption on.","url":"https://shareon.securecontacts.app/en/sync-android-nas-smb#step-3"},{"@type":"HowToStep","position":4,"name":"Test and save","text":"Tap “Test connection”. When you see “All good.”, tap “Save”.","url":"https://shareon.securecontacts.app/en/sync-android-nas-smb#step-4"},{"@type":"HowToStep","position":5,"name":"Open the NAS folder","text":"Tap the connection and go to the folder you want to sync. Tap the ⋮ menu at the top and choose “Sync this folder”.","url":"https://shareon.securecontacts.app/en/sync-android-nas-smb#step-5"},{"@type":"HowToStep","position":6,"name":"Choose the direction","text":"Select “Server → device”, “Device → server” or “Both ways”. To have it repeat on its own, also tick “Repeat every 6 hours on Wi-Fi”.","url":"https://shareon.securecontacts.app/en/sync-android-nas-smb#step-6"},{"@type":"HowToStep","position":7,"name":"Choose the folder on the phone","text":"Tap “Choose device folder”, select the folder and grant access. The first copy starts right away: keep the app open until “Sync finished” appears, then check the summary.","url":"https://shareon.securecontacts.app/en/sync-android-nas-smb#step-7"}]}]}</script>
+<style>:root{--navy:#09273a;--navy-2:#0f3550;--teal:#00796b;--teal-dark:#00695c;--teal-soft:#e0f2ef;--ink:#13232f;--muted:#44525d;--line:#d5dde3;--bg:#fff;--bg-2:#f4f7f9;--focus:#e85d04;--warn-bg:#fff4e0;--warn-line:#c77700}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--teal-dark);text-underline-offset:.15em}
+a:hover{color:var(--navy)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:2px}
+img{max-width:100%;height:auto}
+.skip{position:absolute;left:8px;top:-60px;z-index:10;background:#fff;color:var(--navy);padding:10px 16px;border-radius:6px;font-weight:600}
+.skip:focus{top:8px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.site-head{background:var(--navy);color:#fff}
+.site-head .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem;margin-right:auto}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand:hover{color:#fff}
+.nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 4px}
+.nav a,.lang a{display:inline-block;color:#d7f0ec;text-decoration:none;padding:10px 10px;border-radius:6px;font-size:.95rem;min-height:44px}
+.nav a:hover,.lang a:hover{background:var(--navy-2);color:#fff}
+.nav a[aria-current=page]{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
+.lang a{border:1px solid #5d8197}
+.site-head :focus-visible{outline-color:#ffc96b}
+main{display:block;padding-bottom:48px}
+.hero{background:var(--navy);color:#e8f6f4;padding:28px 0 44px}
+.hero h1{color:#fff}
+.hero p{max-width:46rem}
+.hero .lead{font-size:1.2rem;color:#e8f6f4}
+.hero a:not(.btn){color:#a9e6dc}
+.hero :focus-visible{outline-color:#ffc96b}
+h1{font-size:clamp(1.8rem,4.6vw,2.7rem);line-height:1.15;margin:.4em 0 .4em;letter-spacing:-.01em}
+h2{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.25;margin:2.2em 0 .6em}
+h3{font-size:1.15rem;margin:1.6em 0 .4em}
+.page-head{background:var(--bg-2);border-bottom:1px solid var(--line);padding:20px 0 24px}
+.page-head p{color:var(--muted);max-width:46rem;margin:0}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;font-size:.9rem;color:var(--muted)}
+.crumbs li+li::before{content:"›";margin-right:6px}
+.badge{display:inline-block;background:#ffd166;color:#3d2c00;font-weight:700;font-size:.85rem;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+.btn{display:inline-block;background:#ffd166;color:#2b2000;font-weight:700;text-decoration:none;padding:12px 20px;border-radius:8px;min-height:48px}
+.btn:hover{background:#ffe29a;color:#2b2000}
+.btn-alt{background:transparent;color:#fff;border:2px solid #a9e6dc}
+.btn-alt:hover{background:var(--navy-2);color:#fff}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 8px}
+.note{background:var(--warn-bg);border-left:4px solid var(--warn-line);padding:12px 16px;border-radius:4px;margin:20px 0}
+.note p{margin:.3em 0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:16px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.card h3{margin-top:0}
+.card p{margin:.4em 0}
+.figure{margin:32px 0}
+.figure img{display:block;border-radius:10px;border:1px solid var(--line)}
+.figure figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+thead th{background:var(--bg-2)}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--bg-2);padding:.1em .3em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#0c1d2a;color:#e6f1f6;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
+.toc{background:var(--bg-2);border-radius:8px;padding:12px 18px;margin:20px 0}
+.toc ul{margin:.3em 0;padding-left:1.2em}
+.faq dt{font-weight:700;margin-top:1.2em}
+.faq dd{margin:.3em 0 0}
+.steps{padding-left:1.6em}
+.steps li::marker{font-weight:700}
+.steps h3{margin:1.2em 0 .2em}
+.steps p{margin:0}
+.page-head p+p{margin-top:.8em}
+.muted{color:var(--muted)}
+.site-foot{background:var(--bg-2);border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;padding:28px 0}
+.site-foot ul{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.site-foot a{display:inline-block;padding:6px 0}
+.site-foot p{margin:.4em 0}
+@media (min-width:860px){.hero{padding:40px 0 56px}.two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.help-form{max-width:40rem;margin:16px 0 8px}
+.field{margin:0 0 20px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field input[type=text],.field input[type=email],.field select,.field textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#fff;border:2px solid #6b7a86;border-radius:6px;padding:10px 12px;min-height:48px}
+.field textarea{resize:vertical;min-height:10rem}
+.field [aria-invalid=true]{border-color:#b3261e}
+.field-check{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start}
+.field-check input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--teal-dark)}
+.field-check label{font-weight:400;margin:0}
+.field-check .field-error{grid-column:1/-1}
+.hint{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+.req{color:#b3261e;font-weight:700}
+.field-error{color:#b3261e;font-weight:600;margin:6px 0 0}
+.error-summary{border:3px solid #b3261e;border-radius:8px;padding:12px 18px;margin:16px 0;max-width:40rem}
+.error-summary h2{font-size:1.2rem;margin:.2em 0 .4em}
+.error-summary a{color:#b3261e;font-weight:600}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.turnstile{margin:0 0 20px;min-height:65px}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="/en/"><img src="/assets/logo-64-805a880a.webp" width="32" height="32" alt="">Shareon</a>
+<nav class="nav" aria-label="Main"><ul><li><a href="/en/">Home</a></li><li><a href="/en/sync-android-nas-smb" aria-current="page">NAS guide</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security">Security</a></li><li><a href="/en/protocols">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li></ul></nav>
+<div class="lang"><a href="/sincronizar-android-nas-smb" hreflang="es" lang="es">Español</a></div>
+</div></header>
+<main id="contenido" tabindex="-1">
+<div class="page-head"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li aria-current="page">NAS guide</li></ol></nav>
+<h1>How to sync an Android folder with a NAS over SMB</h1>
+<p>To sync an Android folder with a NAS, join the same Wi-Fi network, create an SMB connection in Shareon with the NAS address and its shared folder, open it and tap ⋮ and “Sync this folder”. Choose the copy direction and the folder on your phone. It can repeat every 6 hours.</p>
+</div></div>
+<div class="wrap">
+
+<nav class="toc" aria-label="On this page"><ul>
+  <li><a href="#requirements">What you need</a></li>
+  <li><a href="#steps">Steps</a></li>
+  <li><a href="#direction">Which direction to choose</a></li>
+  <li><a href="#afterwards">Repeat, check or remove the sync</a></li>
+  <li><a href="#limits">Limits worth knowing</a></li>
+  <li><a href="#wont-connect">If it won't connect</a></li>
+</ul></nav>
+
+<h2 id="requirements">What you need</h2>
+<ul>
+  <li>A phone or tablet with Android 8.0 or later and <a href="https://play.google.com/store/apps/details?id=app.shareon">Shareon, free on Google Play</a>. This guide covers version 1.4.0.</li>
+  <li>A NAS with SMB turned on and a shared folder. Shareon uses encrypted SMB 3; if you turn encryption off, it also accepts SMB 2. It does not support SMB 1.</li>
+  <li>Your NAS user name and password. To copy from the phone to the NAS, that user needs write permission on the folder.</li>
+  <li>The phone and the NAS on the same network.</li>
+</ul>
+
+<h2 id="steps">Steps</h2>
+<ol class="steps"><li id="step-1"><h3>Connect the phone to the NAS's network</h3><p>Use the same Wi-Fi network the NAS is on.</p></li><li id="step-2"><h3>Create an SMB connection</h3><p>Open Shareon, tap “Add connection” and check that it says “Protocol: SMB”. Tap “Find servers on my network” and pick your NAS. If it isn't listed, type its name or IP address in “Server”.</p></li><li id="step-3"><h3>Enter the folder and user</h3><p>Type the folder name in “Shared folder (share)” and fill in “User name” and “Password” with your NAS details. Leave SMB3 encryption on.</p></li><li id="step-4"><h3>Test and save</h3><p>Tap “Test connection”. When you see “All good.”, tap “Save”.</p></li><li id="step-5"><h3>Open the NAS folder</h3><p>Tap the connection and go to the folder you want to sync. Tap the ⋮ menu at the top and choose “Sync this folder”.</p></li><li id="step-6"><h3>Choose the direction</h3><p>Select “Server → device”, “Device → server” or “Both ways”. To have it repeat on its own, also tick “Repeat every 6 hours on Wi-Fi”.</p></li><li id="step-7"><h3>Choose the folder on the phone</h3><p>Tap “Choose device folder”, select the folder and grant access. The first copy starts right away: keep the app open until “Sync finished” appears, then check the summary.</p></li></ol>
+
+<h2 id="direction">Which direction to choose</h2>
+<section class="table-wrap" aria-label="Sync directions" tabindex="0"><table>
+<caption class="sr-only">Sync directions</caption>
+<thead><tr><th scope="col">Option in the app</th><th scope="col">What it does</th><th scope="col">When to use it</th></tr></thead>
+<tbody>
+<tr><th scope="row">“Server → device”</th><td>Copies new or changed files on the NAS to the phone.</td><td>Carrying documents or music from the NAS on your phone.</td></tr>
+<tr><th scope="row">“Device → server”</th><td>Copies new or changed files on the phone to the NAS.</td><td>Saving your phone's photos to the NAS.</td></tr>
+<tr><th scope="row">“Both ways”</th><td>Copies new or changed files on each side to the other.</td><td>Working on the same files in both places.</td></tr>
+</tbody></table></section>
+<p>The contents of the folder you choose, including subfolders, are copied straight into the folder you have open on the NAS. To keep them apart from other files, open a dedicated folder first.</p>
+<p>If the connection has “Read-only” turned on, only “Server → device” is offered.</p>
+
+<h2 id="afterwards">Repeat, check or remove the sync</h2>
+<p>On the “Connections” screen, open the ⋮ menu at the top and go to “Syncs”. Each folder shows the date and result of its last run. The first button, “Sync now”, runs it again; the bin button removes the sync but does not delete the copied files.</p>
+
+<h2 id="limits">Limits worth knowing</h2>
+<ul>
+  <li><strong>It is not instant.</strong> If you tick the repeat option, it runs every 6 hours when the network is unmetered and the battery is not low. If the NAS is out of reach at that moment, for example because you are on another Wi-Fi network, that run fails and the next one tries again.</li>
+  <li><strong>It never deletes anything.</strong> A file deleted on one side stays on the other. With “Both ways” it comes back wherever you deleted it; with a one-way sync, it comes back if you delete it at the destination.</li>
+  <li><strong>It does not keep older versions.</strong> If you change a file at the source, the new copy replaces the previous one. Do not rely on it as your only backup.</li>
+  <li><strong>You resolve conflicts.</strong> If a file has changed on both sides, Shareon leaves both copies alone and lists it in the summary. Compare the two, delete the one you don't want and sync again.</li>
+  <li><strong>An interrupted copy may be left incomplete on the NAS.</strong> It may show up as a conflict next time. Check that the original on the phone is fine, delete the incomplete copy on the NAS and sync again.</li>
+  <li><strong>Some names are skipped without a warning.</strong> Files and folders are not copied if their name contains <code>\ / : * ? " &lt; &gt; |</code> or starts or ends with a space.</li>
+</ul>
+
+<h2 id="wont-connect">If it won't connect</h2>
+<p>Tap “Test connection” in the connection editor or in the connection's ⋮ menu. The test runs in this order and stops at the first failure: DNS, TCP, SMB negotiation, authentication, shared folder and folder listing. Find the message you see below.</p>
+<section class="table-wrap" aria-label="Connection error messages and what to check" tabindex="0"><table>
+<caption class="sr-only">Connection error messages and what to check</caption>
+<thead><tr><th scope="col">Message in the app</th><th scope="col">What to check</th></tr></thead>
+<tbody>
+<tr><th scope="row">“No servers found”</th><td>This only affects the automatic search: the NAS may not announce itself on the network. Check that the phone is on the same Wi-Fi network, or type the NAS IP address in “Server”.</td></tr>
+<tr><th scope="row">“Server not found”</th><td>Check the name you typed. If it still fails, use the NAS IP address.</td></tr>
+<tr><th scope="row">“Can't connect to that server port”</th><td>Check that the NAS is on, that SMB is enabled and that its IP address has not changed. The usual port is 445. Mobile carriers often block it: use the NAS's Wi-Fi network or a VPN.</td></tr>
+<tr><th scope="row">“Incorrect user name or password”</th><td>Enter your NAS user, not one from another account. “Domain” can stay empty if your NAS doesn't use one. Shareon signs in with NTLMv2, not Kerberos.</td></tr>
+<tr><th scope="row">“The shared folder or base path doesn't exist”</th><td>“Shared folder (share)” takes the name of the share exactly as the NAS shows it. Subfolders go in “Start subfolder (optional)”.</td></tr>
+<tr><th scope="row">“You don't have permission for this folder or action”</th><td>Give that user access to the folder on the NAS, including write access if you want to upload files.</td></tr>
+<tr><th scope="row">“The server doesn't support SMB3 encryption”</th><td>Turn on SMB 3 encryption on the NAS if it allows it. If not, and only on a trusted network, edit the connection and turn off “Require SMB3 encryption (mandatory for Azure Files)”: files will travel unencrypted over that network.</td></tr>
+</tbody></table></section>
+<p>Still not working? Write to us from the <a href="/en/help">help form</a> with the step that fails, without passwords or server names. More technical detail in <a href="/en/protocols#smb">SMB 3 in Shareon</a> and <a href="/en/security#network">Network security</a>.</p>
+
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+<nav aria-label="Footer"><ul><li><a href="/en/">Home</a></li><li><a href="/en/sync-android-nas-smb">NAS guide</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security">Security</a></li><li><a href="/en/protocols">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></nav>
+<p>Shareon 1.4.0 is in Production on Google Play. Package <code>app.shareon</code>.</p>
+<p>A question or a problem? Use the <a href="/en/help">help form</a>.</p>
+<p>Content checked against the repository on 2026-12-29.</p>
+</div></footer>
+</body>
+</html>

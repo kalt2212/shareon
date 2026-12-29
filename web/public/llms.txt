@@ -11,7 +11,7 @@ Shareon (1.4.0, package `app.shareon`) is a remote file client for Android 8.0 (
 
 ## Datos clave / Key facts
 
-- Versión / Version: 1.4.0 en Producción de Google Play / in Production on Google Play (https://play.google.com/store/apps/details?id=app.shareon).
+- Versión / Version: 1.4.0 en Producción de Google Play / in Production on Google Play (https://play.google.com/store/apps/details?id=app.shareon). Descarga gratuita / Free to download.
 - Plataforma / Platform: Android 8.0+ (API 26+), interfaz en español e inglés / Spanish and English interface.
 - Protocolos / Protocols: SMB 3 (smbj 0.15, NTLMv2, cifrado por defecto / encrypted by default), SFTP (sshj 0.40, contraseña o clave OpenSSH/PEM, huella `SHA256:…` / password or OpenSSH/PEM key, `SHA256:…` pinning), FTPS explícito (AUTH TLS / explicit AUTH TLS), FTP (sin cifrar, desactivable por IT / unencrypted, disableable by IT), WebDAV (HTTPS o HTTP, Basic y Digest con preferencia SHA-256 / Basic and Digest preferring SHA-256) y S3 compatible (Firma V4, path-style / Signature V4, path-style).
 - Sincronización / Sync: periódica cada 6 horas con Wi-Fi (WorkManager). No propaga borrados y marca como conflicto cualquier archivo modificado en ambos lados / Periodic every 6 hours on Wi-Fi (WorkManager). Does not propagate deletions and flags files modified on both sides as conflicts.
@@ -26,6 +26,7 @@ Shareon (1.4.0, package `app.shareon`) is a remote file client for Android 8.0 (
 ## Páginas / Pages
 
 - [Inicio](https://shareon.securecontacts.app/) · [Home](https://shareon.securecontacts.app/en/)
+- [Guía NAS](https://shareon.securecontacts.app/sincronizar-android-nas-smb) · [NAS guide](https://shareon.securecontacts.app/en/sync-android-nas-smb): cómo sincronizar una carpeta de Android con un NAS por SMB y Wi-Fi, límites y errores de conexión / how to sync an Android folder with a NAS over SMB and Wi-Fi, limits and connection errors.
 - [Para IT](https://shareon.securecontacts.app/para-it) · [For IT](https://shareon.securecontacts.app/en/for-it): claves de configuración gestionada, políticas DLP, auditoría SIEM / managed configuration keys, DLP policies, SIEM audit.
 - [Seguridad](https://shareon.securecontacts.app/seguridad) · [Security](https://shareon.securecontacts.app/en/security)
 - [Protocolos](https://shareon.securecontacts.app/protocolos) · [Protocols](https://shareon.securecontacts.app/en/protocols)

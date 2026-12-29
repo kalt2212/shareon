@@ -7,7 +7,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
-import { ORIGIN, CONTACT_URL, PLAY_URL, VERSION, ANALYTICS_ENABLED } from "../../site.config.mjs";
+import { ORIGIN, CONTACT_URL, PLAY_URL, PLAY_PRICE, VERSION, ANALYTICS_ENABLED } from "../../site.config.mjs";
 import { HELP_SENDER } from "../../src/help-form.js";
 import { STYLE_HASHES } from "../../src/csp-hashes.js";
 import { CONTROLLER_NAME, CONTROLLER_PLACEHOLDER } from "../../content/controller.mjs";
@@ -65,8 +65,8 @@ const EXTERNAL_OK = new Set([
 const attr = (src, re) => [...src.matchAll(re)].map((m) => m[1]);
 const ids = (src) => new Set(attr(src, /\sid="([^"]+)"/g));
 
-test("hay 14 páginas indexables (7 ES + 7 EN), una 404 y dos confirmaciones noindex", () => {
-  assert.equal(pages.length, 14);
+test("hay 16 páginas indexables (8 ES + 8 EN), una 404 y dos confirmaciones noindex", () => {
+  assert.equal(pages.length, 16);
   assert.ok(existsSync(join(pub, "404.html")));
   assert.deepEqual(all.filter((p) => NOINDEX.test(p.src)).map((p) => p.path).sort(), ["/404", "/ayuda/enviada", "/en/help/sent"]);
 });
@@ -138,7 +138,11 @@ for (const { path, src } of pages) {
     const app = ld["@graph"].find((n) => n["@type"] === "SoftwareApplication");
     assert.equal(app.operatingSystem, "Android");
     assert.equal(app.applicationCategory, "BusinessApplication");
-    for (const k of ["offers", "aggregateRating", "review", "price"]) assert.ok(!(k in app), `sin ${k}`);
+    assert.equal(app.installUrl, PLAY_URL);
+    assert.equal(app.sameAs, PLAY_URL);
+    // Único precio admitido: el 0 que publica la ficha de Google Play.
+    assert.deepEqual(app.offers, { "@type": "Offer", price: "0", priceCurrency: PLAY_PRICE.currency, url: PLAY_URL });
+    for (const k of ["aggregateRating", "review", "price"]) assert.ok(!(k in app), `sin ${k}`);
     const hasFaq = /<dl class="faq">/.test(src);
     assert.equal(types.includes("FAQPage"), hasFaq, "FAQPage solo donde hay FAQ visible");
   });
@@ -182,11 +186,11 @@ test("enlaces internos y anclas: todos resuelven sin redirección", () => {
   assert.deepEqual(broken, []);
 });
 
-test("sitemap.xml lista las 14 páginas con alternates y no las confirmaciones", () => {
+test("sitemap.xml lista las 16 páginas con alternates y no las confirmaciones", () => {
   const sm = readFileSync(join(pub, "sitemap.xml"), "utf8");
   for (const { path } of pages) assert.ok(sm.includes(`<loc>${ORIGIN}${path}</loc>`), path);
-  assert.equal((sm.match(/<loc>/g) ?? []).length, 14);
-  assert.equal((sm.match(/hreflang="x-default"/g) ?? []).length, 14);
+  assert.equal((sm.match(/<loc>/g) ?? []).length, 16);
+  assert.equal((sm.match(/hreflang="x-default"/g) ?? []).length, 16);
   assert.match(sm, /<xhtml:link rel="alternate" hreflang="en" href="https:\/\/shareon\.securecontacts\.app\/en\/help"\/>/);
   assert.doesNotMatch(sm, /enviada|help\/sent/);
 });
@@ -201,8 +205,9 @@ test("robots.txt, llms.txt y security.txt", () => {
   assert.ok(existsSync(join(pub, "favicon.ico")));
 });
 
-test("sin precios, valoraciones ni versión Premium", () => {
-  for (const { path, src } of all) {
+test("sin precios (salvo la oferta 0 de JSON-LD), valoraciones ni versión Premium", () => {
+  for (const { path, src: full } of all) {
+    const src = full.replace(/"offers":\{[^}]*\}/, "");
     assert.doesNotMatch(src, /\bpremium\b|€|\$\d|\bprecios?\b|\bprices?\b|\bratings?\b|aggregateRating|valoraci/i, path);
   }
 });
@@ -538,4 +543,42 @@ test("responsable: el apartado no tiene ninguna dirección @ y conserva el enlac
 test("/ayuda enlaza a /privacidad y /en/help a /en/privacy", () => {
   assert.match(page("/ayuda"), /<a href="\/privacidad(#[\w-]+)?">/);
   assert.match(page("/en/help"), /<a href="\/en\/privacy(#[\w-]+)?">/);
+});
+
+// ---------- Guía de NAS y respuestas directas (ADR-147) ----------
+const GUIDES = [["/sincronizar-android-nas-smb", "/en/sync-android-nas-smb"], ["/en/sync-android-nas-smb", "/sincronizar-android-nas-smb"]];
+const plain = (s) => s.replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const firstAnswer = (src) => plain(src.match(/<\/h1>\s*<p>([\s\S]*?)<\/p>/)[1]);
+const wordCount = (s) => s.split(" ").filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+test("respuesta directa de 40 a 60 palabras justo debajo del h1", () => {
+  for (const p of [...GUIDES.map(([p]) => p), "/protocolos", "/en/protocols", "/para-it", "/en/for-it"]) {
+    const n = wordCount(firstAnswer(page(p)));
+    assert.ok(n >= 40 && n <= 60, `${p}: ${n} palabras`);
+  }
+});
+
+test("guía de NAS: el HowTo de JSON-LD coincide con los pasos visibles y solo está ahí", () => {
+  const howto = (src) => JSON.parse(src.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"].find((n) => n["@type"] === "HowTo");
+  for (const [p, other] of GUIDES) {
+    const src = page(p);
+    const visible = [...src.matchAll(/<li id="([^"]+)"><h3>(.*?)<\/h3><p>(.*?)<\/p><\/li>/g)].map(([, id, name, text]) => ({ id, name: plain(name), text: plain(text) }));
+    const h = howto(src);
+    assert.equal(visible.length, 7, p);
+    assert.equal(h.name, plain(src.match(/<h1>(.*?)<\/h1>/)[1]));
+    assert.deepEqual(h.step.map((s) => ({ id: s.url.split("#")[1], name: s.name, text: s.text })), visible);
+    assert.ok(src.includes(`hreflang="${other.startsWith("/en/") ? "en" : "es"}" href="${ORIGIN}${other}"`), p);
+  }
+  for (const { path, src } of pages) if (!GUIDES.some(([p]) => p === path)) assert.equal(howto(src), undefined, path);
+});
+
+test("guía de NAS: enlazada desde portada, protocolos, ayuda y llms.txt", () => {
+  const llms = readFileSync(join(pub, "llms.txt"), "utf8");
+  for (const [p, froms] of [[GUIDES[0][0], ["/", "/protocolos", "/ayuda"]], [GUIDES[1][0], ["/en/", "/en/protocols", "/en/help"]]]) {
+    for (const from of froms) {
+      const main = page(from).match(/<main[\s\S]*<\/main>/)[0];
+      assert.match(main, new RegExp(`href="${p}[#"]`), from);
+    }
+    assert.ok(llms.includes(`(${ORIGIN}${p})`), p);
+  }
 });

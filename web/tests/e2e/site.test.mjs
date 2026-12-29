@@ -12,7 +12,7 @@ const BASE = (process.env.BASE_URL ?? "http://127.0.0.1:8797").replace(/\/$/, ""
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)/.test(BASE);
 const get = (path, init = {}) => fetch(BASE + path, { redirect: "manual", ...init });
 
-const PAGES = ["/", "/para-it", "/seguridad", "/protocolos", "/cambios", "/privacidad",
+const PAGES = ["/", "/sincronizar-android-nas-smb", "/en/sync-android-nas-smb", "/para-it", "/seguridad", "/protocolos", "/cambios", "/privacidad",
   "/en/", "/en/for-it", "/en/security", "/en/protocols", "/en/changelog", "/en/privacy"];
 
 const REQUIRED = {
