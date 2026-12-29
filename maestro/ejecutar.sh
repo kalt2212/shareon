@@ -86,7 +86,8 @@ case $FLUJO in
     CARPETA=lote-$ETIQUETA-$SUFIJO
     mkdir -p "$LOTE" || terminar 3 "no se puede crear $LOTE"
     for f in a b c; do echo "Archivo ficticio $f de $CARPETA" >"$LOTE/lote-$f.txt"; done
-    for n in 1 2; do head -c 20000000 /dev/zero >"$LOTE/grande-$n.bin"; done
+    # A 500 KB/s dan dos minutos para pulsar Cancelar: Maestro tarda mientras la barra de progreso se mueve.
+    for n in 1 2; do head -c 60000000 /dev/zero >"$LOTE/grande-$n.bin"; done
     ANTES=$(huellas "$LOTE") || terminar 3 "no se pueden preparar los archivos de $LOTE"
     en_dispositivo "mkdir /sdcard/Download/$CARPETA" || terminar 4 "no se puede crear la carpeta $CARPETA en $SERIAL"
     DATOS=(-e "DAV_URL=${LOTE_URL:-http://10.0.2.2:8089}" -e "CARPETA=$CARPETA")
