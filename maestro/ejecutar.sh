@@ -103,7 +103,8 @@ case $FLUJO in
     DATOS=(-e "DAV_URL=http://10.0.2.2:$PASO" -e "SEGUIR_URL=http://127.0.0.1:$PASO/seguir" -e "CARPETA=$CARPETA")
     ;;
   region-s3)
-    CONN=QA-ADR120
+    # Al repetirlo, otro nombre: la conexión del primer intento puede haberse guardado ya.
+    CONN=QA-ADR120; [ "${INTENTO:-1}" = 1 ] || CONN=$CONN-$INTENTO
     [ -n "${S3_CLAVE:-}" ] && [ -n "${S3_SECRETO:-}" ] || terminar 3 "faltan S3_CLAVE y S3_SECRETO, las claves ficticias del servidor S3"
     DATOS=(-e "S3_SERVIDOR=${S3_SERVIDOR:-10.0.2.2:8090}" -e "S3_BUCKET=${S3_BUCKET:-qa-bucket}" -e "S3_ARCHIVO=${S3_ARCHIVO:-archivo-ficticio.txt}"
       -e "S3_REGION=${S3_REGION:-eu-west-1}" -e "S3_REGION_MALA=${S3_REGION_MALA:-us-east-1}" -e "S3_CLAVE=$S3_CLAVE" -e "S3_SECRETO=$S3_SECRETO")

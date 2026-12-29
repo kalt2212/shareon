@@ -6,7 +6,9 @@
 # Actions and are not repeated here.
 #
 # One run is about 20 minutes of a large machine (20 credits per minute), so it does not run on every
-# branch: see the filter at the end of this file.
+# branch: see the filter at the end of this file. When only the website, the docs or the release
+# script changed since a commit that passed, the job ends in green in its first seconds: the job
+# still runs because "play_release.py publish" requires its status on the exact commit.
 #
 # They use no secrets, contexts or OAuth credentials: never add any, the logs and artifacts of a
 # public repository are public. The only exception is the one docs/play-release.md describes for the
@@ -27,6 +29,11 @@ jobs:
             mkdir -p ~/results
             test "$(git rev-parse HEAD)" = "$CIRCLE_SHA1"
             git log -1 --format='Testing %H %s'
+      - run:
+          name: Stop here if the app has not changed
+          command: |
+            bash maestro/test-ci.sh
+            if bash maestro/ci.sh sin-cambios; then circleci-agent step halt; fi
       - run:
           name: Install the pinned tools
           no_output_timeout: 5m
@@ -110,7 +117,11 @@ jobs:
             # Short messages stay long enough for Maestro to read them on a slow emulator.
             adb shell settings put secure accessibility_non_interactive_ui_timeout_ms 20000
             adb shell wm dismiss-keyguard
-            echo "Android 14 ready after ${SECONDS}s"
+            echo "Android 14 started after ${SECONDS}s"
+            # The default buffer holds seconds: the cause of a failure would be gone when it is read.
+            adb logcat -G 16M
+            # Started is not ready: Android keeps the CPU busy and System UI may stop responding.
+            bash maestro/ci.sh listo 150
       - run:
           name: Install and open Shareon
           no_output_timeout: 4m
@@ -160,16 +171,10 @@ jobs:
             test "$(s3_status eu-west-1)" = 200
             test "$(s3_status us-east-1)" = 400
 
+            bash maestro/ci.sh listo 90
             # Each flow is independent once "preparar" has passed, so one run shows every failure.
-            failed=0
-            for flow in preparar abrir descargar seleccion region-s3 horizontal; do
-              if ! bash maestro/ejecutar.sh "$flow" ci < /dev/null; then
-                tail -n 60 build/maestro/ci-*-"$flow".txt
-                failed=1
-                if [ "$flow" = preparar ]; then break; fi
-              fi
-            done
-            exit "$failed"
+            # A flow is repeated once, and only with proof that the emulator failed, not the app.
+            bash maestro/ci.sh flujos preparar abrir descargar seleccion region-s3 horizontal
       - run:
           name: Check that Shareon did not crash
           command: |
