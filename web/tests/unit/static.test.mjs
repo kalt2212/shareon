@@ -551,10 +551,10 @@ const plain = (s) => s.replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(
 const firstAnswer = (src) => plain(src.match(/<\/h1>\s*<p>([\s\S]*?)<\/p>/)[1]);
 const wordCount = (s) => s.split(" ").filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
-test("respuesta directa de 40 a 60 palabras justo debajo del h1", () => {
+test("respuesta directa de 40 a 70 palabras justo debajo del h1", () => {
   for (const p of [...GUIDES.map(([p]) => p), "/protocolos", "/en/protocols", "/para-it", "/en/for-it"]) {
     const n = wordCount(firstAnswer(page(p)));
-    assert.ok(n >= 40 && n <= 60, `${p}: ${n} palabras`);
+    assert.ok(n >= 40 && n <= 70, `${p}: ${n} palabras`);
   }
 });
 

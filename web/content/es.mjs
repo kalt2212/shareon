@@ -53,7 +53,7 @@ export const pages = [
 <div class="grid">
   <div class="card"><h3>Seis protocolos</h3><p>SMB 3 (Azure Files, NAS, Windows) con cifrado por defecto, SFTP con contraseña o clave y huella SHA-256, FTPS explícito, FTP, WebDAV (Nextcloud, ownCloud, Synology…) y S3 (AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2). <a href="/protocolos">Detalles por protocolo</a>.</p></div>
   <div class="card"><h3>Explorar y trabajar</h3><p>Ordenar, buscar, filtrar por tipo, favoritos, subir archivos o fotos, crear carpetas, renombrar y eliminar. Desde la versión 1.4.0 incluye selección múltiple para descargar o borrar varios archivos de una vez, vista previa de imágenes, texto y PDF, y archivos sin conexión.</p></div>
-  <div class="card"><h3>Sincronizar carpetas</h3><p>Copia archivos nuevos o modificados entre una carpeta del dispositivo y el servidor remoto. La sincronización periódica se ejecuta cada 6 horas por Wi-Fi con WorkManager, no propaga borrados y marca como conflicto los archivos cambiados en ambos lados. <a href="/sincronizar-android-nas-smb">Guía para sincronizar con un NAS</a>.</p></div>
+  <div class="card"><h3>Sincronizar carpetas</h3><p>Copia archivos nuevos o modificados entre una carpeta del dispositivo y el servidor remoto. La sincronización periódica se programa cada 6 horas con WorkManager en redes sin límite de datos, normalmente Wi-Fi, no propaga borrados y marca como conflicto los archivos cambiados en ambos lados. <a href="/sincronizar-android-nas-smb">Guía para sincronizar con un NAS</a>.</p></div>
   <div class="card"><h3>Gestionable por IT</h3><p>El equipo de IT puede enviar conexiones, protocolos permitidos, huellas SSH fijadas, cifrado obligatorio, controles DLP y auditoría hacia su SIEM (JSON, CEF o Splunk HEC) mediante <a href="/para-it">configuración gestionada de Android Enterprise</a>.</p></div>
 </div>
 
@@ -64,7 +64,7 @@ ${table(
     ["Versión y disponibilidad", `Shareon ${VERSION} (paquete <code>${PACKAGE}</code>), publicada en Producción de Google Play. Descarga gratuita.`],
     ["Requisitos", `Android ${MIN_ANDROID} (API 26) o posterior. Interfaz en español e inglés.`],
     ["Protocolos publicados", "SMB 3, SFTP, FTPS (AUTH TLS), FTP, WebDAV (HTTPS/HTTP) y S3 compatible."],
-    ["Sincronización", "Cada 6 horas con Wi-Fi; conserva ediciones locales en caso de conflicto y no propaga borrados."],
+    ["Sincronización", "Automática opcional, programada cada 6 horas en redes sin límite de datos (normalmente Wi-Fi); conserva ediciones locales en caso de conflicto y no propaga borrados."],
     ["Seguridad en el dispositivo", "Secretos cifrados con AES-256-GCM y Android Keystore, <code>allowBackup=false</code> y bloqueo biométrico o PIN opcional."],
     ["Administración IT", "39 claves opcionales en <code>app_restrictions.xml</code> (35 para protocolos y políticas MDM, 4 para proveedores externos), con estado en consola EMM y auditoría SIEM opcional."],
     ["Privacidad en la app", "Sin cuentas propias, sin servidores propios por los que pasen los archivos y sin SDK de analítica ni publicidad."],
@@ -120,7 +120,7 @@ ${table(
       },
       {
         q: "¿Qué versiones de Android admite?",
-        a: `Shareon admite Android ${MIN_ANDROID} (API 26) o posterior. Las contraseñas y claves privadas se protegen con Android Keystore y AES-256-GCM, y la sincronización periódica requiere una red Wi-Fi mediante WorkManager.`,
+        a: `Shareon admite Android ${MIN_ANDROID} (API 26) o posterior. Las contraseñas y claves privadas se protegen con Android Keystore y AES-256-GCM, y la sincronización periódica requiere una red sin límite de datos, normalmente Wi-Fi.`,
       },
     ],
   },
@@ -132,11 +132,11 @@ ${table(
     nav: "Guía NAS",
     title: "Cómo sincronizar una carpeta de Android con un NAS por SMB | Shareon",
     description:
-      "Pasos para copiar o sincronizar una carpeta del móvil Android con un NAS por SMB y Wi-Fi con Shareon: requisitos, límites y qué hacer si no conecta.",
+      "Aprende a sincronizar una carpeta de Android con tu NAS por SMB en Shareon. Elige el sentido de la copia y resuelve problemas de conexión.",
     h1: "Cómo sincronizar una carpeta de Android con un NAS por SMB",
     // Textos de la app: SyncScreens.kt, EditorScreen.kt, ConnectionsScreen.kt, BrowserScreen.kt y
     // SmbErrors.kt en 1.4.0. Comportamiento: Sync.kt, SyncJobs.kt, SafTree.kt y SmbSession.kt.
-    intro: `<p>Para sincronizar una carpeta de Android con un NAS, conecta el móvil a la misma Wi-Fi, crea en Shareon una conexión SMB con la dirección del NAS y su carpeta compartida, ábrela y pulsa ⋮ y «Sincronizar esta carpeta». Elige el sentido de la copia y la carpeta del móvil. Puede repetirse cada 6 horas.</p>`,
+    intro: `<p>Para sincronizar una carpeta de Android con un NAS por SMB, conecta el móvil por Wi-Fi a la red del NAS. En Shareon, añade una conexión SMB con la dirección del NAS y el nombre de la carpeta compartida. Abre la carpeta que quieras sincronizar y pulsa ⋮ → «Sincronizar esta carpeta». Elige el sentido de la copia y la carpeta del móvil. Puedes activar la sincronización automática, normalmente por Wi-Fi.</p>`,
     body: `
 <nav class="toc" aria-label="En esta página"><ul>
   <li><a href="#requisitos">Qué necesitas</a></li>
@@ -176,10 +176,10 @@ ${table(
 
 <h2 id="limites">Límites que conviene conocer</h2>
 <ul>
-  <li><strong>No es instantánea.</strong> Si marcas la repetición, se ejecuta cada 6 horas cuando la red no tiene límite de datos y la batería no está baja. Si el NAS no está al alcance en ese momento, por ejemplo porque estás en otra Wi-Fi, esa vez falla y se prueba en la siguiente.</li>
-  <li><strong>No borra nada.</strong> Un archivo borrado en un lado sigue en el otro. Con «En ambos sentidos» reaparece donde lo borraste; en un solo sentido, reaparece si lo borras en el destino.</li>
+  <li><strong>No es instantánea.</strong> Si activas la repetición, Shareon programa la sincronización cada 6 horas. Android puede retrasarla. Esa sincronización automática requiere una red sin límite de datos y que la batería no esté baja; «Sincronizar ahora» no. Si el NAS no está al alcance en ese momento, por ejemplo porque estás en otra Wi-Fi, esa vez falla y se prueba en la siguiente.</li>
+  <li><strong>La sincronización no propaga los borrados.</strong> Un archivo borrado en un lado sigue en el otro. Con «En ambos sentidos» reaparece donde lo borraste; en un solo sentido, reaparece si lo borras en el destino.</li>
   <li><strong>No guarda versiones anteriores.</strong> Si cambias un archivo en el origen, la copia nueva sustituye a la anterior. No la uses como única copia de seguridad.</li>
-  <li><strong>Los conflictos los resuelves tú.</strong> Si un archivo ha cambiado en los dos lados, Shareon no toca ninguno y lo indica en el resumen. Compara las dos copias, borra la que no quieras y sincroniza de nuevo.</li>
+  <li><strong>Los conflictos los resuelves tú.</strong> Si un archivo ha cambiado en los dos lados, Shareon no toca ninguno y lo indica en el resumen. Guarda ambas copias fuera de las carpetas sincronizadas antes de elegir qué versión conservar. Comprueba el sentido de la copia antes de volver a sincronizar. El conflicto seguirá apareciendo hasta que quites de su carpeta sincronizada la copia que descartes.</li>
   <li><strong>Una copia cortada puede quedar incompleta en el NAS.</strong> La siguiente vez puede aparecer como conflicto. Comprueba que el original del móvil está bien, borra la copia incompleta del NAS y sincroniza otra vez.</li>
   <li><strong>Algunos nombres se omiten sin aviso.</strong> No se copian archivos ni carpetas cuyo nombre contenga <code>\\ / : * ? " &lt; &gt; |</code>, ni los que empiecen o acaben con un espacio.</li>
 </ul>
@@ -203,7 +203,7 @@ ${table(
 `,
     // Única fuente de los pasos visibles ({{howto}}) y del HowTo de JSON-LD.
     howto: [
-      { name: "Conecta el móvil a la red del NAS", text: "Usa la misma Wi-Fi en la que está el NAS." },
+      { name: "Conecta el móvil a la red del NAS", text: "Conecta el móvil por Wi-Fi a la red local del NAS." },
       { name: "Crea una conexión SMB", text: "Abre Shareon, pulsa «Añadir conexión» y comprueba que pone «Protocolo: SMB». Pulsa «Buscar servidores en mi red» y elige tu NAS. Si no aparece, escribe su nombre o su IP en «Servidor»." },
       { name: "Indica la carpeta y el usuario", text: "Escribe el nombre de la carpeta en «Carpeta compartida (share)» y rellena «Usuario» y «Contraseña» con los datos del NAS. Deja activado el cifrado SMB3." },
       { name: "Prueba y guarda", text: "Pulsa «Probar conexión». Cuando veas «Todo correcto.», pulsa «Guardar»." },
@@ -222,8 +222,8 @@ ${table(
     description:
       "Claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.",
     h1: "Shareon para IT: configuración gestionada",
-    intro: `<p>El equipo de IT configura Shareon desde su MDM: puede enviar conexiones, limitar los protocolos, impedir subir, borrar o exportar archivos y registrar la actividad en su SIEM. Todas las claves son opcionales. La entrega desde una consola EMM real todavía no se ha probado.</p>
-<p>Todo lo que Shareon permite administrar se envía con la configuración gestionada de Android Enterprise (managed configurations). El esquema está en la app, así que una consola EMM compatible muestra cada clave con su título y su descripción.</p>`,
+    intro: `<p>Shareon admite la configuración gestionada de Android Enterprise. Desde un MDM compatible, el equipo de IT puede definir conexiones, limitar protocolos, restringir la subida, el borrado y la exportación de archivos y configurar el envío de eventos a su SIEM. La entrega desde una consola EMM real todavía no se ha probado.</p>
+<p>El esquema está en la app, así que una consola EMM compatible muestra cada clave con su título y su descripción.</p>`,
     body: `
 <div class="note" role="note">
   <p><strong>Configuración gestionada en la versión de Google Play.</strong> Shareon ${VERSION}, publicada en Producción, incluye el esquema de configuración gestionada y aplica los valores que Android le entrega desde el MDM.</p>
