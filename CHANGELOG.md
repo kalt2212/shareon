@@ -12,7 +12,7 @@ versionCode 7.
 - Select several files to download or delete them at once: long press a row to mark it, then tap others. Downloads ask for one phone folder and never overwrite a file; deleting asks for one confirmation with the number of files and folders; if something fails or you cancel, a summary says what. Cancel removes the file being saved; a folder already being deleted can only be stopped on FTP, and elsewhere the app says so and offers to keep the rest. IT admins: `allow_export`, `allow_delete` and read-only connections apply to each file, and each file has its own audit event.
 
 ### Changed
-- Connections now shows the destination and folder on each row. Tap the row to open it or use the separate menu for connection actions.
+- Redesigned connection list: each connection now highlights its folder.
 - The ⋮ menu is now on folders too. It replaces the long press as the way to open the actions of one file or folder.
 
 ### Fixed
