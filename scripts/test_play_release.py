@@ -52,10 +52,18 @@ class FakePlay:
     def __init__(self, **tracks):
         self.live = {"internal": [], "production": [OLD], **tracks}
         self.edit, self.calls, self.fail, self.uploaded = None, [], None, "7"
+        self.summaries = {"internal": [], "production": []}
 
     def __call__(self, method, url, body=None, headers=None, timeout=60):
         if url == pr.TOKEN_URL:
             return {"access_token": "t"}
+        if "/applications/app.shareon/tracks/" in url:
+            assert method == "GET" and body is None and headers == {"Authorization": "Bearer t"}
+            path = url.split("/applications/app.shareon", 1)[1]
+            self.calls.append(f"GET {path}")
+            if self.fail:
+                raise pr.ReleaseError("simulado")
+            return {"releases": self.summaries[path.split("/")[2]]}
         assert "/applications/app.shareon/edits" in url, url
         path = url.split("/edits", 1)[1]
         self.calls.append(f"{method} {path}")
@@ -678,6 +686,32 @@ class CommandTest(RepoCase):
         self.assertEqual(code, 0)
         self.assertIn("completed  6  1.3.1", out)
         self.assertEqual(self.play.calls, ["POST ", "GET /e1/tracks", "DELETE /e1"])
+
+
+    def test_review_status_reports_published_without_an_edit(self):
+        self.play.summaries["production"] = [{"track": "production", "activeArtifacts": [{"versionCode": c}],
+            "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"} for c in (6, 7)]
+        code, out = self.main("review-status", "--track", "production", "--version-code", "7", "--require-published")
+        self.assertEqual((code, out.strip()), (0, "production  7  PUBLISHED"))
+        self.assertEqual(self.play.calls, ["GET /tracks/production/releases"])
+        self.assertIsNone(self.play.edit)
+
+    def test_review_status_fails_closed_for_pending_or_ambiguous_release(self):
+        candidate = {"track": "internal", "activeArtifacts": [{"versionCode": 7}],
+                     "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_IN_REVIEW"}
+        base = ("review-status", "--track", "internal", "--version-code", "7")
+        self.play.summaries["internal"] = [candidate]
+        self.assertEqual(self.main(*base), (0, "internal  7  IN_REVIEW\n"))
+        for summaries in ([candidate], [], [candidate, candidate], [{**candidate, "track": "production"}],
+                          [{**candidate, "activeArtifacts": [{"versionCode": "7"}]}],
+                          [{**candidate, "releaseLifecycleState": "UNKNOWN"}]):
+            self.play.summaries["internal"] = summaries
+            code, out = self.main(*base, "--require-published")
+            self.assertEqual(code, 1, out)
+            self.assertNotIn("  PUBLISHED", out)
+        self.play.fail = True
+        self.assertEqual(self.main(*base)[0], 1)
+        self.assertEqual(set(self.play.calls), {"GET /tracks/internal/releases"})
 
 
 if __name__ == "__main__":

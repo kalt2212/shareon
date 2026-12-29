@@ -477,6 +477,16 @@ class PlayApi:
             body = b""
         return self.send(method, url, body, headers, timeout)
 
+    def release_summaries(self, track):
+        # Read-only endpoint, outside edits. Does not invalidate an open edit.
+        track_path = urllib.parse.quote(track, safe="")
+        url = f"{API}/androidpublisher/v3/applications/{PACKAGE}/tracks/{track_path}/releases"
+        reply = self.send("GET", url, None, dict(self.auth))
+        releases = reply.get("releases") if isinstance(reply, dict) else None
+        if not isinstance(releases, list):
+            raise ReleaseError("Google Play no devolvió un estado de revisión verificable.")
+        return releases
+
 
 class Edit:
     """A Google Play edit. Leaving the block without commit() deletes it, so nothing is published.
@@ -599,6 +609,39 @@ def cmd_status(args):
             say(track)
             for r in releases:
                 say(f"  {describe(r)}")
+
+
+LIFECYCLE = frozenset(("DRAFT", "NOT_SENT_FOR_REVIEW", "IN_REVIEW", "APPROVED_NOT_PUBLISHED",
+                       "NOT_APPROVED", "PUBLISHED"))
+LIFECYCLE_PREFIX = "RELEASE_LIFECYCLE_STATE_"
+
+
+def lifecycle_of(releases, track, version_code):
+    matches = []
+    for r in releases:
+        if not isinstance(r, dict) or r.get("track") != track:
+            raise ReleaseError("Google Play devolvió una publicación de pista inesperada.")
+        artifacts = r.get("activeArtifacts", [])
+        if not isinstance(artifacts, list) or any(not isinstance(a, dict) or
+                type(a.get("versionCode")) is not int or not 1 <= a["versionCode"] <= 2100000000 for a in artifacts):
+            raise ReleaseError("Google Play no devolvió códigos de versión verificables.")
+        if any(a["versionCode"] == version_code for a in artifacts):
+            state = r.get("releaseLifecycleState")
+            if not isinstance(state, str) or not state.startswith(LIFECYCLE_PREFIX) or state[len(LIFECYCLE_PREFIX):] not in LIFECYCLE:
+                raise ReleaseError("El estado de Google Play para este código es desconocido.")
+            matches.append(state[len(LIFECYCLE_PREFIX):])
+    if len(matches) != 1:
+        raise ReleaseError("Google Play no identifica inequívocamente este código en esta pista.")
+    return matches[0]
+
+
+def cmd_review_status(args):
+    if not 1 <= args.version_code <= 2100000000:
+        raise ReleaseError("versionCode está fuera del rango de Google Play.")
+    state = lifecycle_of(connect(args).release_summaries(args.track), args.track, args.version_code)
+    say(f"{args.track}  {args.version_code}  {state}")
+    if args.require_published and state != "PUBLISHED":
+        raise ReleaseError("Google Play no confirma que esta versión esté publicada.")
 
 
 def cmd_build(args):
@@ -727,6 +770,12 @@ def parser():
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("check", help="dice qué falta en este Mac, sin publicar nada").set_defaults(run=cmd_check)
     sub.add_parser("status", help="muestra las versiones de cada canal").set_defaults(run=cmd_status)
+
+    s = sub.add_parser("review-status", help="consulta revisión y publicación sin abrir una edición")
+    s.add_argument("--track", required=True, choices=("internal", "production"))
+    s.add_argument("--version-code", required=True, type=int)
+    s.add_argument("--require-published", action="store_true", help="falla si Play no confirma PUBLISHED")
+    s.set_defaults(run=cmd_review_status)
 
     sub.add_parser("build", help="lanza en CircleCI la compilación de la cabeza de android").set_defaults(run=cmd_build)
 
