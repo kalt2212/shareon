@@ -108,6 +108,8 @@ Salida: `app/build/outputs/bundle/release/app-release.aab` (y `assembleRelease` 
 seguridad** (gestor de contraseñas o similar). Con Play App Signing activado, Google guarda la clave de firma final y
 esta es solo la clave de subida; si se pierde, se puede pedir a Google que la restablezca.
 
+Para compilar, firmar y publicar en Google Play desde el Mac: [docs/play-release.md](docs/play-release.md).
+
 ## Cuentas en la nube: Dropbox, Google Drive, OneDrive y Box
 
 Cada proveedor exige que la app esté registrada en su consola. Sin registro, ese proveedor no aparece en la app.

@@ -4,3 +4,8 @@ build/
 .gradle/
 */build/
 oauth.properties
+*.jks
+*.keystore
+*.p12
+*-key.json
+__pycache__/
