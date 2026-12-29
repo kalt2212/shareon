@@ -13,6 +13,16 @@ Comprueban en un emulador que ShareOn abre la vista previa de una imagen y que l
 
 CircleCI los pasa todos en Android 14 (`.circleci/config.yml`), en `android` y en las ramas con el número de un ticket (`adr-128-...`, `fix/adr-128-...`). Cada pasada gasta créditos del plan gratuito: agrupa los cambios antes de subirlos.
 
+## En CircleCI
+
+`ci.sh` rodea a `ejecutar.sh` para no confundir un fallo del emulador con uno de la app:
+
+- **Espera.** Antes de instalar y antes del primer guion, espera a que el emulador tenga la CPU desocupada y cierra los avisos del sistema, como «System UI isn't responding». Los avisos de la propia app no se cierran.
+- **Causa y reintento.** Cada fallo deja en el registro y en `causas.txt` una línea `CAUSA <guion>: EMULADOR…` o `APP…`. Solo se repite, una vez, el guion con una prueba de fallo del emulador: un aviso del sistema en pantalla, el controlador de Maestro que no arranca o adb sin respuesta. Sin esa prueba, o si la app se cerró o dejó de responder, sale en rojo sin repetirse.
+- **Sin cambios en la app.** Si desde el último antecesor en verde solo cambian `web/`, `docs/`, archivos `.md`, `scripts/play_release.py` o su prueba, el trabajo acaba en verde en segundos, sin compilar ni abrir el emulador. El control `ci/circleci: qa-android` aparece igual, porque `play_release.py publish` lo exige en el commit exacto. Repetir a mano un commit que ya pasó sí lo prueba entero.
+
+`bash maestro/test-ci.sh` prueba `ci.sh` sin emulador.
+
 **Solo datos ficticios y solo emulador. Nunca un dispositivo físico:** `preparar` borra los datos de la app, `descargar` y `seleccion` dejan archivos en el almacenamiento y `horizontal` deja puesta la barra de tres botones.
 
 ## Requisitos
