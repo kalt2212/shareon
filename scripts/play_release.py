@@ -477,6 +477,16 @@ class PlayApi:
             body = b""
         return self.send(method, url, body, headers, timeout)
 
+    def release_summaries(self, track):
+        # Read-only endpoint, outside edits. Does not invalidate an open edit.
+        track_path = urllib.parse.quote(track, safe="")
+        url = f"{API}/androidpublisher/v3/applications/{PACKAGE}/tracks/{track_path}/releases"
+        reply = self.send("GET", url, None, dict(self.auth))
+        releases = reply.get("releases") if isinstance(reply, dict) else None
+        if not isinstance(releases, list):
+            raise ReleaseError("Google Play no devolvió un estado de revisión verificable.")
+        return releases
+
 
 class Edit:
     """A Google Play edit. Leaving the block without commit() deletes it, so nothing is published.
@@ -601,6 +611,39 @@ def cmd_status(args):
                 say(f"  {describe(r)}")
 
 
+LIFECYCLE = frozenset(("DRAFT", "NOT_SENT_FOR_REVIEW", "IN_REVIEW", "APPROVED_NOT_PUBLISHED",
+                       "NOT_APPROVED", "PUBLISHED"))
+LIFECYCLE_PREFIX = "RELEASE_LIFECYCLE_STATE_"
+
+
+def lifecycle_of(releases, track, version_code):
+    matches = []
+    for r in releases:
+        if not isinstance(r, dict) or r.get("track") != track:
+            raise ReleaseError("Google Play devolvió una publicación de pista inesperada.")
+        artifacts = r.get("activeArtifacts", [])
+        if not isinstance(artifacts, list) or any(not isinstance(a, dict) or
+                type(a.get("versionCode")) is not int or not 1 <= a["versionCode"] <= 2100000000 for a in artifacts):
+            raise ReleaseError("Google Play no devolvió códigos de versión verificables.")
+        if any(a["versionCode"] == version_code for a in artifacts):
+            state = r.get("releaseLifecycleState")
+            if not isinstance(state, str) or not state.startswith(LIFECYCLE_PREFIX) or state[len(LIFECYCLE_PREFIX):] not in LIFECYCLE:
+                raise ReleaseError("El estado de Google Play para este código es desconocido.")
+            matches.append(state[len(LIFECYCLE_PREFIX):])
+    if len(matches) != 1:
+        raise ReleaseError("Google Play no identifica inequívocamente este código en esta pista.")
+    return matches[0]
+
+
+def cmd_review_status(args):
+    if not 1 <= args.version_code <= 2100000000:
+        raise ReleaseError("versionCode está fuera del rango de Google Play.")
+    state = lifecycle_of(connect(args).release_summaries(args.track), args.track, args.version_code)
+    say(f"{args.track}  {args.version_code}  {state}")
+    if args.require_published and state != "PUBLISHED":
+        raise ReleaseError("Google Play no confirma que esta versión esté publicada.")
+
+
 def cmd_build(args):
     """Pushes the tag that starts the release build. It spends CircleCI credits, so it is always by hand."""
     sha = check_commit(args.repo)
@@ -666,14 +709,29 @@ def commit_of(release, gh=github):
 def cmd_promote(args):
     if args.source == args.track:
         raise ReleaseError("El canal de origen y el de destino son el mismo.")
-    with Edit(connect(args)) as edit:
+    automatic = args.expected_commit is not None or args.expected_version_code is not None
+    if automatic and (args.source != "internal" or args.track != PRODUCTION or args.rollout != 20 or
+            not re.fullmatch(r"[0-9a-f]{40}", args.expected_commit or "") or
+            not 8 <= (args.expected_version_code or 0) <= 2100000000):
+        raise ReleaseError("La promoción automática requiere internas, producción al 20 %, commit exacto y versionCode posterior a 7.")
+    api = connect(args)
+    with Edit(api) as edit:
         done = [r for r in edit.releases(args.source) if r["status"] == "completed"]
         if len(done) != 1 or len(done[0].get("versionCodes", [])) != 1:
             raise ReleaseError(f"El canal {args.source} no tiene una única versión completa que pasar.")
         release = done[0]
-        check_ci(commit_of(release))
-        edit.set_track(args.track, plan_release(args.track, edit.releases(args.track), int(release["versionCodes"][0]),
-                                                release["name"], release.get("releaseNotes", []), args.rollout))
+        sha = commit_of(release)
+        code = int(release["versionCodes"][0])
+        if automatic and (code != args.expected_version_code or sha != args.expected_commit):
+            raise ReleaseError("La versión en internas no coincide con el código y commit aprobados.")
+        check_ci(sha)
+        target = edit.releases(args.track)
+        if automatic:
+            if any(r["status"] != "completed" for r in target):
+                raise ReleaseError("Producción tiene un borrador, un despliegue activo o uno detenido: no se modifica.")
+            if lifecycle_of(api.release_summaries("internal"), "internal", code) != "PUBLISHED":
+                raise ReleaseError("Google Play no confirma la publicación de ese candidato en internas.")
+        edit.set_track(args.track, plan_release(args.track, target, code, release["name"], release.get("releaseNotes", []), args.rollout))
         edit.commit()
     say(f"Publicado: {release['name']} en {args.track}" + (f" al {args.rollout:g} %" if args.rollout else ""))
 
@@ -728,6 +786,12 @@ def parser():
     sub.add_parser("check", help="dice qué falta en este Mac, sin publicar nada").set_defaults(run=cmd_check)
     sub.add_parser("status", help="muestra las versiones de cada canal").set_defaults(run=cmd_status)
 
+    s = sub.add_parser("review-status", help="consulta revisión y publicación sin abrir una edición")
+    s.add_argument("--track", required=True, choices=("internal", "production"))
+    s.add_argument("--version-code", required=True, type=int)
+    s.add_argument("--require-published", action="store_true", help="falla si Play no confirma PUBLISHED")
+    s.set_defaults(run=cmd_review_status)
+
     sub.add_parser("build", help="lanza en CircleCI la compilación de la cabeza de android").set_defaults(run=cmd_build)
 
     s = sub.add_parser("publish", help="descarga, firma y sube la compilación de la cabeza de android")
@@ -741,6 +805,8 @@ def parser():
     s.add_argument("--from", dest="source", default="internal", help="canal de origen (por defecto internal)")
     s.add_argument("--track", required=True, help="canal de destino")
     s.add_argument("--rollout", type=percentage(False), help="porcentaje inicial; obligatorio en producción")
+    s.add_argument("--expected-commit", help="commit completo aprobado; activa las guardas de promoción automática")
+    s.add_argument("--expected-version-code", type=int, help="versionCode aprobado en las pruebas internas")
     s.set_defaults(run=cmd_promote)
 
     s = sub.add_parser("rollout", help="amplía el despliegue de producción")

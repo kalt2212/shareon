@@ -43,6 +43,27 @@ python3 scripts/play_release.py status                                    # vers
   cuenta de servicio. El script no deja ejecutar dos a la vez en el mismo Mac; no uses la cuenta desde otro sitio.
 - `halt` no retira la versión a quien ya la tiene. Para corregirla, publica otra con un `versionCode` mayor.
 
+## Confirmación del estado real en Google Play
+
+`status` muestra la configuración de pistas y el porcentaje, no el estado de la revisión. Para verificar un
+candidato en el circuito automático desde el Mac, pregunta por su código exacto sin abrir una edición:
+
+```bash
+python3 scripts/play_release.py review-status --track internal --version-code 7 --require-published
+python3 scripts/play_release.py review-status --track production --version-code 7
+```
+
+`PUBLISHED` confirma disponibilidad en la pista, no un porcentaje determinado ni que el despliegue no esté detenido.
+`IN_REVIEW` o `APPROVED_NOT_PUBLISHED` no significan que ya esté disponible. Si no está autorizado el endpoint o el
+código no se puede distinguir, el comando falla; no se debe inferir la publicación a partir del estado del pipeline.
+Esta consulta no sube ni promociona nada. La firma y el acceso de publicación siguen en el Mac.
+
+El turno automático de Orca solo procesa candidatos futuros aprobados (código mayor que 7). Desde el Mac, llama a
+`promote --track production --rollout 20 --expected-commit <SHA completo> --expected-version-code <código>`
+solo después de verificar en Linear el QA independiente y la prueba real de internas para ese commit, código y AAB.
+El comando vuelve a validar CI, origen en internas y estado de publicación, y se detiene si ya hay un despliegue o
+borrador en producción. No compila ni sube otro bundle, ni amplía por sí solo el 20 %. El comando manual mantiene su uso.
+
 ## La compilación en CircleCI
 
 `build` pone la etiqueta `release-build-<12 primeros caracteres del commit>` en la cabeza de `android`, si su CI está en
