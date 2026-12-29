@@ -78,8 +78,21 @@ export function cacheControlFor(pathname, contentType) {
   return "public, max-age=3600, must-revalidate";
 }
 
+// Añade charset=utf-8 a HTML, texto plano y XML cuando Workers Static Assets no lo incluye.
+export function withUtf8Charset(contentType) {
+  if (!contentType || /;\s*charset=/i.test(contentType)) return contentType;
+  const mime = contentType.split(";", 1)[0].trim().toLowerCase();
+  if (mime === "text/html" || mime === "text/plain" || mime === "application/xml" || mime === "text/xml") {
+    return `${contentType.trim()}; charset=utf-8`;
+  }
+  return contentType;
+}
+
 export function withHeaders(response, url) {
   const res = new Response(response.body, response);
+  const contentType = res.headers.get("Content-Type");
+  const normalizedType = withUtf8Charset(contentType);
+  if (normalizedType && normalizedType !== contentType) res.headers.set("Content-Type", normalizedType);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
   res.headers.set("Content-Security-Policy", cspFor(url.origin));
   if (HELP_CSP_PATHS.has(url.pathname)) res.headers.set("Content-Security-Policy", CSP_HELP);

@@ -24,7 +24,7 @@ export const pages = [
   {
     id: "home",
     path: "/",
-    updated: "2026-12-18",
+    updated: "2026-12-29",
     nav: "Inicio",
     title: "Shareon: archivos SMB 3, SFTP, FTPS, WebDAV y S3 en Android, gestionables por MDM",
     description:
@@ -35,13 +35,31 @@ export const pages = [
 <p><span class="badge">En Google Play</span> La versión ${VERSION} está publicada en Producción de Google Play.</p>
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">Ver en Google Play</a><a class="btn btn-alt" href="/para-it">Para IT: configuración gestionada</a></div>`,
     body: `
+<h2>Qué es Shareon</h2>
+<p>Shareon (versión ${VERSION}, paquete <code>${PACKAGE}</code>) es una aplicación Android para abrir, gestionar y sincronizar archivos remotos mediante SMB 3, SFTP, FTPS, FTP, WebDAV y S3. Funciona en Android ${MIN_ANDROID} (API 26) o posterior, con interfaz en español e inglés, y está publicada en Producción de Google Play. La app conecta directamente el dispositivo con el servidor configurado (o con un proveedor externo, si tu organización lo configura por MDM), sin servidores propios intermedios y sin SDK de analítica, publicidad ni informes de fallos.</p>
+
 <h2>Qué hace</h2>
 <div class="grid">
-  <div class="card"><h3>Seis protocolos</h3><p>SMB 3 (Azure Files, NAS, Windows), SFTP con contraseña o clave, FTPS, FTP, WebDAV (Nextcloud, ownCloud, Synology…) y S3 (AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2). <a href="/protocolos">Detalles por protocolo</a>.</p></div>
-  <div class="card"><h3>Explorar y trabajar</h3><p>Ordenar, buscar, favoritos, subir un archivo o una foto, crear carpetas, renombrar y eliminar. Vista previa de imágenes, texto y PDF, y archivos sin conexión.</p></div>
-  <div class="card"><h3>Sincronizar carpetas</h3><p>Copia archivos nuevos o cambiados entre una carpeta del dispositivo y el servidor. La sincronización periódica se ejecuta cada 6 horas con WiFi.</p></div>
-  <div class="card"><h3>Gestionable por IT</h3><p>Conexiones, protocolos permitidos, huellas SSH fijadas, cifrado obligatorio, operaciones permitidas y auditoría hacia el SIEM, con <a href="/para-it">configuración gestionada</a>.</p></div>
+  <div class="card"><h3>Seis protocolos</h3><p>SMB 3 (Azure Files, NAS, Windows) con cifrado por defecto, SFTP con contraseña o clave y huella SHA-256, FTPS explícito, FTP, WebDAV (Nextcloud, ownCloud, Synology…) y S3 (AWS, MinIO, Wasabi, Backblaze B2, Cloudflare R2). <a href="/protocolos">Detalles por protocolo</a>.</p></div>
+  <div class="card"><h3>Explorar y trabajar</h3><p>Ordenar, buscar, filtrar por tipo, favoritos, subir archivos o fotos, crear carpetas, renombrar y eliminar. Desde la versión 1.4.0 incluye selección múltiple para descargar o borrar varios archivos de una vez, vista previa de imágenes, texto y PDF, y archivos sin conexión.</p></div>
+  <div class="card"><h3>Sincronizar carpetas</h3><p>Copia archivos nuevos o modificados entre una carpeta del dispositivo y el servidor remoto. La sincronización periódica se ejecuta cada 6 horas por Wi-Fi con WorkManager, no propaga borrados y marca como conflicto los archivos cambiados en ambos lados.</p></div>
+  <div class="card"><h3>Gestionable por IT</h3><p>El equipo de IT puede enviar conexiones, protocolos permitidos, huellas SSH fijadas, cifrado obligatorio, controles DLP y auditoría hacia su SIEM (JSON, CEF o Splunk HEC) mediante <a href="/para-it">configuración gestionada de Android Enterprise</a>.</p></div>
 </div>
+
+<h2>Datos clave</h2>
+${table(
+  ["Característica", "Detalle"],
+  [
+    ["Versión y disponibilidad", `Shareon ${VERSION} (paquete <code>${PACKAGE}</code>), publicada en Producción de Google Play.`],
+    ["Requisitos", `Android ${MIN_ANDROID} (API 26) o posterior. Interfaz en español e inglés.`],
+    ["Protocolos publicados", "SMB 3, SFTP, FTPS (AUTH TLS), FTP, WebDAV (HTTPS/HTTP) y S3 compatible."],
+    ["Sincronización", "Cada 6 horas con Wi-Fi; conserva ediciones locales en caso de conflicto y no propaga borrados."],
+    ["Seguridad en el dispositivo", "Secretos cifrados con AES-256-GCM y Android Keystore, <code>allowBackup=false</code> y bloqueo biométrico o PIN opcional."],
+    ["Administración IT", "39 claves opcionales en <code>app_restrictions.xml</code> (35 para protocolos y políticas MDM, 4 para proveedores externos), con estado en consola EMM y auditoría SIEM opcional."],
+    ["Privacidad en la app", "Sin cuentas propias, sin servidores propios por los que pasen los archivos y sin SDK de analítica ni publicidad."],
+  ],
+  "Datos clave de Shareon",
+)}
 
 <figure class="figure">
   <picture>
@@ -52,13 +70,11 @@ export const pages = [
 </figure>
 
 <h2>Pantallas</h2>
-<p>Conexiones · Navegador · Vista previa de imagen, texto y PDF · Contraseña · Editor de conexión con «Probar conexión» · Diagnóstico paso a paso (DNS, TCP, negociación, autenticación, carpeta compartida y listado) · Bloqueo con biometría o PIN · Archivos sin conexión.</p>
+<p>Conexiones (con la carpeta destacada en cada tarjeta) · Navegador con menú ⋮ en archivos y carpetas y selección múltiple · Vista previa de imagen, texto y PDF · Contraseña · Editor de conexión con «Probar conexión» · Diagnóstico paso a paso (DNS, TCP, negociación, autenticación, carpeta compartida y listado) · Bloqueo con biometría o PIN · Archivos sin conexión.</p>
 <p>La interfaz está en español e inglés. Requiere Android ${MIN_ANDROID} o posterior.</p>
 
-<h2>Cuentas en la nube</h2>
-<p>Shareon también trabaja con Dropbox, Google Drive, OneDrive y Box. Cada proveedor exige registrar la app en su consola: sin ese registro, el proveedor no aparece en la app. Una empresa puede usar sus propias apps OAuth enviando sus identificadores por configuración gestionada. Estas integraciones se han probado contra simulaciones de sus API, no contra cuentas reales.</p>
-
 <h2>Qué todavía no hace</h2>
+<p>Shareon prioriza la transparencia sobre sus límites técnicos y de despliegue. La versión ${VERSION} está cubierta por pruebas automatizadas y flujos en emulador Android, aunque la entrega de configuración gestionada desde una consola EMM real (como Intune) todavía no se ha probado en producción. Además, existen estas limitaciones conocidas:</p>
 <ul>
   <li>SMB solo con NTLMv2: no admite Kerberos ni AD DS.</li>
   <li>La sincronización no propaga borrados y no toca los archivos que cambian en los dos lados: los marca como conflicto.</li>
@@ -72,7 +88,7 @@ export const pages = [
 {{faq}}
 
 <h2>Instalar Shareon</h2>
-<p>La versión ${VERSION} está en la ficha pública de Google Play.</p>
+<p>La versión ${VERSION} está disponible en la ficha pública de Google Play para Android ${MIN_ANDROID} o posterior. Para dudas o incidencias, consulta el <a href="/ayuda">formulario de ayuda</a>.</p>
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">Ver en Google Play</a></div>
 
 <h2 id="ayuda">Ayuda</h2>
@@ -81,19 +97,19 @@ export const pages = [
     faq: [
       {
         q: "¿Está Shareon en Google Play?",
-        a: `Sí. La versión ${VERSION} está publicada en Producción de Google Play.`,
+        a: `Sí. Shareon ${VERSION} (paquete ${PACKAGE}) está publicada en Producción de Google Play para dispositivos con Android ${MIN_ANDROID} (API 26) o posterior, con interfaz en español e inglés.`,
       },
       {
         q: "¿Necesito un MDM para usarla?",
-        a: "No. Sin MDM la app funciona igual: cada persona añade sus conexiones desde la pantalla principal. La configuración gestionada es opcional.",
+        a: "No. Shareon funciona sin MDM en cualquier teléfono o tableta Android compatible: cada persona añade y gestiona sus propias conexiones SMB 3, SFTP, FTPS, FTP, WebDAV o S3 desde la pantalla principal. La configuración gestionada de Android Enterprise es opcional y solo se aplica si la app se despliega con una consola EMM.",
       },
       {
         q: "¿Mis archivos pasan por servidores de Shareon?",
-        a: "No. Según el código, la app se conecta a los servidores que configuras, a los proveedores de nube cuya cuenta conectas y, si tu organización lo activa, al SIEM de auditoría. No incluye SDK de analítica ni de publicidad.",
+        a: "No. Según el código publicado, Shareon no tiene cuentas propias ni servidores intermedios: los archivos viajan directamente entre el dispositivo Android y los servidores que configuras (SMB 3, SFTP, FTPS, FTP, WebDAV o S3). Si tu organización configura por MDM el acceso a un proveedor externo e inicias sesión en él, los archivos de esa conexión van a ese proveedor. La app solo envía registros al colector SIEM si tu organización activa audit_endpoint. La app Android no incluye SDK de analítica, publicidad ni informes de fallos.",
       },
       {
         q: "¿Qué versiones de Android admite?",
-        a: `Android ${MIN_ANDROID} (API 26) o posterior.`,
+        a: `Shareon admite Android ${MIN_ANDROID} (API 26) o posterior. Las contraseñas y claves privadas se protegen con Android Keystore y AES-256-GCM, y la sincronización periódica requiere una red Wi-Fi mediante WorkManager.`,
       },
     ],
   },
@@ -101,11 +117,11 @@ export const pages = [
   {
     id: "it",
     path: "/para-it",
-    updated: "2026-12-18",
+    updated: "2026-12-29",
     nav: "Para IT",
     title: "Shareon para IT: configuración gestionada de Android Enterprise",
     description:
-      "Las 39 claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.",
+      "Claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.",
     h1: "Shareon para IT: configuración gestionada",
     intro: `<p>Todo lo que Shareon permite administrar se envía con la configuración gestionada de Android Enterprise (managed configurations). El esquema está en la app, así que una consola EMM compatible muestra cada clave con su título y su descripción.</p>`,
     body: `
@@ -125,7 +141,8 @@ export const pages = [
 </ul></nav>
 
 <h2 id="claves">Resumen de claves</h2>
-<p>La app declara 39 claves en <code>app_restrictions.xml</code>. Todas son opcionales.</p>
+<p>La app declara 39 claves en <code>app_restrictions.xml</code> (todas opcionales). Aquí se resumen las 35 aplicables a los protocolos publicados y la administración MDM.</p>
+<p>Las otras 4 sirven para que la empresa configure sus propias apps OAuth de proveedores externos. Si las envías y la política permite esas conexiones, el usuario puede iniciar sesión en ese proveedor: la app guarda los tokens cifrados en el dispositivo y los archivos de esa conexión van al proveedor, no a un servidor tuyo. Esta integración solo se ha probado contra simulaciones, no con cuentas reales. Más en <a href="/privacidad">Privacidad</a>.</p>
 ${table(
   ["Grupo", "Claves", "Por defecto"],
   [
@@ -136,7 +153,6 @@ ${table(
     ["Bloqueo y operaciones", "<code>lock_connections</code>, <code>allow_user_connections</code>, <code>allow_upload</code>, <code>allow_create_folder</code>, <code>allow_rename</code>, <code>allow_delete</code>, <code>allow_export</code>, <code>require_app_lock</code>", "true (excepto <code>require_app_lock</code> = false)"],
     ["Protocolos y cifrado", "<code>allowed_protocols</code>, <code>allow_insecure_connections</code>, <code>require_sftp_host_key</code>", "todos, true, false"],
     ["Auditoría", "<code>audit_endpoint</code>, <code>audit_format</code>, <code>audit_token</code>, <code>audit_include_paths</code>", "vacío (sin auditoría), <code>json</code>, —, true"],
-    ["Apps OAuth propias", "<code>oauth_dropbox_app_key</code>, <code>oauth_onedrive_client_id</code>, <code>oauth_box_client_id</code>, <code>oauth_box_client_secret</code>", "—"],
     ["Identidad (variables)", "<code>user_name</code>, <code>user_email</code>, <code>device_name</code>, <code>device_serial</code>", "Rellenan <code>%USER_NAME%</code>, <code>%EMAIL%</code>, <code>%DEVICE_NAME%</code>, <code>%SERIAL%</code>"],
     ["Otras", "<code>config_version</code>, <code>support_message</code>", "—"],
   ],
@@ -183,7 +199,7 @@ ${table(
 
 <h2 id="auditoria">Auditoría hacia el SIEM</h2>
 <p>Con <code>audit_endpoint</code> la app registra cada acción y la envía a tu SIEM. Sin esa clave no registra nada.</p>
-<p>Con <code>audit_include_paths=false</code>, ShareOn envía como hash las rutas de la operación en <code>path</code> y <code>target</code> cuando están presentes. El campo <code>share</code> sigue incluyendo en claro el recurso compartido o la carpeta base configurada para la conexión. En SFTP, FTP, WebDAV y servicios de nube, esa carpeta puede ser una ruta. Por ejemplo, si la base es <code>/equipos/persona-017</code>, el colector puede leer ese valor aunque se oculten las rutas de la operación. Esta opción no anonimiza el evento.</p>
+<p>Con <code>audit_include_paths=false</code>, ShareOn envía como hash las rutas de la operación en <code>path</code> y <code>target</code> cuando están presentes. El campo <code>share</code> sigue incluyendo en claro el recurso compartido o la carpeta base configurada para la conexión. En SFTP, FTP, WebDAV y proveedores externos, esa carpeta puede ser una ruta. Por ejemplo, si la base es <code>/equipos/persona-017</code>, el colector puede leer ese valor aunque se oculten las rutas de la operación. Esta opción no anonimiza el evento.</p>
 <p>La auditoría también incluye las conexiones propias del empleado, permitidas por defecto, y las conexiones de empresa que pueda modificar si se desactiva <code>lock_connections</code>. En ambos casos, la carpeta base se envía en claro y puede identificar a una persona. Si TI necesita controlar todas las carpetas base, desactive <code>allow_user_connections</code> y mantenga activado <code>lock_connections</code> antes de activar la auditoría.</p>
 <p>Antes de activar la auditoría, revise las carpetas base. Use nombres neutros y evite nombres de personas, cuentas, identificadores individuales y datos sensibles. Si la base puede identificar a alguien y no debe llegar al colector, mantenga desactivada la auditoría de ShareOn hasta configurar una base adecuada. Si ya hubo envíos, revise con el responsable del colector los registros recibidos, su acceso y conservación.</p>
 ${table(
@@ -373,7 +389,7 @@ ${table(
   {
     id: "changelog",
     path: "/cambios",
-    updated: "2026-12-18",
+    updated: "2026-12-29",
     nav: "Cambios",
     title: "Cambios en Shareon: novedades de cada versión",
     description:
@@ -381,8 +397,25 @@ ${table(
     h1: "Cambios",
     intro: `<p>Qué cambia para usuarios y administradores de IT en cada versión. Resumen del CHANGELOG del proyecto.</p>`,
     body: `
-<h2 id="v1-3-1">1.3.1</h2>
+<h2 id="v1-4-0">1.4.0</h2>
 <p class="muted">Versión en Producción de Google Play.</p>
+<h3>Novedades</h3>
+<ul>
+  <li>Selección múltiple para descargar o eliminar varios archivos de una vez: pulsación larga en una fila para marcarla y toque en las demás. Al descargar se pide una única carpeta del teléfono y nunca se sobrescribe un archivo; al eliminar se pide una sola confirmación con el número de archivos y carpetas. Si algo falla o se cancela, un resumen explica qué ha ocurrido. IT: <code>allow_export</code>, <code>allow_delete</code> y las conexiones de solo lectura se aplican a cada archivo, y cada uno genera su evento de auditoría.</li>
+</ul>
+<h3>Cambios</h3>
+<ul>
+  <li>Lista de conexiones renovada: cada conexión destaca su carpeta.</li>
+  <li>El menú ⋮ está ahora también en las carpetas y sustituye a la pulsación larga para abrir las acciones de un único archivo o carpeta.</li>
+</ul>
+<h3>Correcciones</h3>
+<ul>
+  <li>En horizontal con navegación de tres botones, la barra del sistema ya no tapa el menú de cada archivo ni el botón de añadir dentro de una carpeta.</li>
+  <li>S3: cuando la región de una conexión no es la correcta, ShareOn lo indica y muestra la región correcta si el servidor la facilita, en lugar de informar de carpeta inexistente o contraseña incorrecta. «Probar conexión» y Diagnóstico muestran el mismo mensaje, y la app nunca cambia la región por su cuenta.</li>
+</ul>
+
+<h2 id="v1-3-1">1.3.1</h2>
+<p class="muted">Versión anterior.</p>
 <h3>Correcciones</h3>
 <ul>
   <li>Al abrir una carpeta o volver atrás, ShareOn muestra la lista de esa carpeta. En 1.3.0 podía quedarse en pantalla la lista anterior mientras los toques actuaban sobre la nueva.</li>
@@ -458,7 +491,7 @@ ${table(
     id: "privacy",
     path: "/privacidad",
     // Aviso actualizado (ADR-87: reclamación ante una autoridad de control; analítica DataBuddy Free).
-    updated: "2026-12-23",
+    updated: "2026-12-29",
     nav: "Privacidad",
     title: "Privacidad de Shareon: qué datos guarda la app y adónde se conecta",
     description:
@@ -477,7 +510,7 @@ ${table(
 <h2>Qué guarda la app en tu dispositivo</h2>
 <ul>
   <li><strong>Conexiones</strong>: servidor, carpeta, usuario y opciones, más tus favoritos y las conexiones ocultas.</li>
-  <li><strong>Secretos</strong>: contraseñas, claves privadas SSH, claves de acceso S3 y tokens de Dropbox, Google Drive, OneDrive o Box, cifrados con AES-256-GCM y una clave del Android Keystore.</li>
+  <li><strong>Secretos</strong>: contraseñas, claves privadas SSH, claves de acceso S3 y, si inicias sesión en un proveedor externo configurado por tu organización, los tokens de esa cuenta, cifrados con AES-256-GCM y una clave del Android Keystore.</li>
   <li><strong>Archivos sin conexión y vistas previas</strong>, en el espacio privado de la app.</li>
   <li><strong>Estado de sincronización</strong>: tamaños, fechas y una huella de la configuración de cada carpeta sincronizada (sin contraseñas, claves ni tokens).</li>
   <li><strong>Huellas SSH</strong> recordadas de los servidores SFTP.</li>
@@ -488,7 +521,7 @@ ${table(
 <h2>A qué se conecta</h2>
 <ul>
   <li>A los servidores que configuras tú o tu organización (SMB, SFTP, FTPS, FTP, WebDAV, S3). Los archivos van directamente entre el dispositivo y ese servidor.</li>
-  <li>A Dropbox, Google Drive, OneDrive o Box solo si conectas esa cuenta. Inicias sesión en la página del proveedor; la app guarda el token de acceso.</li>
+  <li>A un proveedor externo, solo si tu organización configura ese acceso por MDM e inicias sesión en él. Lo haces en la página del proveedor, así que la app no recibe tu contraseña: guarda en el dispositivo los tokens de acceso. Los archivos de esa conexión van entre el dispositivo y ese proveedor, que los trata según sus propias condiciones.</li>
   <li>Al colector de auditoría (SIEM) de tu organización, solo si lo configura con <code>audit_endpoint</code>.</li>
 </ul>
 

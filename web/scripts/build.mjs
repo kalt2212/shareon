@@ -423,20 +423,29 @@ write(
 > ${es.pages[0].description}
 > ${en.pages[0].description}
 
-Datos clave / Key facts:
+## Resumen / Summary
 
-- App para Android ${MIN_ANDROID}+ (paquete ${PACKAGE}). Android ${MIN_ANDROID}+ app (package ${PACKAGE}).
-- Protocolos / Protocols: SMB 3, SFTP, FTPS, FTP, WebDAV, S3. Cuentas / Accounts: Dropbox, Google Drive, OneDrive, Box (requieren apps OAuth registradas / require registered OAuth apps).
-- Estado: versión ${VERSION} en Producción de Google Play. Status: version ${VERSION} in Production on Google Play. ${PLAY_URL}
-- Administrable con configuración gestionada de Android Enterprise (39 claves). Manageable through Android Enterprise managed configuration (39 keys).
-- La entrega de la configuración desde una consola EMM real no se ha probado todavía. Delivery of the configuration from a real EMM console has not been tested yet.
-- Sin analítica ni publicidad en la app; sin servidores propios por los que pasen los archivos. No analytics or ads in the app; no own servers that files pass through.
-- Contacto y ayuda / Contact and help: ${abs(byId("es", "help").path)} · ${abs(byId("en", "help").path)} (formulario, sin correo público / form, no public email)
+Shareon (${VERSION}, paquete \`${PACKAGE}\`) es un cliente de archivos remotos para Android ${MIN_ANDROID} (API 26) o posterior, publicado en Producción de Google Play. Permite explorar, previsualizar (imágenes, texto y PDF), descargar, subir, organizar y sincronizar carpetas por SMB 3, SFTP, FTPS, FTP, WebDAV y S3, con conexión directa entre el dispositivo y el servidor configurado (o un proveedor externo, si la organización lo configura por MDM).
+
+Shareon (${VERSION}, package \`${PACKAGE}\`) is a remote file client for Android ${MIN_ANDROID} (API 26) or later, released to Production on Google Play. It lets users browse, preview (images, text and PDF), download, upload, organise and sync folders over SMB 3, SFTP, FTPS, FTP, WebDAV and S3, connecting directly from the device to the configured server (or to an external provider, if the organisation sets one up through its MDM).
+
+## Datos clave / Key facts
+
+- Versión / Version: ${VERSION} en Producción de Google Play / in Production on Google Play (${PLAY_URL}).
+- Plataforma / Platform: Android ${MIN_ANDROID}+ (API 26+), interfaz en español e inglés / Spanish and English interface.
+- Protocolos / Protocols: SMB 3 (smbj 0.15, NTLMv2, cifrado por defecto / encrypted by default), SFTP (sshj 0.40, contraseña o clave OpenSSH/PEM, huella \`SHA256:…\` / password or OpenSSH/PEM key, \`SHA256:…\` pinning), FTPS explícito (AUTH TLS / explicit AUTH TLS), FTP (sin cifrar, desactivable por IT / unencrypted, disableable by IT), WebDAV (HTTPS o HTTP, Basic y Digest con preferencia SHA-256 / Basic and Digest preferring SHA-256) y S3 compatible (Firma V4, path-style / Signature V4, path-style).
+- Sincronización / Sync: periódica cada 6 horas con Wi-Fi (WorkManager). No propaga borrados y marca como conflicto cualquier archivo modificado en ambos lados / Periodic every 6 hours on Wi-Fi (WorkManager). Does not propagate deletions and flags files modified on both sides as conflicts.
+- Selección múltiple (1.4.0) / Multi-select (1.4.0): pulsación larga para seleccionar varios archivos y descargarlos o eliminarlos en lote, con políticas DLP y eventos de auditoría por archivo / long press to select several files and download or delete them at once, with DLP policies and audit events per file.
+- Administración IT / IT management: configuración gestionada de Android Enterprise (39 claves opcionales en \`app_restrictions.xml\`: 35 para protocolos y políticas MDM y 4 para proveedores externos), bloqueo de conexiones, controles DLP, huellas SFTP obligatorias y auditoría opcional hacia SIEM (JSON, CEF o Splunk HEC sobre HTTPS o syslog TLS) / Android Enterprise managed configuration (39 optional keys in \`app_restrictions.xml\`: 35 for protocols and MDM policies and 4 for external providers), connection locking, DLP controls, mandatory SFTP host keys and optional SIEM audit (JSON, CEF or Splunk HEC over HTTPS or syslog TLS).
+- Seguridad y privacidad / Security and privacy: secretos cifrados con AES-256-GCM y Android Keystore, \`allowBackup=false\`, sin servidores intermedios propios, sin SDK de analítica, publicidad ni informes de fallos en la app Android; si la organización configura por MDM un proveedor externo y el usuario inicia sesión, los tokens se guardan cifrados en el dispositivo y los archivos de esa conexión van a ese proveedor / secrets encrypted with AES-256-GCM and Android Keystore, \`allowBackup=false\`, no own intermediary servers, no analytics, advertising or crash-reporting SDK in the Android app; if the organisation sets up an external provider through its MDM and the user signs in, the tokens are stored encrypted on the device and the files of that connection go to that provider.
+- Limitaciones conocidas / Known limitations: SMB solo NTLMv2 (sin Kerberos ni AD DS); FTPS solo en modo explícito; S3 sin credenciales temporales STS; sin bóvedas Cryptomator ni URL de configuración remota; la entrega de configuración desde una consola EMM real no se ha probado todavía / SMB NTLMv2 only (no Kerberos or AD DS); FTPS explicit mode only; S3 without temporary STS credentials; no Cryptomator vaults or remote configuration URL; delivery from a real EMM console has not been tested yet.
+- Contacto y ayuda / Contact and help: ${abs(byId("es", "help").path)} · ${abs(byId("en", "help").path)} (formulario, sin correo público / form, no public email).
+- Revisión / Last reviewed: ${LAST_REVIEWED}.
 
 ## Páginas / Pages
 
 - ${line("es", "home")} · ${line("en", "home")}
-- ${line("es", "it")} · ${line("en", "it")}: claves de configuración gestionada, auditoría SIEM / managed configuration keys, SIEM audit.
+- ${line("es", "it")} · ${line("en", "it")}: claves de configuración gestionada, políticas DLP, auditoría SIEM / managed configuration keys, DLP policies, SIEM audit.
 - ${line("es", "security")} · ${line("en", "security")}
 - ${line("es", "protocols")} · ${line("en", "protocols")}
 - ${line("es", "changelog")} · ${line("en", "changelog")}

@@ -30,7 +30,7 @@
 <meta name="twitter:title" content="Shareon changelog: what is new in each version">
 <meta name="twitter:description" content="What changes for users and IT admins in each Shareon version, from the project CHANGELOG.">
 <meta name="twitter:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shareon.securecontacts.app/#organization","name":"Shareon","url":"https://shareon.securecontacts.app/","logo":"https://shareon.securecontacts.app/icon-192.png"},{"@type":"WebSite","@id":"https://shareon.securecontacts.app/#website","url":"https://shareon.securecontacts.app/","name":"Shareon","inLanguage":["es","en"],"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"SoftwareApplication","@id":"https://shareon.securecontacts.app/#app","name":"Shareon","operatingSystem":"Android","applicationCategory":"BusinessApplication","softwareVersion":"1.3.1","softwareRequirements":"Android 8.0+","inLanguage":["es","en"],"image":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","url":"https://shareon.securecontacts.app/","description":"Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.","publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"WebPage","@id":"https://shareon.securecontacts.app/en/changelog#page","url":"https://shareon.securecontacts.app/en/changelog","name":"Shareon changelog: what is new in each version","description":"What changes for users and IT admins in each Shareon version, from the project CHANGELOG.","inLanguage":"en","isPartOf":{"@id":"https://shareon.securecontacts.app/#website"},"about":{"@id":"https://shareon.securecontacts.app/#app"},"primaryImageOfPage":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","dateModified":"2026-12-22"},{"@type":"BreadcrumbList","@id":"https://shareon.securecontacts.app/en/changelog#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shareon.securecontacts.app/en/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://shareon.securecontacts.app/en/changelog"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shareon.securecontacts.app/#organization","name":"Shareon","url":"https://shareon.securecontacts.app/","logo":"https://shareon.securecontacts.app/icon-192.png"},{"@type":"WebSite","@id":"https://shareon.securecontacts.app/#website","url":"https://shareon.securecontacts.app/","name":"Shareon","inLanguage":["es","en"],"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"SoftwareApplication","@id":"https://shareon.securecontacts.app/#app","name":"Shareon","operatingSystem":"Android","applicationCategory":"BusinessApplication","softwareVersion":"1.4.0","softwareRequirements":"Android 8.0+","inLanguage":["es","en"],"image":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","url":"https://shareon.securecontacts.app/","description":"Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.","publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"WebPage","@id":"https://shareon.securecontacts.app/en/changelog#page","url":"https://shareon.securecontacts.app/en/changelog","name":"Shareon changelog: what is new in each version","description":"What changes for users and IT admins in each Shareon version, from the project CHANGELOG.","inLanguage":"en","isPartOf":{"@id":"https://shareon.securecontacts.app/#website"},"about":{"@id":"https://shareon.securecontacts.app/#app"},"primaryImageOfPage":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","dateModified":"2026-12-29"},{"@type":"BreadcrumbList","@id":"https://shareon.securecontacts.app/en/changelog#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shareon.securecontacts.app/en/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://shareon.securecontacts.app/en/changelog"}]}]}</script>
 <style>:root{--navy:#09273a;--navy-2:#0f3550;--teal:#00796b;--teal-dark:#00695c;--teal-soft:#e0f2ef;--ink:#13232f;--muted:#44525d;--line:#d5dde3;--bg:#fff;--bg-2:#f4f7f9;--focus:#e85d04;--warn-bg:#fff4e0;--warn-line:#c77700}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -138,8 +138,25 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 </div></div>
 <div class="wrap">
 
-<h2 id="v1-3-1">1.3.1</h2>
+<h2 id="v1-4-0">1.4.0</h2>
 <p class="muted">Version in Production on Google Play.</p>
+<h3>Added</h3>
+<ul>
+  <li>Select several files to download or delete them at once: long press a row to mark it, then tap others. Downloads ask for one phone folder and never overwrite a file; deleting asks for one confirmation with the number of files and folders. If something fails or you cancel, a summary says what happened. IT admins: <code>allow_export</code>, <code>allow_delete</code> and read-only connections apply to each file, and each file has its own audit event.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+  <li>Redesigned connection list: each connection highlights its folder.</li>
+  <li>The ⋮ menu is now on folders too and replaces long press as the way to open actions for a single file or folder.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+  <li>In landscape with three-button navigation, the system bar no longer covers each file's menu or the add button inside a folder.</li>
+  <li>S3: when the region of a connection is wrong, ShareOn says so and names the correct region if the server gives it, instead of reporting a missing folder or a wrong password. “Test connection” and Diagnostics show the same message, and the app never changes the region by itself.</li>
+</ul>
+
+<h2 id="v1-3-1">1.3.1</h2>
+<p class="muted">Previous version.</p>
 <h3>Fixed</h3>
 <ul>
   <li>Opening a folder or going back now shows that folder's list in ShareOn. In 1.3.0 the previous list could stay on screen while taps acted on the new one.</li>
@@ -185,9 +202,9 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 </main>
 <footer class="site-foot"><div class="wrap">
 <nav aria-label="Footer"><ul><li><a href="/en/">Home</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security">Security</a></li><li><a href="/en/protocols">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></nav>
-<p>Shareon 1.3.1 is in Production on Google Play. Package <code>app.shareon</code>.</p>
+<p>Shareon 1.4.0 is in Production on Google Play. Package <code>app.shareon</code>.</p>
 <p>A question or a problem? Use the <a href="/en/help">help form</a>.</p>
-<p>Content checked against the repository on 2026-12-22.</p>
+<p>Content checked against the repository on 2026-12-29.</p>
 </div></footer>
 </body>
 </html>
