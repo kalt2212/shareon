@@ -1,0 +1,21 @@
+# Subguion: en el selector de Android, elige la carpeta CARPETA, que está en Descargas, y da permiso.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: ".*documentsui:id/.*"
+    timeout: 20000
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: ${CARPETA}
+    commands:
+      - tapOn: "Show roots|Mostrar raíces"
+      - tapOn: "Downloads|Descargas"
+      - extendedWaitUntil:
+          visible: ${CARPETA}
+          timeout: 15000
+# Si el selector ya está dentro, esto pulsa su nombre en la ruta y no cambia nada.
+- tapOn: ${CARPETA}
+- tapOn: "Use this folder|Usar esta carpeta"
+- tapOn: "Allow|Permitir"

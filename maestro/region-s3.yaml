@@ -1,0 +1,67 @@
+# ADR-120: con la región equivocada, la app lo dice y nombra la correcta; al corregirla, la carpeta se abre.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- tapOn: "Add connection|Añadir conexión"
+- tapOn: "Display name|Nombre visible"
+- inputText: ${CONN}
+# Antes de elegir S3, que rellena el servidor si está vacío.
+- tapOn: "Server|Servidor"
+- inputText: ${S3_SERVIDOR}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Protocol: .*|Protocolo: .*"
+    direction: UP
+- tapOn: "Protocol: .*|Protocolo: .*"
+- tapOn: "S3"
+- assertVisible: "Protocol: S3|Protocolo: S3"
+- tapOn: "Bucket [(]op.*"
+- inputText: ${S3_BUCKET}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Region|Región"
+- tapOn: "Region|Región"
+- inputText: ${S3_REGION_MALA}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Access key ID"
+- tapOn: "Access key ID"
+- inputText: ${S3_CLAVE}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Secret access key"
+- tapOn: "Secret access key"
+- inputText: ${S3_SECRETO}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Use HTTPS|Usar HTTPS"
+- tapOn: "Use HTTPS|Usar HTTPS"
+- scrollUntilVisible:
+    element: "Save|Guardar"
+- assertVisible: "Without HTTPS.*|Sin HTTPS.*"
+- tapOn: "Save|Guardar"
+- tapOn: "Open ${CONN}|Abrir ${CONN}"
+- extendedWaitUntil:
+    visible: "This connection's region doesn't match.* The correct region is ${S3_REGION}[.].*|La región de esta conexión no coincide.* La correcta es ${S3_REGION}[.].*"
+    timeout: 20000
+- takeScreenshot: region-s3-1-aviso
+
+# Mismas claves, servidor y bucket: solo cambia la región.
+- tapOn: "Back|Atrás"
+- tapOn: "More options for ${CONN}|Más opciones de ${CONN}"
+- tapOn: "Edit|Editar"
+- scrollUntilVisible:
+    element: ${S3_REGION_MALA}
+- tapOn: ${S3_REGION_MALA}
+- eraseText: 20
+- inputText: ${S3_REGION}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save|Guardar"
+- tapOn: "Save|Guardar"
+- tapOn: "Open ${CONN}|Abrir ${CONN}"
+- extendedWaitUntil:
+    visible: ${S3_ARCHIVO}
+    timeout: 20000
+- takeScreenshot: region-s3-2-corregida

@@ -1,0 +1,71 @@
+# ADR-121: marcar varios archivos, descargarlos, cancelar una descarga en curso y borrarlos.
+# ejecutar.sh prepara los archivos y comprueba después lo que queda en el servidor y en el dispositivo.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- runFlow:
+    when:
+      notVisible: "Open ${CONN}|Abrir ${CONN}"
+    file: crear-webdav.yaml
+- tapOn: "Open ${CONN}|Abrir ${CONN}"
+- extendedWaitUntil:
+    visible: "lote-a[.]txt"
+    timeout: 15000
+
+# 1. Marcar, y Cancelar en la confirmación de borrado: no se borra nada y siguen marcados.
+- longPressOn: "lote-a[.]txt"
+- assertVisible: "1 selected|1 seleccionado"
+- tapOn: "lote-b[.]txt"
+- assertVisible: "2 selected|2 seleccionados"
+- takeScreenshot: seleccion-1-dos-marcados
+- tapOn: "Delete|Borrar"
+- assertVisible: "Delete 2 items[?]|¿Eliminar 2 elementos[?]"
+- assertVisible: "2 files[.].*can't be undone.*|2 archivos[.].*No se puede deshacer.*"
+- takeScreenshot: seleccion-2-confirmar-borrado
+- tapOn: "Cancel|Cancelar"
+- assertNotVisible: "Delete 2 items[?]|¿Eliminar 2 elementos[?]"
+- assertVisible: "2 selected|2 seleccionados"
+
+# 2. Descargar los dos marcados. También demuestra que Cancelar no los borró del servidor.
+- tapOn: "Download|Descargar"
+- runFlow: elegir-carpeta.yaml
+- extendedWaitUntil:
+    visible: "2 files downloaded|2 archivos descargados"
+    timeout: 30000
+- takeScreenshot: seleccion-3-descargados
+
+# 3. Cancelar una descarga en curso: avisa y no deja archivos a medias.
+- longPressOn: "grande-1[.]bin"
+- tapOn: "grande-2[.]bin"
+- assertVisible: "2 selected|2 seleccionados"
+- tapOn: "Download|Descargar"
+- runFlow: elegir-carpeta.yaml
+- extendedWaitUntil:
+    visible: "Cancel|Cancelar"
+    timeout: 15000
+- takeScreenshot: seleccion-4-descarga-en-curso
+- tapOn: "Cancel|Cancelar"
+- extendedWaitUntil:
+    visible: "Not everything was downloaded|No se ha descargado todo"
+    timeout: 15000
+- assertVisible: ".*grande-1[.]bin: Cancel.*"
+- takeScreenshot: seleccion-5-descarga-cancelada
+- tapOn: "OK|Aceptar"
+
+# 4. Borrar los dos primeros, ahora confirmando.
+- longPressOn: "lote-a[.]txt"
+- tapOn: "lote-b[.]txt"
+- assertVisible: "2 selected|2 seleccionados"
+- tapOn: "Delete|Borrar"
+# El botón del aviso, no el icono de la barra, que se llama igual en inglés.
+- tapOn:
+    text: "Delete|Eliminar"
+    below: "2 files[.].*can't be undone.*|2 archivos[.].*No se puede deshacer.*"
+- extendedWaitUntil:
+    visible: "2 items deleted|2 elementos eliminados"
+    timeout: 15000
+- assertNotVisible: "lote-a[.]txt"
+- assertNotVisible: "lote-b[.]txt"
+- assertVisible: "lote-c[.]txt"
+- takeScreenshot: seleccion-6-borrados

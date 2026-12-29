@@ -1,12 +1,14 @@
 #!/bin/bash
-# ejecutar.sh <preparar|abrir|descargar> <etiqueta>: pasa un guion en el dispositivo fijado por serial.
+# ejecutar.sh <guion> <etiqueta>: pasa un guion en el dispositivo fijado por serial.
 # En descargar usa un nombre nuevo en cada ejecución y coteja la copia con el PNG de origen (SHA-256).
-# Nunca borra nada del dispositivo. Variables y códigos de salida: README.md.
+# En seleccion prepara los archivos del servidor y comprueba qué queda en él y en el dispositivo.
+# En horizontal mide los botones con la barra de tres botones a un lado.
+# Nunca borra archivos del dispositivo. Variables y códigos de salida: README.md.
 set -u
 
 uso() {
   echo "Error: $1" >&2
-  echo "Uso: ejecutar.sh <preparar|abrir|descargar> <etiqueta>" >&2
+  echo "Uso: ejecutar.sh <preparar|abrir|descargar|seleccion|region-s3|horizontal> <etiqueta>" >&2
   echo "La etiqueta y la variable SUFIJO solo admiten letras sin tilde, números y guiones." >&2
   exit 2
 }
@@ -14,7 +16,7 @@ nombre_valido() ( LC_ALL=C; case $1 in ''|*[!A-Za-z0-9-]*) exit 1;; esac )
 
 [ $# -eq 2 ] || uso "hacen falta dos argumentos"
 FLUJO=$1; ETIQUETA=$2; SUFIJO=${SUFIJO:-$(date +%Y%m%d-%H%M%S)-$$}
-case $FLUJO in preparar|abrir|descargar) ;; *) uso "flujo no válido";; esac
+case $FLUJO in preparar|abrir|descargar|seleccion|region-s3|horizontal) ;; *) uso "flujo no válido";; esac
 nombre_valido "$ETIQUETA" || uso "etiqueta no válida"
 nombre_valido "$SUFIJO" || uso "SUFIJO no válido"
 
@@ -27,7 +29,7 @@ COPIA=copia-adr67-$ETIQUETA-$SUFIJO.png
 export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}
 export ANDROID_HOME=${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}
 export PATH=$ANDROID_HOME/platform-tools:$JAVA_HOME/bin:$PATH
-export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 ADB=${ADB:-$ANDROID_HOME/platform-tools/adb}
 MAESTRO=${MAESTRO:-maestro}
 
@@ -70,11 +72,63 @@ if [ "$FLUJO" = descargar ]; then
   [ -z "$RESULTADO" ] || terminar 5 "ya existe $COPIA en $SERIAL; usa otro SUFIJO"
 fi
 
+# en_dispositivo <orden>: como adb shell, sin leer la entrada y con los errores en el registro.
+en_dispositivo() { "$ADB" -s "$SERIAL" shell "$1" </dev/null 2>>"$REGISTRO"; }
+# huellas <carpeta>: "huella nombre" de cada archivo, por orden de nombre.
+huellas() ( cd "$1" && for f in *; do h=$(shasum -a 256 <"$f") || exit 1; echo "${h%% *} $f"; done )
+
+CONN=QA-ADR41
+DATOS=(-e "DAV_URL=${DAV_URL:-http://10.0.2.2:8088}" -e "FILE=$FILE" -e "SAVE_AS=$COPIA")
+case $FLUJO in
+  seleccion)
+    CONN=QA-ADR121
+    LOTE=${LOTE:-$REGISTROS/dav-lote}
+    CARPETA=lote-$ETIQUETA-$SUFIJO
+    mkdir -p "$LOTE" || terminar 3 "no se puede crear $LOTE"
+    for f in a b c; do echo "Archivo ficticio $f de $CARPETA" >"$LOTE/lote-$f.txt"; done
+    for n in 1 2; do head -c 20000000 /dev/zero >"$LOTE/grande-$n.bin"; done
+    ANTES=$(huellas "$LOTE") || terminar 3 "no se pueden preparar los archivos de $LOTE"
+    en_dispositivo "mkdir /sdcard/Download/$CARPETA" || terminar 4 "no se puede crear la carpeta $CARPETA en $SERIAL"
+    DATOS=(-e "DAV_URL=${LOTE_URL:-http://10.0.2.2:8089}" -e "CARPETA=$CARPETA")
+    ;;
+  region-s3)
+    CONN=QA-ADR120
+    [ -n "${S3_CLAVE:-}" ] && [ -n "${S3_SECRETO:-}" ] || terminar 3 "faltan S3_CLAVE y S3_SECRETO, las claves ficticias del servidor S3"
+    DATOS=(-e "S3_SERVIDOR=${S3_SERVIDOR:-10.0.2.2:8090}" -e "S3_BUCKET=${S3_BUCKET:-qa-bucket}" -e "S3_ARCHIVO=${S3_ARCHIVO:-archivo-ficticio.txt}"
+      -e "S3_REGION=${S3_REGION:-eu-west-1}" -e "S3_REGION_MALA=${S3_REGION_MALA:-us-east-1}" -e "S3_CLAVE=$S3_CLAVE" -e "S3_SECRETO=$S3_SECRETO")
+    ;;
+  horizontal)
+    en_dispositivo "cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton" ||
+      terminar 4 "no se puede poner la barra de tres botones en $SERIAL"
+    ;;
+esac
+
 "$MAESTRO" --device "$SERIAL" test --no-ansi --test-output-dir "$REGISTROS/$NOMBRE" \
-  -e "APP_ID=${APP_ID:-app.shareon.qa}" -e CONN=QA-ADR41 -e "DAV_URL=${DAV_URL:-http://10.0.2.2:8088}" \
-  -e "FILE=$FILE" -e "SAVE_AS=$COPIA" "$AQUI/$FLUJO.yaml" >>"$REGISTRO" 2>&1
+  -e "APP_ID=${APP_ID:-app.shareon.qa}" -e "CONN=$CONN" "${DATOS[@]}" "$AQUI/$FLUJO.yaml" >>"$REGISTRO" 2>&1
 rc=$?
 [ $rc -eq 0 ] || terminar 6 "Maestro ha fallado (código $rc)"
+
+if [ "$FLUJO" = seleccion ]; then
+  # Se descargaron y borraron lote-a y lote-b; la descarga cancelada no deja nada. Lo demás sigue igual en el servidor.
+  BAJADOS=$(en_dispositivo "cd /sdcard/Download/$CARPETA && sha256sum *") || terminar 4 "no se puede leer $CARPETA en $SERIAL"
+  BAJADOS=$(printf '%s\n' "$BAJADOS" | tr -d '\r' | tr -s ' ')
+  QUEDAN=$(huellas "$LOTE") || terminar 3 "no se puede leer $LOTE"
+  printf 'En el dispositivo:\n%s\nEn el servidor:\n%s\n' "$BAJADOS" "$QUEDAN" | tee -a "$REGISTRO"
+  [ "$BAJADOS" = "$(grep -E ' lote-[ab]\.txt$' <<<"$ANTES")" ] || terminar 9 "los archivos descargados no son los esperados"
+  [ "$QUEDAN" = "$(grep -vE ' lote-[ab]\.txt$' <<<"$ANTES")" ] || terminar 9 "en el servidor no queda lo esperado"
+  terminar 0 "descargados y borrados solo los marcados"
+fi
+
+if [ "$FLUJO" = horizontal ]; then
+  en_dispositivo "uiautomator dump /data/local/tmp/adr113.xml >&2 && cat /data/local/tmp/adr113.xml" >"$REGISTROS/$NOMBRE.xml" ||
+    terminar 4 "no se pueden leer los botones de la pantalla de $SERIAL"
+  en_dispositivo "dumpsys window windows" >"$REGISTROS/$NOMBRE-ventanas.txt" || terminar 4 "no se puede leer la barra de $SERIAL"
+  python3 "$AQUI/barras.py" "$REGISTROS/$NOMBRE.xml" "$REGISTROS/$NOMBRE-ventanas.txt" 2>&1 | tee -a "$REGISTRO"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || terminar 9 "hay botones tapados, o no se pudieron medir"
+  en_dispositivo "settings put system user_rotation 0" || terminar 4 "no se puede volver a vertical en $SERIAL"
+  terminar 0 "ningún botón bajo la barra de navegación"
+fi
+
 [ "$FLUJO" = descargar ] || terminar 0 "correcto"
 
 buscar -print || terminar 4 "no se puede comprobar en $SERIAL la copia $COPIA"

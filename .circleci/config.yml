@@ -2,6 +2,9 @@
 # and runs the Maestro flows in maestro/. Unit tests, lint and the security scans run in GitHub
 # Actions and are not repeated here.
 #
+# One run is about 20 minutes of a large machine (20 credits per minute), so it does not run on every
+# branch: see the filter at the end of this file.
+#
 # It uses no secrets, contexts or OAuth credentials: never add any, the logs and artifacts of a
 # public repository are public. Downloads are pinned by version and SHA-256; the emulator, adb and
 # the build tools are the ones in the pinned machine image.
@@ -44,6 +47,9 @@ jobs:
             # Serves the test folder over WebDAV.
             fetch 76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31 rclone.zip \
               "$github/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip" & pids+=($!)
+            # A real S3 server that rejects requests signed for another region.
+            fetch 15b44981a0e50e3c96eaa44c416b396a12122fe3f625e71f2db1c26cf36d508e versitygw.tar.gz \
+              "$github/versity/versitygw/releases/download/v1.12.0/versitygw_v1.12.0_Linux_x86_64.tar.gz" & pids+=($!)
             for pid in "${pids[@]}"; do wait "$pid"; done
 
             images="$ANDROID_HOME/system-images/android-34/google_apis"
@@ -53,6 +59,7 @@ jobs:
             unzip -q "$dl/platform.zip" -d "$ANDROID_HOME/platforms"
             unzip -q "$dl/maestro.zip" -d ~/tools
             unzip -q -j "$dl/rclone.zip" '*/rclone' -d ~/tools
+            tar -xzf "$dl/versitygw.tar.gz" -C ~/tools --strip-components=1 versitygw_v1.12.0_Linux_x86_64/versitygw
             rm -rf "$dl"
       - run:
           name: Build the debug APK
@@ -96,6 +103,8 @@ jobs:
             for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
               adb shell settings put global "$scale" 0
             done
+            # Short messages stay long enough for Maestro to read them on a slow emulator.
+            adb shell settings put secure accessibility_non_interactive_ui_timeout_ms 20000
             adb shell wm dismiss-keyguard
             echo "Android 14 ready after ${SECONDS}s"
       - run:
@@ -121,19 +130,42 @@ jobs:
             export APP_ID=app.shareon MAESTRO="$HOME/tools/maestro/bin/maestro"
             mkdir -p build/maestro/dav
             python3 maestro/png.py build/maestro/dav/imagen-ficticia-adr67.png
-            # Only this machine and its emulator (10.0.2.2) can reach it.
-            RCLONE_CONFIG=/dev/null ~/tools/rclone serve webdav build/maestro/dav --read-only \
+            # Only this machine and its emulator (10.0.2.2) can reach these three servers.
+            export RCLONE_CONFIG=/dev/null
+            ~/tools/rclone serve webdav build/maestro/dav --read-only \
               --addr 127.0.0.1:8088 > ~/results/webdav.log 2>&1 < /dev/null &
-            curl -fsS --retry 10 --retry-delay 1 --retry-connrefused -o /dev/null \
-              http://127.0.0.1:8088/imagen-ficticia-adr67.png
-            for flow in preparar abrir descargar; do
-              rc=0
-              bash maestro/ejecutar.sh "$flow" ci < /dev/null || rc=$?
-              if [ "$rc" -ne 0 ]; then
+            # This one allows deleting, and is slow so that a download can be cancelled halfway.
+            mkdir -p build/maestro/dav-lote
+            ~/tools/rclone serve webdav build/maestro/dav-lote --bwlimit 500k --dir-cache-time 1s \
+              --addr 127.0.0.1:8089 > ~/results/webdav-lote.log 2>&1 < /dev/null &
+            # Throwaway keys, made here for a server that ends with this job: they open nothing else.
+            S3_CLAVE=$(openssl rand -hex 5) S3_SECRETO=$(openssl rand -hex 8)
+            export S3_CLAVE S3_SECRETO
+            mkdir -p ~/s3/qa-bucket
+            echo "Archivo ficticio" > ~/s3/qa-bucket/archivo-ficticio.txt
+            ROOT_ACCESS_KEY="$S3_CLAVE" ROOT_SECRET_KEY="$S3_SECRETO" ~/tools/versitygw --quiet \
+              --port 127.0.0.1:8090 --region eu-west-1 posix --nometa ~/s3 > ~/results/s3.log 2>&1 < /dev/null &
+            for url in 8088/imagen-ficticia-adr67.png 8089/; do
+              curl -fsS --retry 10 --retry-delay 1 --retry-connrefused -o /dev/null "http://127.0.0.1:$url"
+            done
+            # The server must accept these keys with its region and reject them with another one.
+            s3_status() {
+              curl -sS --retry 10 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' \
+                --user "$S3_CLAVE:$S3_SECRETO" --aws-sigv4 "aws:amz:$1:s3" http://127.0.0.1:8090/qa-bucket
+            }
+            test "$(s3_status eu-west-1)" = 200
+            test "$(s3_status us-east-1)" = 400
+
+            # Each flow is independent once "preparar" has passed, so one run shows every failure.
+            failed=0
+            for flow in preparar abrir descargar seleccion region-s3 horizontal; do
+              if ! bash maestro/ejecutar.sh "$flow" ci < /dev/null; then
                 tail -n 60 build/maestro/ci-*-"$flow".txt
-                exit "$rc"
+                failed=1
+                if [ "$flow" = preparar ]; then break; fi
               fi
             done
+            exit "$failed"
       - run:
           name: Check that Shareon did not crash
           command: |
@@ -153,6 +185,7 @@ jobs:
               timeout 30 adb logcat -d > ~/results/logcat.txt || true
               timeout 30 adb exec-out screencap -p > ~/results/last-screen.png || true
             fi
+            rm -f build/maestro/dav-lote/grande-*.bin
             if [ -d build/maestro ]; then cp -r build/maestro ~/results/; fi
             ls -lhR ~/results
       - store_artifacts:
@@ -163,6 +196,11 @@ workflows:
   qa:
     jobs:
       - qa-android:
+          # Saves free credits: only android and the branches of a ticket (adr-128-..., fix/adr-128-...).
+          # CircleCI cannot tell here whether a branch has a pull request. Dependabot never runs.
           filters:
             branches:
+              only:
+                - android
+                - /(.*\/)?adr-[0-9]+.*/
               ignore: /dependabot\/.*/

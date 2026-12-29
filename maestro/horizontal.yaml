@@ -1,0 +1,33 @@
+# ADR-113: en horizontal, con la barra de tres botones a un lado, los botones de la carpeta responden.
+# Acaba con la carpeta en pantalla: ejecutar.sh mide después que ningún botón queda bajo la barra.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+- tapOn: "Open ${CONN}|Abrir ${CONN}"
+- extendedWaitUntil:
+    visible: ${FILE}
+    timeout: 15000
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd
+- assertVisible: ${FILE}
+- takeScreenshot: horizontal-carpeta
+- tapOn: "Actions for .*${FILE}.*|Acciones de .*${FILE}.*"
+- extendedWaitUntil:
+    visible: "View|Ver"
+    timeout: 15000
+- takeScreenshot: horizontal-menu-archivo
+- back
+- extendedWaitUntil:
+    notVisible: "View|Ver"
+    timeout: 15000
+- tapOn: "Add|Añadir"
+- extendedWaitUntil:
+    visible: "New folder|Nueva carpeta"
+    timeout: 15000
+- takeScreenshot: horizontal-menu-anadir
+- back
+- extendedWaitUntil:
+    notVisible: "New folder|Nueva carpeta"
+    timeout: 15000
+- assertVisible: "Actions for .*${FILE}.*|Acciones de .*${FILE}.*"
