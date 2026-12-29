@@ -1,0 +1,13 @@
+# Subguion: crea la conexión WebDAV CONN hacia DAV_URL desde la pantalla de conexiones.
+appId: ${APP_ID}
+---
+- tapOn: "Add connection|Añadir conexión"
+- tapOn: "Display name|Nombre visible"
+- inputText: ${CONN}
+- tapOn: "Server|Servidor"
+- inputText: ${DAV_URL}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save|Guardar"
+- tapOn: "Save|Guardar"
+- assertVisible: "Open ${CONN}|Abrir ${CONN}"

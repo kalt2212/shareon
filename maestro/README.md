@@ -1,8 +1,19 @@
-# Guiones Maestro: abrir y descargar
+# Guiones Maestro
 
 Comprueban en un emulador que ShareOn abre la vista previa de una imagen y que la descarga llega entera. Maestro maneja la pantalla; `ejecutar.sh` compara la copia con el PNG de origen mediante SHA-256.
 
-**Solo datos ficticios y solo emulador. Nunca un dispositivo físico:** `preparar` borra los datos de la app y `descargar` deja archivos en el almacenamiento.
+| Guion | Qué comprueba |
+|---|---|
+| `preparar` | Crea la conexión WebDAV ficticia |
+| `abrir` | Vista previa de una imagen |
+| `descargar` | Descarga de un archivo, con la huella igual |
+| `seleccion` | ADR-121: marcar varios archivos, Cancelar en la confirmación de borrado, descargarlos, cancelar una descarga en curso y borrarlos. Después se compara lo que queda en el servidor y en el dispositivo |
+| `region-s3` | ADR-120: aviso con la región correcta cuando la de la conexión no coincide, y carpeta abierta al corregirla |
+| `horizontal` | ADR-113: en horizontal y con la barra de tres botones a un lado, los menús se abren y ningún botón queda bajo la barra (`barras.py` mide los marcos) |
+
+CircleCI los pasa todos en Android 14 (`.circleci/config.yml`), en `android` y en las ramas con el número de un ticket (`adr-128-...`, `fix/adr-128-...`). Cada pasada gasta créditos del plan gratuito: agrupa los cambios antes de subirlos.
+
+**Solo datos ficticios y solo emulador. Nunca un dispositivo físico:** `preparar` borra los datos de la app, `descargar` y `seleccion` dejan archivos en el almacenamiento y `horizontal` deja puesta la barra de tres botones.
 
 ## Requisitos
 
@@ -19,13 +30,19 @@ Comprueban en un emulador que ShareOn abre la vista previa de una imagen y que l
 | `APP_ID` | `app.shareon.qa` |
 | `DAV_URL` | `http://10.0.2.2:8088` (el Mac visto desde el emulador) |
 | `PNG_ORIGEN` | `build/maestro/dav/imagen-ficticia-adr67.png`, en la raíz del repositorio |
+| `LOTE` | `build/maestro/dav-lote`: carpeta del segundo WebDAV. `seleccion` escribe y borra en ella |
+| `LOTE_URL` | `http://10.0.2.2:8089` |
+| `S3_CLAVE`, `S3_SECRETO` | ninguno: claves inventadas del servidor S3 de prueba. Nunca unas reales |
+| `S3_SERVIDOR` | `10.0.2.2:8090` |
+| `S3_BUCKET`, `S3_ARCHIVO` | `qa-bucket`, `archivo-ficticio.txt` |
+| `S3_REGION`, `S3_REGION_MALA` | `eu-west-1`, `us-east-1` |
 | `SUFIJO` | fecha, hora y número de proceso |
 | `JAVA_HOME` | JDK 17 de Homebrew |
 | `ANDROID_HOME` | `/opt/homebrew/share/android-commandlinetools` |
 | `ADB` | `$ANDROID_HOME/platform-tools/adb` |
 | `MAESTRO` | `maestro`, buscado en el `PATH` |
 
-`PNG_ORIGEN` tiene que ser el mismo archivo que sirve el WebDAV, con el nombre `imagen-ficticia-adr67.png`. Es obligatorio en los tres flujos. La etiqueta y `SUFIJO` solo admiten letras sin tilde, números y guiones.
+`PNG_ORIGEN` tiene que ser el mismo archivo que sirve el WebDAV, con el nombre `imagen-ficticia-adr67.png`. Es obligatorio en todos los guiones. La etiqueta y `SUFIJO` solo admiten letras sin tilde, números y guiones.
 
 ## Orden
 
@@ -46,7 +63,10 @@ adb -s emulator-5554 shell cmd locale set-app-locales app.shareon.qa --user 0 --
 # 4. Guiones
 maestro/ejecutar.sh abrir es1
 maestro/ejecutar.sh descargar es1
+maestro/ejecutar.sh horizontal es1
 ```
+
+`seleccion` necesita un segundo WebDAV que permita borrar y vaya despacio, y `region-s3` un servidor S3 que compruebe la región. Los comandos de rclone y VersityGW están en el paso "Maestro flows" de `.circleci/config.yml`.
 
 Cada descarga se guarda como `copia-adr67-<etiqueta>-<sufijo>.png`. El guion no borra ninguna copia. Los registros y las capturas quedan en `build/maestro`, que git ignora.
 
@@ -56,11 +76,11 @@ Cada descarga se guarda como `copia-adr67-<etiqueta>-<sufijo>.png`. El guion no 
 |---|---|
 | 0 | Correcto; en `descargar`, además, la huella es igual |
 | 2 | Argumentos o `SUFIJO` no válidos |
-| 3 | Falta el PNG de origen, `adb` o Maestro, o no se pueden crear los registros |
+| 3 | Falta el PNG de origen, `adb`, Maestro o las claves S3 ficticias, o no se pueden crear los registros o los archivos |
 | 4 | No se pudo consultar el dispositivo. No significa que la copia no exista |
 | 5 | El destino ya existe; Maestro no se abre |
 | 6 | Maestro ha fallado |
-| 9 | La copia falta, está vacía, está repetida o tiene otra huella |
+| 9 | La copia falta, está vacía, está repetida o tiene otra huella; en `seleccion`, no queda lo esperado; en `horizontal`, hay un botón tapado |
 
 La búsqueda recorre `/sdcard` salvo `Android/data` y `Android/obb`, las carpetas privadas de las apps.
 
@@ -100,4 +120,5 @@ Esperado en la segunda: código 5 y `ya existe`, sin abrir Maestro y con la prim
 
 ## Límites
 
-- Cubre un PNG por WebDAV local. No cubre otros protocolos, archivos grandes ni dispositivos físicos.
+- Cubre WebDAV local y, de S3, solo el aviso de región. No cubre otros protocolos, archivos grandes ni dispositivos físicos.
+- `horizontal` prueba un solo sentido de giro, con la barra a la derecha.

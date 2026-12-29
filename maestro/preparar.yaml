@@ -3,13 +3,4 @@ appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true
-- tapOn: "Add connection|Añadir conexión"
-- tapOn: "Display name|Nombre visible"
-- inputText: ${CONN}
-- tapOn: "Server|Servidor"
-- inputText: ${DAV_URL}
-- hideKeyboard
-- scrollUntilVisible:
-    element: "Save|Guardar"
-- tapOn: "Save|Guardar"
-- assertVisible: "Open ${CONN}|Abrir ${CONN}"
+- runFlow: crear-webdav.yaml
