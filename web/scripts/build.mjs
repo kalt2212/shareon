@@ -3,8 +3,8 @@
 //
 // - Páginas ES (principal) y EN (/en/) con la misma cabecera SEO, hreflang y JSON-LD.
 // - CSS en línea (un <style> por página) con su hash en la CSP: no hay scripts en línea.
-// - Cargador propio /assets/analytics-consent.js (nombre fijo, copiado desde src/): DataBuddy
-//   queda desactivado por defecto y solo se inyecta tras aceptación expresa (SC-7 / B4 opción 1).
+// - Solo con ANALYTICS_ENABLED (site.config.mjs; apagado por defecto): cargador propio
+//   /assets/analytics-consent.js (nombre fijo, copiado desde src/): DataBuddy queda desactivado por defecto y solo se inyecta tras aceptación expresa (SC-7 / B4 opción 1).
 //   Nunca se incluye en /ayuda, /ayuda/enviada, /en/help ni /en/help/sent.
 // - Imágenes en /assets/ con hash de contenido en el nombre (caché immutable).
 // - sitemap.xml, robots.txt, llms.txt, /.well-known/security.txt, 404.html.
@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, copyFileSync } from "node:fs";
 import { join, dirname, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ORIGIN, CONTACT_URL, APP_NAME, VERSION, MIN_ANDROID, PACKAGE, PLAY_URL, LAST_REVIEWED } from "../site.config.mjs";
+import { ORIGIN, CONTACT_URL, APP_NAME, VERSION, MIN_ANDROID, PACKAGE, PLAY_URL, LAST_REVIEWED, ANALYTICS_ENABLED } from "../site.config.mjs";
 import * as es from "../content/es.mjs";
 import * as en from "../content/en.mjs";
 import { esc } from "../content/helpers.mjs";
@@ -61,7 +61,7 @@ for (const name of readdirSync(media).sort()) {
   asset[name] = `/assets/${hashed}`;
 }
 // Cargador de consentimiento: nombre fijo para que la CSP pueda autorizar solo ese fichero.
-copyFileSync(join(root, "src", "analytics-consent.js"), join(pub, "assets", "analytics-consent.js"));
+if (ANALYTICS_ENABLED) copyFileSync(join(root, "src", "analytics-consent.js"), join(pub, "assets", "analytics-consent.js"));
 
 // Iconos en la raíz con nombre fijo (los piden navegadores y herramientas sin leer el HTML).
 copyFileSync(join(media, "icon-180.png"), join(pub, "apple-touch-icon.png"));
@@ -216,7 +216,7 @@ ${localeAlt ? `<meta property="og:locale:alternate" content="${localeAlt}">\n` :
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${OG_IMAGE}">
 ${ld ? `<script type="application/ld+json">${ld}</script>\n` : ""}<style>${css}</style>
-${analytics ? '<script src="/assets/analytics-consent.js" defer></script>\n' : ""}</head>`;
+${ANALYTICS_ENABLED && analytics ? '<script src="/assets/analytics-consent.js" defer></script>\n' : ""}</head>`;
 }
 
 function header(loc, current) {
@@ -438,7 +438,7 @@ Shareon (${VERSION}, package \`${PACKAGE}\`) is a remote file client for Android
 - Selección múltiple (1.4.0) / Multi-select (1.4.0): pulsación larga para seleccionar varios archivos y descargarlos o eliminarlos en lote, con políticas DLP y eventos de auditoría por archivo / long press to select several files and download or delete them at once, with DLP policies and audit events per file.
 - Administración IT / IT management: configuración gestionada de Android Enterprise (39 claves opcionales en \`app_restrictions.xml\`: 35 para protocolos y políticas MDM y 4 para proveedores externos), bloqueo de conexiones, controles DLP, huellas SFTP obligatorias y auditoría opcional hacia SIEM (JSON, CEF o Splunk HEC sobre HTTPS o syslog TLS) / Android Enterprise managed configuration (39 optional keys in \`app_restrictions.xml\`: 35 for protocols and MDM policies and 4 for external providers), connection locking, DLP controls, mandatory SFTP host keys and optional SIEM audit (JSON, CEF or Splunk HEC over HTTPS or syslog TLS).
 - Seguridad y privacidad / Security and privacy: secretos cifrados con AES-256-GCM y Android Keystore, \`allowBackup=false\`, sin servidores intermedios propios, sin SDK de analítica, publicidad ni informes de fallos en la app Android; si la organización configura por MDM un proveedor externo y el usuario inicia sesión, los tokens se guardan cifrados en el dispositivo y los archivos de esa conexión van a ese proveedor / secrets encrypted with AES-256-GCM and Android Keystore, \`allowBackup=false\`, no own intermediary servers, no analytics, advertising or crash-reporting SDK in the Android app; if the organisation sets up an external provider through its MDM and the user signs in, the tokens are stored encrypted on the device and the files of that connection go to that provider.
-- Limitaciones conocidas / Known limitations: SMB solo NTLMv2 (sin Kerberos ni AD DS); FTPS solo en modo explícito; S3 sin credenciales temporales STS; sin bóvedas Cryptomator ni URL de configuración remota; la entrega de configuración desde una consola EMM real no se ha probado todavía / SMB NTLMv2 only (no Kerberos or AD DS); FTPS explicit mode only; S3 without temporary STS credentials; no Cryptomator vaults or remote configuration URL; delivery from a real EMM console has not been tested yet.
+${ANALYTICS_ENABLED ? "" : "- Esta web / This website: no usa analítica ni cookies propias; el único script de terceros es Cloudflare Turnstile, solo en el formulario de ayuda / uses no analytics or cookies of its own; the only third-party script is Cloudflare Turnstile, only on the help form.\n"}- Limitaciones conocidas / Known limitations: SMB solo NTLMv2 (sin Kerberos ni AD DS); FTPS solo en modo explícito; S3 sin credenciales temporales STS; sin bóvedas Cryptomator ni URL de configuración remota; la entrega de configuración desde una consola EMM real no se ha probado todavía / SMB NTLMv2 only (no Kerberos or AD DS); FTPS explicit mode only; S3 without temporary STS credentials; no Cryptomator vaults or remote configuration URL; delivery from a real EMM console has not been tested yet.
 - Contacto y ayuda / Contact and help: ${abs(byId("es", "help").path)} · ${abs(byId("en", "help").path)} (formulario, sin correo público / form, no public email).
 - Revisión / Last reviewed: ${LAST_REVIEWED}.
 

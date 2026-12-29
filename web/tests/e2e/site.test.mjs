@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import { ANALYTICS_ENABLED } from "../../site.config.mjs";
 
 const BASE = (process.env.BASE_URL ?? "http://127.0.0.1:8797").replace(/\/$/, "");
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)/.test(BASE);
@@ -16,7 +17,9 @@ const PAGES = ["/", "/para-it", "/seguridad", "/protocolos", "/cambios", "/priva
 
 const REQUIRED = {
   "strict-transport-security": /^max-age=31536000; includeSubDomains$/,
-  "content-security-policy": /^default-src 'none'; script-src https:\/\/cdn\.databuddy\.cc\/databuddy\.2026-12-21\.1\.js \S+\/assets\/analytics-consent\.js; style-src 'sha256-.*img-src 'self'; font-src 'none'; connect-src 'self' https:\/\/basket\.databuddy\.cc; .*frame-ancestors 'none'/,
+  "content-security-policy": !ANALYTICS_ENABLED
+    ? /^default-src 'none'; script-src 'none'; style-src 'sha256-[^;]*; img-src 'self'; font-src 'none'; connect-src 'self'; .*frame-ancestors 'none'/
+    : /^default-src 'none'; script-src https:\/\/cdn\.databuddy\.cc\/databuddy\.2026-12-21\.1\.js \S+\/assets\/analytics-consent\.js; style-src 'sha256-.*img-src 'self'; font-src 'none'; connect-src 'self' https:\/\/basket\.databuddy\.cc; .*frame-ancestors 'none'/,
   "x-content-type-options": /^nosniff$/,
   "referrer-policy": /^strict-origin-when-cross-origin$/,
   "permissions-policy": /camera=\(\)/,
@@ -33,7 +36,18 @@ for (const p of PAGES) {
   });
 }
 
-test("CSP del cargador derivada del origen de la petición (una sola entrada, sin 'self' ni comodines)", async () => {
+const ON = { skip: ANALYTICS_ENABLED ? false : "analítica apagada" };
+
+test("analítica apagada: sin cargador ni DataBuddy en el HTML ni en la CSP", { skip: ANALYTICS_ENABLED ? "analítica encendida" : false }, async () => {
+  for (const p of [...PAGES, "/ayuda", "/en/help", "/ayuda/enviada", "/en/help/sent", "/no-existe", "/llms.txt"]) {
+    const r = await get(p);
+    assert.doesNotMatch(r.headers.get("content-security-policy"), /databuddy|analytics-consent/, p);
+    assert.doesNotMatch(await r.text(), /databuddy|analytics-consent/i, p);
+  }
+  assert.equal((await get("/assets/analytics-consent.js")).status, 404);
+});
+
+test("CSP del cargador derivada del origen de la petición (una sola entrada, sin 'self' ni comodines)", ON, async () => {
   const r = await get("/");
   const csp = r.headers.get("content-security-policy");
   const scriptSrc = csp.match(/script-src ([^;]+);/)[1];
@@ -43,7 +57,7 @@ test("CSP del cargador derivada del origen de la petición (una sola entrada, si
   );
 });
 
-test("HTML por defecto: solo el cargador propio, sin etiqueta de DataBuddy", async () => {
+test("HTML por defecto: solo el cargador propio, sin etiqueta de DataBuddy", ON, async () => {
   for (const p of PAGES) {
     const html = await (await get(p)).text();
     assert.ok(html.includes('<script src="/assets/analytics-consent.js" defer></script>'), p);
