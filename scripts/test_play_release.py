@@ -2,12 +2,14 @@
 """Tests of play_release.py. No credentials and no network: python3 scripts/test_play_release.py"""
 import base64
 import contextlib
+import hashlib
 import io
 import json
 import os
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -17,6 +19,7 @@ SHA = "a" * 40
 OLD = {"name": "1.3.1", "versionCodes": ["6"], "status": "completed"}
 STAGED = {"name": "1.4.0", "versionCodes": ["7"], "status": "inProgress", "userFraction": 0.1, "releaseNotes": [{"language": "es-ES", "text": "x"}]}
 HALTED = {**STAGED, "status": "halted"}
+CONFIG = "version: 2.1\n"
 DRAFT = {"name": "d", "versionCodes": [], "status": "draft"}
 
 
@@ -79,6 +82,46 @@ class FakePlay:
         return {}
 
 
+class FakeCircle:
+    """Stands for fetch(): one release build of a commit, in the second page of pipelines."""
+
+    def __init__(self, sha=SHA):
+        self.sha, self.source, self.calls = sha, CONFIG, []
+        self.tag = f"release-build-{sha[:12]}"
+        self.workflow = {"id": "w1", "name": "release", "status": "success"}
+        self.job = {"name": "release-bundle", "status": "success", "job_number": 5}
+        self.host = pr.ARTIFACTS
+        self.info = {"commit": sha, "cloud": []}
+        self.bundle = self.a_bundle(sha)
+
+    @staticmethod
+    def a_bundle(sha):
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w") as z:
+            z.writestr("base/root/META-INF/version-control-info.textproto", f'repositories {{\n  system: GIT\n  revision: "{sha}"\n}}\n')
+        return out.getvalue()
+
+    def __call__(self, url):
+        self.calls.append(url)
+        if url == self.host + "aab":
+            return self.bundle
+        if url == self.host + "json":
+            return json.dumps({"sha256": hashlib.sha256(self.bundle).hexdigest(), **self.info}).encode()
+        assert url.startswith("https://circleci.com/api/v2/"), url
+        path = url.split("/api/v2/")[1]
+        project = "project/gh/kalt2212/shareon/"
+        other = {"id": "p0", "vcs": {"revision": self.sha, "branch": "android"}}
+        return json.dumps({
+            project + "pipeline": {"items": [other], "next_page_token": "a/b"},
+            project + "pipeline?page-token=a%2Fb": {"items": [{"id": "p1", "vcs": {"revision": self.sha, "tag": self.tag}}], "next_page_token": None},
+            "pipeline/p1/config": {"source": self.source},
+            "pipeline/p1/workflow": {"items": [self.workflow]},
+            "workflow/w1/job": {"items": [self.job]},
+            project + "5/artifacts": {"items": [{"path": "release/release.json", "url": self.host + "json"},
+                                                {"path": "release/app-release.aab", "url": self.host + "aab"}]},
+        }[path]).encode()
+
+
 class CiTest(unittest.TestCase):
     def setUp(self):
         self.gh = FakeGitHub()
@@ -137,21 +180,13 @@ class RepoCase(unittest.TestCase):
         self.tmp = Path(tmp.name).resolve()
         self.repo = self.tmp / "repo"
         (self.repo / "app").mkdir(parents=True)
-        (self.repo / "app/build.gradle.kts").write_text('compileSdk = 36\nversionCode = 7\nversionName = "1.4.0"\n')
+        (self.repo / "app/build.gradle.kts").write_text('versionCode = 7\nversionName = "1.4.0"\n')
+        (self.repo / ".circleci").mkdir()
+        (self.repo / ".circleci/config.yml").write_text(CONFIG)
         for lang in ("es-ES", "en-US"):
             (self.repo / "whatsnew" / lang).mkdir(parents=True)
             (self.repo / "whatsnew" / lang / "default.txt").write_text("- Nota.\n")
-        (self.repo / ".gitignore").write_text("keystore/\noauth.properties\n*/build/\n")
-        # Stands for Gradle: notes its environment and the files it sees, and writes a bundle.
-        gradlew = self.repo / "gradlew"
-        gradlew.write_text('''#!/bin/sh
-[ -n "$TEST_LOG" ] && env > "$TEST_LOG.env" && find . -type f -not -path "./.git/*" > "$TEST_LOG.files"
-echo "warning: $HOME/.gradle/x"
-[ "$TEST_GRADLE" = empty ] && exit 0
-mkdir -p app/build/outputs/bundle/release && printf new > app/build/outputs/bundle/release/app-release.aab
-[ "$TEST_GRADLE" != fail ]
-''')
-        gradlew.chmod(0o755)
+        (self.repo / ".gitignore").write_text("keystore/\n*/build/\n")
         self.git("init", "-q")
         self.git("add", ".")
         self.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "x")
@@ -185,13 +220,83 @@ class CommitTest(RepoCase):
         with mock.patch.dict(os.environ, {"HOME": str(self.tmp), "GIT_DIR": "/nowhere"}):
             clone = pr.clean_clone(self.repo, self.head, self.tmp)
         self.assertFalse((clone / "app/Hook.kt").exists())
-        self.assertTrue((clone / "gradlew").exists())
+        self.assertTrue((clone / "app/build.gradle.kts").exists())
 
     def test_red_ci(self):
         gh = FakeGitHub(self.head)
         gh.runs[1]["conclusion"] = "failure"
         with self.assertRaisesRegex(pr.ReleaseError, "no está en verde"):
             pr.check_commit(self.repo, gh)
+
+
+class BundleTest(unittest.TestCase):
+    """What comes from CircleCI is only accepted when everything points to the checked commit."""
+
+    def setUp(self):
+        self.circle = FakeCircle()
+        patch = mock.patch.object(pr, "fetch", self.circle)
+        patch.start()
+        self.addCleanup(patch.stop)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = tmp.name
+
+    def get(self):
+        files = pr.find_build(SHA, CONFIG)
+        digest, cloud = pr.build_info(SHA, files)
+        return cloud, pr.download_bundle(SHA, files, digest, self.tmp).read_bytes()
+
+    def refuses(self, text):
+        with self.assertRaisesRegex(pr.ReleaseError, text):
+            self.get()
+
+    def test_the_build_of_the_commit(self):
+        self.circle.info["cloud"] = ["dropbox", "\x1b[2J"]
+        self.assertEqual(self.get(), (["dropbox"], self.circle.bundle))
+
+    def test_no_build_of_this_commit(self):
+        self.circle.sha = "b" * 40
+        self.refuses("lánzala con «build»")
+
+    def test_only_a_build_of_its_tag_counts(self):
+        self.circle.tag = "release-build-other"
+        self.refuses("lánzala con «build»")
+
+    def test_failed_or_other_job(self):
+        for part, key, bad in (("workflow", "status", "failed"), ("workflow", "status", "running"), ("workflow", "name", "qa"),
+                               ("job", "status", "failed"), ("job", "name", "qa-android")):
+            good = dict(getattr(self.circle, part))
+            with self.subTest(f"{part} {bad}"):
+                getattr(self.circle, part)[key] = bad
+                self.refuses("lánzala con «build»")
+            setattr(self.circle, part, good)
+
+    def test_a_configuration_that_is_not_in_the_commit(self):
+        self.circle.source = CONFIG + "jobs: {}\n"
+        self.refuses("no compiló con el .circleci/config.yml")
+
+    def test_files_from_another_server_or_expired(self):
+        self.circle.host = "https://example.invalid/"
+        self.refuses("ya no tiene sus ficheros")
+
+    def test_another_commit_in_the_description(self):
+        self.circle.info["commit"] = "b" * 40
+        self.refuses("es de otro commit")
+
+    def test_unreadable_description(self):
+        for bad in ({"cloud": None}, {"sha256": "x"}):
+            with self.subTest(bad):
+                self.circle.info = {"commit": SHA, "cloud": [], **bad}
+                self.refuses("no se entiende" if "cloud" in bad else "no coincide con el hash")
+
+    def test_the_hash_does_not_match(self):
+        self.circle.info["sha256"] = "0" * 64
+        self.refuses("no coincide con el hash")
+
+    def test_the_bundle_itself_names_another_commit(self):
+        for bundle in (FakeCircle.a_bundle("b" * 40), b"not a zip"):
+            self.circle.bundle = bundle
+            self.refuses("otro commit|no dice de qué commit")
 
 
 class LocalFilesTest(RepoCase):
@@ -203,40 +308,30 @@ class LocalFilesTest(RepoCase):
         return folder
 
     def test_signing_from_a_folder_outside_the_clone(self):
-        store, env = pr.signing_env(self.repo, self.keystore(), {})
-        self.assertEqual(env, {"SHAREON_STORE_FILE": "../../keys/k.jks", "SHAREON_KEY_ALIAS": "al",
-                               "SHAREON_STORE_PASSWORD": "one=1", "SHAREON_KEY_PASSWORD": "two"})
-        self.assertEqual(Path(os.path.normpath(self.repo / "keystore" / env["SHAREON_STORE_FILE"])), store)
+        store, env = pr.signing_env(self.keystore(), {})
+        self.assertEqual(env, {"SHAREON_KEY_ALIAS": "al", "SHAREON_STORE_PASSWORD": "one=1", "SHAREON_KEY_PASSWORD": "two"})
+        self.assertEqual(store, self.tmp / "keys/k.jks")
 
     def test_variables_win(self):
-        _, env = pr.signing_env(self.repo, self.keystore(), {"SHAREON_KEY_PASSWORD": "v"})
+        _, env = pr.signing_env(self.keystore(), {"SHAREON_KEY_PASSWORD": "v"})
         self.assertEqual(env["SHAREON_KEY_PASSWORD"], "v")
 
     def test_missing_store_or_password(self):
         with self.assertRaisesRegex(pr.ReleaseError, "almacén"):
-            pr.signing_env(self.repo, self.repo / "keystore", {})
+            pr.signing_env(self.repo / "keystore", {})
         with self.assertRaisesRegex(pr.ReleaseError, "keyPassword"):
-            pr.signing_env(self.repo, self.keystore("storeFile=k.jks\nstorePassword=hidden\n"), {})
+            pr.signing_env(self.keystore("storeFile=k.jks\nstorePassword=hidden\n"), {})
 
     def test_errors_do_not_show_the_value(self):
         with self.assertRaises(pr.ReleaseError) as e:
-            pr.signing_env(self.repo, self.keystore("storePassword=hid\\den\n"), {})
+            pr.signing_env(self.keystore("storePassword=hid\\den\n"), {})
         self.assertNotIn("den", str(e.exception).replace("barra invertida", ""))
 
     def test_cloud_accounts(self):
         with self.assertRaisesRegex(pr.ReleaseError, "--without-cloud"):
-            pr.check_cloud(self.repo, {}, False)
-        self.assertEqual(pr.check_cloud(self.repo, {}, True), [])
-        (self.repo / "oauth.properties").write_text("dropbox.appKey=k\nonedrive.clientId=\ngoogle.enabled=false\n")
-        self.assertEqual(pr.check_cloud(self.repo, {}, False), ["dropbox"])
-
-    def test_relative_sdk_belongs_to_the_clone(self):
-        (self.repo / "local.properties").write_text("sdk.dir=sdk\n")
-        with self.assertRaisesRegex(pr.ReleaseError, "plataforma 36"):
-            pr.find_sdk(self.repo, {})
-        (self.repo / "sdk/platforms/android-36").mkdir(parents=True)
-        (self.repo / "sdk/platforms/android-36/android.jar").write_text("")
-        self.assertEqual(pr.find_sdk(self.repo, {}), self.repo / "sdk")
+            pr.check_cloud([], False)
+        self.assertEqual(pr.check_cloud([], True), [])
+        self.assertEqual(pr.check_cloud(["dropbox"], False), ["dropbox"])
 
     def test_signature_exit_codes(self):
         # A fake JDK: jarsigner exits with the given code and keytool prints a fingerprint.
@@ -257,31 +352,18 @@ class LocalFilesTest(RepoCase):
         with self.assertRaisesRegex(pr.ReleaseError, "500"):
             pr.release_notes(self.repo)
 
-    def build(self, **env):
-        with mock.patch.dict(os.environ, {"TEST_LOG": str(self.tmp / "gradle"), **env}), contextlib.redirect_stdout(io.StringIO()):
-            return pr.build(self.repo, Path("/jdk"), Path("/sdk"), {"SHAREON_KEY_ALIAS": "al"}, 512)
-
-    def test_the_service_account_key_never_reaches_gradle(self):
-        self.build(**{pr.KEY_ENV: "/private/key.json"})
-        env = (self.tmp / "gradle.env").read_text()
-        self.assertIn("SHAREON_KEY_ALIAS=al", env)
-        self.assertNotIn(pr.KEY_ENV, env)
+    def test_passwords_are_not_arguments_and_the_play_key_does_not_reach_jarsigner(self):
+        (self.tmp / "bin").mkdir()
+        tool = self.tmp / "bin/jarsigner"
+        tool.write_text(f'#!/bin/sh\necho "$@" > "{self.tmp}/args"\nenv > "{self.tmp}/env"\n')
+        tool.chmod(0o755)
+        signing = {"SHAREON_KEY_ALIAS": "al", "SHAREON_STORE_PASSWORD": "hidden1", "SHAREON_KEY_PASSWORD": "hidden2"}
+        with mock.patch.dict(os.environ, {pr.KEY_ENV: "/private/key.json"}):
+            pr.sign(self.tmp, self.tmp / "k.jks", signing, self.tmp / "in.aab", self.tmp / "out.aab")
+        args, env = (self.tmp / "args").read_text(), (self.tmp / "env").read_text()
+        self.assertNotIn("hidden", args)
+        self.assertIn("SHAREON_KEY_PASSWORD=hidden2", env)
         self.assertNotIn("/private/key.json", env)
-
-    def test_an_earlier_bundle_is_never_used(self):
-        old = self.repo / pr.AAB
-        old.parent.mkdir(parents=True)
-        for mode in ("empty", "fail"):  # Gradle ends without writing a bundle, or fails
-            old.write_text("old")
-            with self.subTest(mode), self.assertRaisesRegex(pr.ReleaseError, "ha fallado"):
-                self.build(TEST_GRADLE=mode)
-        old.write_text("old")
-        self.assertEqual(self.build().read_text(), "new")
-
-    def test_gradle_is_limited(self):
-        command = pr.gradle_command(1536)
-        self.assertIn("--no-daemon", command)
-        self.assertTrue(any("-Xmx1536m" in a for a in command))
 
 
 class KeyTest(RepoCase):
@@ -301,7 +383,7 @@ class KeyTest(RepoCase):
         self.assertNotIn("hidden", str(e.exception))
 
     def test_messages_name_files_without_their_folder(self):
-        for f in (lambda: pr.signing_env(self.repo, self.tmp / "secret", {}), lambda: pr.load_key(self.tmp / "secret/k.json", self.repo)):
+        for f in (lambda: pr.signing_env(self.tmp / "secret", {}), lambda: pr.load_key(self.tmp / "secret/k.json", self.repo)):
             with self.assertRaises(pr.ReleaseError) as e:
                 f()
             self.assertNotIn("secret", str(e.exception))
@@ -374,11 +456,9 @@ class CommandTest(RepoCase):
         key.chmod(0o600)
         self.key = str(key)
         check_ci, check_commit, commit_of = pr.check_ci, pr.check_commit, pr.commit_of
-        self.build = mock.Mock(wraps=pr.build)
+        self.circle = FakeCircle(self.head)
+        self.sign = mock.Mock(side_effect=self.fake_sign)
         self.signature = mock.Mock()
-        patch = mock.patch.dict(os.environ, {"TEST_LOG": str(self.tmp / "gradle")})
-        patch.start()
-        self.addCleanup(patch.stop)
         patch = mock.patch.object(pr.Edit, "lock_path", self.tmp / "lock")
         patch.start()
         self.addCleanup(patch.stop)
@@ -387,13 +467,18 @@ class CommandTest(RepoCase):
             "check_commit": lambda repo: check_commit(repo, self.gh),
             "commit_of": lambda release: commit_of(release, self.gh),
             "PlayApi": lambda k, api=pr.PlayApi: api(k, self.play),
-            "make_jwt": lambda *_: "jwt", "build": self.build, "check_signature": self.signature,
-            "find_java": lambda *_: Path("/jdk"), "find_sdk": lambda *_: Path("/sdk"),
+            "make_jwt": lambda *_: "jwt", "fetch": self.circle, "sign": self.sign, "check_signature": self.signature,
+            "find_java": lambda *_: Path("/jdk"),
             "signing_env": lambda *_: (Path("k"), {"SHAREON_KEY_ALIAS": "al"}), "store_fingerprint": lambda *_: {"F"},
         }.items():
             patch = mock.patch.object(pr, name, value)
             patch.start()
             self.addCleanup(patch.stop)
+
+    @staticmethod
+    def fake_sign(java, store, signing, unsigned, signed):
+        signed.write_bytes(b"signed " + unsigned.read_bytes())
+        return signed
 
     def main(self, *args):
         out, err = io.StringIO(), io.StringIO()
@@ -428,81 +513,96 @@ class CommandTest(RepoCase):
                 self.main("publish", "--track", "production", "--rollout", bad)
         self.assertEqual(self.play.calls, [])
 
-    def test_red_ci_neither_builds_nor_calls_google(self):
+    def test_red_ci_neither_downloads_nor_calls_google(self):
         self.gh.runs[0]["conclusion"] = "failure"
         self.assertEqual(self.main("publish", "--without-cloud")[0], 1)
-        self.build.assert_not_called()
+        self.assertEqual(self.circle.calls, [])
         self.assertEqual(self.play.calls, [])
 
-    def test_android_moves_during_the_build(self):
-        def build(*_):
+    def test_android_moves_meanwhile(self):
+        def sign(*args):
             self.gh.head = SHA
-            return mock.DEFAULT
-        self.build.side_effect = build
+            return self.fake_sign(*args)
+        self.sign.side_effect = sign
         self.assertEqual(self.main("publish", "--without-cloud")[0], 1)
         self.assertFalse([c for c in self.play.calls if "bundles?" in c])
         self.nothing_changed()
 
-    def test_build_only_does_not_call_google(self):
-        self.assertEqual(self.main("publish", "--without-cloud", "--build-only")[0], 0)
-        self.build.assert_called_once()
+    def test_sign_only_does_not_call_google(self):
+        self.assertEqual(self.main("publish", "--without-cloud", "--sign-only")[0], 0)
+        self.assertEqual(self.play.calls, [])
+        self.assertEqual((self.repo / pr.AAB).read_bytes(), b"signed " + self.circle.bundle)
+
+    def test_a_bundle_that_cannot_be_trusted_is_neither_signed_nor_uploaded(self):
+        self.circle.info["sha256"] = "0" * 64
+        self.assertEqual(self.main("publish", "--without-cloud")[0], 1)
+        self.sign.assert_not_called()
+        self.nothing_changed()
+
+    def test_no_build_yet(self):
+        self.circle.workflow["status"] = "running"
+        code, out = self.main("publish", "--without-cloud")
+        self.assertEqual(code, 1)
+        self.assertIn("lánzala con «build»", out)
         self.assertEqual(self.play.calls, [])
 
-        self.assertEqual((self.repo / pr.AAB).read_text(), "new")
-
-    def test_only_the_files_of_the_commit_are_built(self):
-        # Ways to hide a change from git status.
-        hidden = ("app/Exclude.kt", "app/Global.kt", "app/build/Ignored.kt")
-        for name in hidden:
-            (self.repo / name).parent.mkdir(exist_ok=True)
-            (self.repo / name).write_text("hidden")
-        (self.repo / ".git/info/exclude").write_text("Exclude.kt\n")
-        (self.tmp / "global").write_text("Global.kt\n")
-        self.git("config", "core.excludesFile", str(self.tmp / "global"))
-        self.git("update-index", "--assume-unchanged", "app/build.gradle.kts")
-        (self.repo / "app/build.gradle.kts").write_text('compileSdk = 36\nversionCode = 8\nversionName = "9"\n')
+    def test_only_the_files_of_the_commit_count(self):
+        # A change hidden from git status: the version, the notes and the configuration come from the commit.
+        for name, text in (("app/build.gradle.kts", 'versionCode = 8\nversionName = "9"\n'), (pr.CONFIG, "changed"),
+                           ("whatsnew/es-ES/default.txt", "changed")):
+            self.git("update-index", "--assume-unchanged", name)
+            (self.repo / name).write_text(text)
         self.assertEqual(self.git("status", "--porcelain"), "")
-
         code, out = self.main("publish", "--without-cloud")
         self.assertEqual(code, 0, out)
-        built = set((self.tmp / "gradle.files").read_text().split())
-        self.assertEqual(built, {"./" + f for f in self.git("ls-files").split()})
-        self.assertEqual(self.play.live["internal"][0]["versionCodes"], ["7"])
+        release = self.play.live["internal"][0]
+        self.assertEqual(release["versionCodes"], ["7"])
+        self.assertNotIn("changed", json.dumps(release))
 
-    def test_cloud_keys_reach_the_clean_build(self):
-        (self.repo / "oauth.properties").write_text("dropbox.appKey=drop\nbox.clientSecret=sec\n")
+    def test_a_bundle_without_cloud_accounts_needs_the_option(self):
+        self.assertIn("--without-cloud", self.main("publish")[1])
+        self.assertEqual(self.play.calls, [])
+        self.circle.info["cloud"] = ["box"]
         code, out = self.main("publish")
         self.assertEqual(code, 0, out)
-        env = (self.tmp / "gradle.env").read_text()
-        self.assertIn("SHAREON_DROPBOX_APP_KEY=drop", env)
-        self.assertIn("SHAREON_BOX_CLIENT_SECRET=sec", env)
-        self.assertNotIn("sec", out.replace("Gradle", ""))
+        self.assertIn("Cuentas en la nube: box", out)
+
+    def test_build_tags_only_a_green_head(self):
+        with mock.patch.object(pr, "run", wraps=pr.run) as run:
+            run.side_effect = lambda args, **kw: "" if args[0] == "gh" else mock.DEFAULT
+            self.assertEqual(self.main("build")[0], 0)
+            tag = [c.args[0] for c in run.call_args_list if c.args[0][0] == "gh"]
+            self.assertEqual(len(tag), 1)
+            self.assertEqual([a for a in tag[0] if "=" in a], [f"ref=refs/tags/release-build-{self.head[:12]}", f"sha={self.head}"])
+            run.reset_mock()
+            self.gh.runs[0]["conclusion"] = "failure"
+            self.assertEqual(self.main("build")[0], 1)
+            self.assertFalse([c for c in run.call_args_list if c.args[0][0] == "gh"])
 
     def test_a_bad_signature_stops_everything(self):
         self.signature.side_effect = pr.ReleaseError("firma")
         self.assertEqual(self.main("publish", "--without-cloud")[0], 1)
         self.assertFalse([c for c in self.play.calls if "bundles?" in c])
         self.nothing_changed()
-        self.assertEqual(self.main("publish", "--without-cloud", "--build-only")[0], 1)
+        self.assertEqual(self.main("publish", "--without-cloud", "--sign-only")[0], 1)
         self.assertFalse((self.repo / pr.AAB).exists())
 
     def test_the_uploaded_bundle_is_the_checked_one(self):
         self.main("publish", "--without-cloud")
         (_, aab, expected), _ = self.signature.call_args
         self.assertEqual((aab.name, expected), ("app-release.aab", {"F"}))
-        self.assertEqual(self.play.bundle, b"new")
+        self.assertEqual(self.play.bundle, b"signed " + self.circle.bundle)
 
     def test_no_path_of_the_mac_is_printed(self):
         home = {"HOME": str(self.tmp)}  # everything in this test hangs from the home folder
         missing = ["--keystore-dir", str(self.tmp / "none"), "--key", str(self.tmp / "none.json")]
         with mock.patch.dict(os.environ, home):
-            outputs = [self.main("publish", "--without-cloud"), self.main("publish", "--without-cloud", "--build-only"),
+            outputs = [self.main("publish", "--without-cloud"), self.main("publish", "--without-cloud", "--sign-only"),
                        self.main("check"), self.main(*missing, "check"), self.main(*missing, "status")]
             Path(self.key).chmod(0o644)
             outputs.append(self.main("status"))
             with mock.patch.object(pr, "load_key", side_effect=PermissionError(13, "denied", self.key)):
                 outputs.append(self.main("status"))
-        self.assertIn("~/.gradle/x", outputs[0][1])
         for _, out in outputs:
             self.assertNotIn(str(self.tmp), out)
 
@@ -511,7 +611,7 @@ class CommandTest(RepoCase):
         code, out = self.main("publish", "--without-cloud")
         self.assertEqual(code, 1)
         self.assertIn("promote", out)
-        self.build.assert_not_called()
+        self.sign.assert_not_called()
 
     def test_failures_delete_the_edit(self):
         for fail in ("bundles?", "PUT", ":validate"):
