@@ -9,7 +9,6 @@ Browse your NAS from your phone and sync a folder over Wi-Fi. ShareOn connects t
 [Install ShareOn on Google Play](https://play.google.com/store/apps/details?id=app.shareon)
 
 [![CI](https://github.com/kalt2212/shareon/actions/workflows/ci.yml/badge.svg)](https://github.com/kalt2212/shareon/actions/workflows/ci.yml)
-[![Secrets scan](https://github.com/kalt2212/shareon/actions/workflows/secrets-scan.yml/badge.svg)](https://github.com/kalt2212/shareon/actions/workflows/secrets-scan.yml)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-blue?logo=android)
 
 ## Try it with your NAS

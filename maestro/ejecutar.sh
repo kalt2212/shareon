@@ -40,6 +40,7 @@ SECONDS=0
 
 # terminar <código> <mensaje>: apunta el resultado y sale.
 terminar() {
+  [ -z "${PASARELA:-}" ] || kill "$PASARELA" 2>/dev/null
   echo "$(date +%H:%M:%S) $NOMBRE rc=$1 ${SECONDS}s $2" | tee -a "$REGISTROS/tiempos.txt" "$REGISTRO"
   [ "$1" -eq 0 ] || echo "Registro: $REGISTRO" >&2
   exit "$1"
@@ -74,8 +75,8 @@ fi
 
 # en_dispositivo <orden>: como adb shell, sin leer la entrada y con los errores en el registro.
 en_dispositivo() { "$ADB" -s "$SERIAL" shell "$1" </dev/null 2>>"$REGISTRO"; }
-# huellas <carpeta>: "huella nombre" de cada archivo, por orden de nombre.
-huellas() ( cd "$1" && for f in *; do h=$(shasum -a 256 <"$f") || exit 1; echo "${h%% *} $f"; done )
+# huellas <carpeta>: "huella nombre" de cada archivo, por orden de nombre. No entra en subcarpetas.
+huellas() ( cd "$1" && for f in *; do [ -f "$f" ] || continue; h=$(shasum -a 256 <"$f") || exit 1; echo "${h%% *} $f"; done )
 
 CONN=QA-ADR41
 DATOS=(-e "DAV_URL=${DAV_URL:-http://10.0.2.2:8088}" -e "FILE=$FILE" -e "SAVE_AS=$COPIA")
@@ -85,12 +86,21 @@ case $FLUJO in
     LOTE=${LOTE:-$REGISTROS/dav-lote}
     CARPETA=lote-$ETIQUETA-$SUFIJO
     mkdir -p "$LOTE" || terminar 3 "no se puede crear $LOTE"
+    mkdir -p "$LOTE/carpeta-lote" && echo "Archivo ficticio de $CARPETA" >"$LOTE/carpeta-lote/dentro.txt" ||
+      terminar 3 "no se puede preparar la carpeta de $LOTE"
     for f in a b c; do echo "Archivo ficticio $f de $CARPETA" >"$LOTE/lote-$f.txt"; done
     # A 500 KB/s dan dos minutos para pulsar Cancelar: Maestro tarda mientras la barra de progreso se mueve.
     for n in 1 2; do head -c 60000000 /dev/zero >"$LOTE/grande-$n.bin"; done
     ANTES=$(huellas "$LOTE") || terminar 3 "no se pueden preparar los archivos de $LOTE"
     en_dispositivo "mkdir /sdcard/Download/$CARPETA" || terminar 4 "no se puede crear la carpeta $CARPETA en $SERIAL"
-    DATOS=(-e "DAV_URL=${LOTE_URL:-http://10.0.2.2:8089}" -e "CARPETA=$CARPETA")
+    # La app entra por una pasarela que retiene el borrado de carpeta-lote hasta que el guion lo pide.
+    PASO=${LOTE_PASO:-8091}
+    python3 "$AQUI/borrado-lento.py" "$PASO" "${LOTE_PUERTO:-8089}" carpeta-lote >>"$REGISTRO" 2>&1 </dev/null &
+    PASARELA=$!
+    disown "$PASARELA"
+    curl -fsS --retry 10 --retry-delay 1 --retry-connrefused -o /dev/null "http://127.0.0.1:$PASO/lote-c.txt" 2>>"$REGISTRO" ||
+      terminar 3 "no responde el WebDAV del lote a través de la pasarela del puerto $PASO"
+    DATOS=(-e "DAV_URL=http://10.0.2.2:$PASO" -e "SEGUIR_URL=http://127.0.0.1:$PASO/seguir" -e "CARPETA=$CARPETA")
     ;;
   region-s3)
     CONN=QA-ADR120
@@ -112,7 +122,9 @@ rc=$?
 [ $rc -eq 0 ] || terminar 6 "Maestro ha fallado (código $rc)"
 
 if [ "$FLUJO" = seleccion ]; then
-  # Se descargaron y borraron lote-a y lote-b; la descarga cancelada no deja nada. Lo demás sigue igual en el servidor.
+  # Se descargaron y borraron lote-a y lote-b; la descarga cancelada no deja nada. Lo demás sigue igual en el servidor,
+  # menos carpeta-lote, que se borró entera.
+  [ ! -e "$LOTE/carpeta-lote" ] || terminar 9 "carpeta-lote sigue en el servidor"
   BAJADOS=$(en_dispositivo "cd /sdcard/Download/$CARPETA && sha256sum *") || terminar 4 "no se puede leer $CARPETA en $SERIAL"
   BAJADOS=$(printf '%s\n' "$BAJADOS" | tr -d '\r' | tr -s ' ')
   QUEDAN=$(huellas "$LOTE") || terminar 3 "no se puede leer $LOTE"

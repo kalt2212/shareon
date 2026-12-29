@@ -1,1 +1,5 @@
-- Al abrir una carpeta o volver atrás, ahora se ve la lista correcta.
+- Selecciona varios archivos con una pulsación larga para descargarlos o borrarlos de una vez.
+- Lista de conexiones renovada: la carpeta se ve destacada en cada una.
+- El menú ⋮ también está en las carpetas.
+- En horizontal, la barra de Android ya no tapa los botones de la carpeta.
+- S3: si la región no es la correcta, la app lo dice y, si puede, indica cuál es.
