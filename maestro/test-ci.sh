@@ -19,7 +19,8 @@ case "$*" in
   "logcat -d -s"*) grep TestRunner "$E/logcat" 2>/dev/null;;
   "logcat -d"*) cat "$E/logcat" 2>/dev/null;;
   "shell dumpsys window"*) [ -e "$E/aviso" ] && echo "  Window #3 Window{1a2b u0 $(cat "$E/aviso")}:";;
-  "shell uiautomator"*) echo '<node resource-id="android:id/aerr_close" bounds="[70,1175][1010,1301]" /><node resource-id="android:id/aerr_wait" class="x" bounds="[70,1301][1010,1427]" />';;
+  "shell "*"uiautomator dump"*) [ -e "$E/volcado-falla" ] && [[ $* == *"rm -f /data/local/tmp/aviso.xml;"* ]] && exit 1
+    echo '<node resource-id="android:id/aerr_close" bounds="[70,1175][1010,1301]" /><node resource-id="android:id/aerr_wait" class="x" bounds="[70,1301][1010,1427]" />';;
   "shell am force-stop"*) rm -f "$E/aviso";;
   "shell settings put"*) [ -e "$E/cuelgue" ] && echo 'Application Not Responding: app.shareon' >"$E/aviso";;
   "shell input tap"*) echo "$*" >>"$E/toques"; rm -f "$E/aviso";;
@@ -85,10 +86,56 @@ bien "puerto de Maestro ocupado: se repite" 0 $rc "EMULADOR: el controlador de M
 nuevo; echo "mkdir -p \$r; echo '{\"text\" : \"System UI isn'\"'\"'t responding\"}' >\$r/step-006-x.json; $paso" >"$E/abrir-1"; prueba flujos abrir
 bien "aviso solo en la pantalla guardada: se repite" 0 $rc "EMULADOR: aviso del sistema en pantalla: \"System UI" "$salida"
 
+# seleccion con el ejecutar.sh de verdad: /sdcard/Download es $E/sd y Maestro deja lo que diga $E/guardar.
+mkdir "$T/bin2"
+cat >"$T/bin2/adb" <<'A'
+#!/bin/bash
+case "$4" in
+  *sdcard/Download*)
+    echo "$4" >>"$E/ordenes"
+    if [ -e "$E/adb-falla" ] && [[ $4 == *sha256sum* ]]; then exit 1; fi
+    command -v sha256sum >/dev/null || { sha256sum() { shasum -a 256 "$@"; }; export -f sha256sum; }
+    exec bash -c "${4//\/sdcard\/Download/$E/sd}";;
+esac
+exec "$T/bin/adb" "$@"
+A
+cat >"$T/bin2/maestro" <<'A'
+#!/bin/bash
+echo x >>"$E/pasadas"
+cd "$LOTE" || exit 1
+for f in $(cat "$E/guardar"); do cp "$f" "$E"/sd/lote-ci-*/; done
+[ -e "$E/sin-carpeta" ] && rm -r "$E"/sd/lote-ci-*
+rm -r carpeta-lote lote-a.txt lote-b.txt
+A
+printf '#!/bin/bash\nexit 0\n' | tee "$T/bin2/python3" >"$T/bin2/curl"
+printf '#!/bin/bash\n[ "$1" = -c ] && set -- -c 10 "$3"\nexec /usr/bin/head "$@"\n' >"$T/bin2/head"
+chmod +x "$T/bin2/"*
+seleccion() { # <archivos que guarda la app>
+  # Una copia: ejecutar.sh deja sus registros junto a él, y los de esta prueba no deben mezclarse con los reales.
+  mkdir "$E/maestro" && cp "$(dirname "$CI")/ejecutar.sh" "$E/maestro/"; REGISTROS=$E/build/maestro
+  mkdir "$E/sd"; echo "$1" >"$E/guardar"; echo png >"$E/png"
+  salida=$(export T LOTE="$E/lote" PNG_ORIGEN="$E/png" MAESTRO="$T/bin2/maestro" ADB="$T/bin2/adb" PATH="$T/bin2:$PATH"
+    EJECUTAR=$E/maestro/ejecutar.sh ESPERA=1 bash "$CI" flujos seleccion 2>&1); rc=$?
+  pasadas=$(grep -c x "$E/pasadas")
+}
+nuevo; seleccion "lote-a.txt lote-b.txt"
+bien "seleccion guarda los dos: correcto" 0 $rc "descargados y borrados solo los marcados" "$salida"
+nuevo; seleccion ""
+bien "seleccion no guarda nada: rojo, por la app" 1 $rc "CAUSA seleccion (intento 1): APP: el resultado no es el esperado (código 9)" "$salida"
+bien "  sin repetir" 0 0 "=1=" "=$pasadas="
+nuevo; seleccion "lote-a.txt"
+bien "seleccion guarda solo uno: rojo, por la app" 1 $rc "APP: el resultado no es el esperado (código 9)" "$salida"
+nuevo; touch "$E/adb-falla"; seleccion "lote-a.txt lote-b.txt"
+bien "adb falla al leer lo guardado: sigue siendo del emulador" 1 $rc "CAUSA seleccion (intento 1): EMULADOR: no respondió" "$salida"
+nuevo; touch "$E/sin-carpeta"; seleccion ""
+bien "no se puede entrar en la carpeta: código 4" 1 $rc "rc=4" "$salida"
+
 nuevo; prueba listo 20
 bien "emulador desocupado" 0 $rc "Emulador listo" "$salida"
 nuevo; echo "$SYSUI" >"$E/aviso"; prueba listo 20
 bien "cierra el aviso y espera" 0 $rc "se cierra: $SYSUI" "$salida"
+nuevo; echo "$SYSUI" >"$E/aviso"; touch "$E/volcado-falla"; prueba listo 1
+bien "si falla el volcado, no pulsa con el anterior" 0 0 "nada" "$(cat "$E/toques" 2>/dev/null || echo nada)"
 nuevo; touch "$E/ocupado"; PAUSA=1 prueba listo 2
 bien "emulador ocupado: avisa y sigue" 0 $rc "sigue ocupado" "$salida"
 

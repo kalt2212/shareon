@@ -31,7 +31,8 @@ cerrar_avisos() {
     [ -n "$aviso" ] || return 0
     if es_de_la_app <<<"$aviso"; then echo "Aviso de la app en pantalla: $aviso"; return 2; fi
     echo "Aviso del sistema en pantalla, se cierra: $aviso"
-    xml=$(en_dispositivo "uiautomator dump /data/local/tmp/aviso.xml >/dev/null 2>&1 && cat /data/local/tmp/aviso.xml")
+    # Sin el volcado anterior: si este falla, no se pulsa donde estaba otro aviso.
+    xml=$(en_dispositivo "rm -f /data/local/tmp/aviso.xml; uiautomator dump /data/local/tmp/aviso.xml >/dev/null 2>&1 && cat /data/local/tmp/aviso.xml")
     for boton in aerr_wait aerr_close; do
       marco=$(grep -oE "resource-id=\"android:id/$boton\"[^>]*bounds=\"[^\"]*\"" <<<"$xml" | head -n 1 | sed 's/.*bounds="//' | tr -c '0-9\n' ' ')
       [ -z "$marco" ] || break

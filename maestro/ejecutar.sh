@@ -126,7 +126,8 @@ if [ "$FLUJO" = seleccion ]; then
   # Se descargaron y borraron lote-a y lote-b; la descarga cancelada no deja nada. Lo demás sigue igual en el servidor,
   # menos carpeta-lote, que se borró entera.
   [ ! -e "$LOTE/carpeta-lote" ] || terminar 9 "carpeta-lote sigue en el servidor"
-  BAJADOS=$(en_dispositivo "cd /sdcard/Download/$CARPETA && sha256sum *") || terminar 4 "no se puede leer $CARPETA en $SERIAL"
+  # Una carpeta vacía no es un fallo del dispositivo: la app no guardó nada, y eso lo dice la comparación (9).
+  BAJADOS=$(en_dispositivo "cd /sdcard/Download/$CARPETA || exit 1; sha256sum * 2>/dev/null; true") || terminar 4 "no se puede leer $CARPETA en $SERIAL"
   BAJADOS=$(printf '%s\n' "$BAJADOS" | tr -d '\r' | tr -s ' ')
   QUEDAN=$(huellas "$LOTE") || terminar 3 "no se puede leer $LOTE"
   printf 'En el dispositivo:\n%s\nEn el servidor:\n%s\n' "$BAJADOS" "$QUEDAN" | tee -a "$REGISTRO"
