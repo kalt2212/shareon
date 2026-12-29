@@ -345,7 +345,7 @@ def active_rollout(releases):
 
 
 def plan_release(track, releases, version_code, name, notes, percent):
-    """Adds a version to a track. Production always starts as a staged rollout."""
+    """Adds a version to a track. In production, below 100 % it starts as a staged rollout."""
     if track == PRODUCTION and percent is None:
         raise ReleaseError("En producción hay que indicar --rollout con el porcentaje inicial.")
     if track != PRODUCTION and percent is not None:
@@ -358,11 +358,13 @@ def plan_release(track, releases, version_code, name, notes, percent):
     new = {"name": name, "versionCodes": [str(version_code)], "releaseNotes": notes, "status": "completed"}
     keep = [r for r in releases if r["status"] == "draft"]
     if percent is not None:
-        new.update(status="inProgress", userFraction=fraction(percent))
-        # The users outside the rollout stay on the completed release, so it has to stay in the track.
-        keep += [r for r in releases if r["status"] == "completed"]
-        if not any(r["status"] == "completed" for r in keep):
+        completed = [r for r in releases if r["status"] == "completed"]
+        if not completed:
             raise ReleaseError("Producción no tiene una versión completa sobre la que escalonar.")
+        if percent < 100:
+            new.update(status="inProgress", userFraction=fraction(percent))
+            # The users outside the rollout stay on the completed release, so it has to stay in the track.
+            keep += completed
     return [new] + keep
 
 
@@ -710,10 +712,12 @@ def cmd_promote(args):
     if args.source == args.track:
         raise ReleaseError("El canal de origen y el de destino son el mismo.")
     automatic = args.expected_commit is not None or args.expected_version_code is not None
-    if automatic and (args.source != "internal" or args.track != PRODUCTION or args.rollout != 20 or
+    if automatic and (args.source != "internal" or args.track != PRODUCTION or args.rollout != 100 or
             not re.fullmatch(r"[0-9a-f]{40}", args.expected_commit or "") or
             not 8 <= (args.expected_version_code or 0) <= 2100000000):
-        raise ReleaseError("La promoción automática requiere internas, producción al 20 %, commit exacto y versionCode posterior a 7.")
+        raise ReleaseError("La promoción automática requiere internas, producción al 100 %, commit exacto y versionCode posterior a 7.")
+    if not automatic and args.rollout == 100:
+        raise ReleaseError("Pasar al 100 % de una vez exige --expected-commit y --expected-version-code.")
     api = connect(args)
     with Edit(api) as edit:
         done = [r for r in edit.releases(args.source) if r["status"] == "completed"]
@@ -804,7 +808,7 @@ def parser():
     s = sub.add_parser("promote", help="pasa a otro canal una versión ya subida con este script")
     s.add_argument("--from", dest="source", default="internal", help="canal de origen (por defecto internal)")
     s.add_argument("--track", required=True, help="canal de destino")
-    s.add_argument("--rollout", type=percentage(False), help="porcentaje inicial; obligatorio en producción")
+    s.add_argument("--rollout", type=percentage(True), help="porcentaje inicial; obligatorio en producción. 100 solo con las dos opciones --expected-*")
     s.add_argument("--expected-commit", help="commit completo aprobado; activa las guardas de promoción automática")
     s.add_argument("--expected-version-code", type=int, help="versionCode aprobado en las pruebas internas")
     s.set_defaults(run=cmd_promote)

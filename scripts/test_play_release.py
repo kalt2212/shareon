@@ -423,11 +423,20 @@ class PlanTest(unittest.TestCase):
         new, *rest = pr.plan_release("production", [HALTED, OLD], 8, "n", [], 5)
         self.assertEqual((new["status"], new["userFraction"], rest), ("inProgress", 0.05, [OLD]))
 
+    def test_production_for_everyone_replaces_the_completed_release_and_keeps_drafts(self):
+        plan = pr.plan_release("production", [OLD, DRAFT], 8, "n", [], 100)
+        self.assertEqual(plan, [{"name": "n", "versionCodes": ["8"], "releaseNotes": [], "status": "completed"}, DRAFT])
+        # Just below 100 it is still staged.
+        self.assertEqual(pr.plan_release("production", [OLD], 8, "n", [], 99.99)[0]["status"], "inProgress")
+
     def test_production_refusals(self):
         self.refuses("--rollout", pr.plan_release, "production", [OLD], 7, "n", [], None)
         self.refuses("en curso", pr.plan_release, "production", [STAGED, OLD], 8, "n", [], 5)
         self.refuses("no es más nueva", pr.plan_release, "production", [OLD], 6, "n", [], 5)
         self.refuses("sobre la que escalonar", pr.plan_release, "production", [], 7, "n", [], 5)
+        self.refuses("sobre la que escalonar", pr.plan_release, "production", [DRAFT], 7, "n", [], 100)
+        self.refuses("en curso", pr.plan_release, "production", [STAGED, OLD], 8, "n", [], 100)
+        self.refuses("no es más nueva", pr.plan_release, "production", [OLD], 6, "n", [], 100)
         self.refuses("solo se usa", pr.plan_release, "internal", [], 7, "n", [], 5)
 
     def test_expand_and_complete(self):
@@ -694,15 +703,18 @@ class CommandTest(RepoCase):
         summary = {"track": "internal", "activeArtifacts": [{"versionCode": 8}],
                    "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"}
         self.play.summaries["internal"] = [summary]
-        base = ("promote", "--track", "production", "--rollout", "20")
+        base = ("promote", "--track", "production", "--rollout", "100")
         def promote(commit=self.head, code="8"):
             return self.main(*base, "--expected-commit", commit, "--expected-version-code", code)
         for commit, code in (("0" * 40, "8"), (self.head, "9"), (self.head, "7")):
             self.assertEqual(promote(commit, code)[0], 1)
             self.nothing_changed()
-        self.play.live["production"] = [HALTED, OLD]
-        self.assertEqual(promote()[0], 1)
-        self.nothing_changed()
+        for busy in (HALTED, STAGED, DRAFT):
+            self.play.live["production"] = [busy, OLD]
+            code, out = promote()
+            self.assertEqual(code, 1)
+            self.assertIn("no se modifica", out)
+            self.nothing_changed()
         self.play.live["production"] = [OLD]
         self.play.summaries["internal"] = [{**summary, "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_IN_REVIEW"}]
         self.assertEqual(promote()[0], 1)
@@ -710,9 +722,33 @@ class CommandTest(RepoCase):
         self.play.summaries["internal"] = [summary]
         code, out = promote()
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.play.live["production"][0]["versionCodes"], ["8"])
-        self.assertEqual(self.play.live["production"][0]["userFraction"], 0.2)
+        self.assertIn("al 100 %", out)
+        self.assertEqual([(r["status"], r["versionCodes"], "userFraction" in r) for r in self.play.live["production"]],
+                         [("completed", ["8"], False)])
         self.assertFalse(any("bundles?" in call for call in self.play.calls))
+
+    def test_automatic_promotion_refuses_other_arguments_before_calling_google(self):
+        good = {"--from": "internal", "--track": "production", "--rollout": "100",
+                "--expected-commit": self.head, "--expected-version-code": "8"}
+        for change in ({"--rollout": "20"}, {"--rollout": "99.99"}, {"--from": "alpha"}, {"--track": "beta"},
+                       {"--expected-commit": None}, {"--expected-version-code": None},
+                       {"--expected-commit": self.head[:12]}, {"--expected-commit": self.head + "0"},
+                       {"--expected-commit": "A" * 40}, {"--expected-commit": ""},
+                       {"--expected-version-code": "7"}, {"--expected-version-code": "0"},
+                       {"--expected-version-code": "2100000001"}):
+            options = [x for k, v in {**good, **change}.items() if v is not None for x in (k, v)]
+            args = pr.parser().parse_args(["--repo", str(self.repo), "--key", self.key, "promote", *options])
+            # Straight to the command: main() has its own check of --track and --rollout.
+            with self.subTest(change), self.assertRaisesRegex(pr.ReleaseError, "promoción automática requiere"):
+                pr.cmd_promote(args)
+        self.assertEqual(self.play.calls, [])
+
+    def test_everyone_at_once_needs_the_approved_candidate(self):
+        self.play.live["internal"] = [{**OLD, "name": f"1.5.0 (8) {self.head[:12]}", "versionCodes": ["8"]}]
+        code, out = self.main("promote", "--track", "production", "--rollout", "100")
+        self.assertEqual(code, 1)
+        self.assertIn("exige --expected-commit", out)
+        self.assertEqual(self.play.calls, [])
 
     def test_review_status_reports_published_without_an_edit(self):
         self.play.summaries["production"] = [{"track": "production", "activeArtifacts": [{"versionCode": c}],

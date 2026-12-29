@@ -59,10 +59,14 @@ código no se puede distinguir, el comando falla; no se debe inferir la publicac
 Esta consulta no sube ni promociona nada. La firma y el acceso de publicación siguen en el Mac.
 
 El turno automático de Orca solo procesa candidatos futuros aprobados (código mayor que 7). Desde el Mac, llama a
-`promote --track production --rollout 20 --expected-commit <SHA completo> --expected-version-code <código>`
+`promote --track production --rollout 100 --expected-commit <SHA completo> --expected-version-code <código>`
 solo después de verificar en Linear el QA independiente y la prueba real de internas para ese commit, código y AAB.
 El comando vuelve a validar CI, origen en internas y estado de publicación, y se detiene si ya hay un despliegue o
-borrador en producción. No compila ni sube otro bundle, ni amplía por sí solo el 20 %. El comando manual mantiene su uso.
+borrador en producción. No compila ni sube otro bundle.
+
+Esa promoción publica para todos de una vez: no hay despliegue escalonado, así que `halt` ya no puede detenerla. Si la
+versión sale mal, la única salida es publicar otra con un `versionCode` mayor. Solo admite el 100 %. A mano, sin las dos
+opciones `--expected-*`, `promote` sigue exigiendo un porcentaje menor que 100 y `rollout 100` completa un despliegue en curso.
 
 ## La compilación en CircleCI
 
