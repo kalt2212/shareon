@@ -168,7 +168,7 @@ ${table(
   ],
   "Sentidos de sincronización",
 )}
-<p>Se copia el contenido de la carpeta elegida, con sus subcarpetas, directamente dentro de la carpeta que tienes abierta en el NAS. Si quieres separarlo de otros archivos, abre antes una carpeta propia para esa copia.</p>
+<p>La sincronización empareja la carpeta que tienes abierta en el NAS con la carpeta que eliges en el móvil, con sus subcarpetas: el contenido de una se copia directamente en la otra, según el sentido elegido. Si quieres separarlo de otros archivos, usa una carpeta propia en el lado que recibe la copia (en ambos sentidos, en los dos).</p>
 <p>Si la conexión tiene activado «Solo lectura», solo aparece «Servidor → dispositivo».</p>
 
 <h2 id="despues">Repetir, revisar o quitar la sincronización</h2>

@@ -167,7 +167,7 @@ ${table(
   ],
   "Sync directions",
 )}
-<p>The contents of the folder you choose, including subfolders, are copied straight into the folder you have open on the NAS. To keep them apart from other files, open a dedicated folder first.</p>
+<p>Sync pairs the folder you have open on the NAS with the folder you choose on the phone, including subfolders: the contents of one are copied straight into the other, in the direction you choose. To keep them apart from other files, use a dedicated folder on the side that receives the copy (on both sides with “Both ways”).</p>
 <p>If the connection has “Read-only” turned on, only “Server → device” is offered.</p>
 
 <h2 id="afterwards">Repeat, check or remove the sync</h2>
