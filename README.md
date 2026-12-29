@@ -15,8 +15,8 @@ Browse your NAS from your phone and sync a folder over Wi-Fi. ShareOn connects t
 ## Try it with your NAS
 
 1. Connect your phone to the same Wi-Fi network as your NAS.
-2. Tap **Add connection**, choose **SMB** and enter your server and share details.
-3. Open a photo to preview it. To copy a folder to your phone, choose **Server → device** in the sync dialog and select a local folder.
+2. Tap **Add connection**, choose **SMB** and enter your server and share details. Tap **Save**, then open the connection.
+3. Open a photo to preview it. To copy a folder to your phone, open that folder, tap **⋮ → Sync this folder**, choose **Server → device** and select a local folder.
 
 If ShareOn helps you access your files, star this repository to bookmark it.
 
