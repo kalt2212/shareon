@@ -18,6 +18,9 @@ export const PACKAGE = "app.shareon";
 export const VERSION = "1.4.0";
 // Ficha pública de la app.
 export const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE}`;
+// Precio que publica esa ficha (0: gratis), comprobado el 2026-12-29. Si cambia, cambia también los
+// textos «gratis» / «free» de content/ y scripts/build.mjs.
+export const PLAY_PRICE = { amount: "0", currency: "EUR" };
 export const MIN_ANDROID = "8.0";
 
 // Único interruptor de la analítica de la web (DataBuddy). Apagada hasta que seguridad la apruebe

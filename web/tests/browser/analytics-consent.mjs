@@ -127,7 +127,7 @@ tour: try {
   const bannerButtons = `(() => [...document.querySelectorAll('#analytics-consent-actions button')].map(b => b.textContent))()`;
 
   if (!ANALYTICS_ENABLED) {
-    const PATHS = ["/", "/para-it", "/seguridad", "/protocolos", "/cambios", "/privacidad", "/ayuda", "/ayuda/enviada", "/no-existe",
+    const PATHS = ["/", "/sincronizar-android-nas-smb", "/en/sync-android-nas-smb", "/para-it", "/seguridad", "/protocolos", "/cambios", "/privacidad", "/ayuda", "/ayuda/enviada", "/no-existe",
       "/en/", "/en/for-it", "/en/security", "/en/protocols", "/en/changelog", "/en/privacy", "/en/help", "/en/help/sent"];
     for (const p of PATHS) {
       reset();

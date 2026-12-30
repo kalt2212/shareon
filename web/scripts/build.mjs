@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, copyFileSync } from "node:fs";
 import { join, dirname, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ORIGIN, CONTACT_URL, APP_NAME, VERSION, MIN_ANDROID, PACKAGE, PLAY_URL, LAST_REVIEWED, ANALYTICS_ENABLED } from "../site.config.mjs";
+import { ORIGIN, CONTACT_URL, APP_NAME, VERSION, MIN_ANDROID, PACKAGE, PLAY_URL, PLAY_PRICE, LAST_REVIEWED, ANALYTICS_ENABLED } from "../site.config.mjs";
 import * as es from "../content/es.mjs";
 import * as en from "../content/en.mjs";
 import { esc } from "../content/helpers.mjs";
@@ -146,6 +146,10 @@ function jsonLd(loc, page) {
       image: OG_IMAGE,
       url: `${ORIGIN}/`,
       description: home.description,
+      installUrl: PLAY_URL,
+      sameAs: PLAY_URL,
+      // La ficha de Google Play publica la app con precio 0 (site.config.mjs).
+      offers: { "@type": "Offer", price: PLAY_PRICE.amount, priceCurrency: PLAY_PRICE.currency, url: PLAY_URL },
       publisher: { "@id": `${ORIGIN}/#organization` },
     },
     {
@@ -180,6 +184,24 @@ function jsonLd(loc, page) {
         "@type": "Question",
         name: f.q,
         acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    });
+  }
+  if (page.howto) {
+    // Mismos pasos que la lista visible (howtoHtml).
+    graph.push({
+      "@type": "HowTo",
+      "@id": `${url}#howto`,
+      name: page.h1,
+      description: page.description,
+      inLanguage: ui.lang,
+      mainEntityOfPage: { "@id": `${url}#page` },
+      step: page.howto.map((s, i) => ({
+        "@type": "HowToStep",
+        position: i + 1,
+        name: s.name,
+        text: s.text,
+        url: `${url}#${ui.stepId}-${i + 1}`,
       })),
     });
   }
@@ -249,6 +271,11 @@ function faqHtml(faq) {
   return `<dl class="faq">${faq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl>`;
 }
 
+// Los pasos son texto sin etiquetas: el JSON-LD los reutiliza tal cual.
+function howtoHtml(steps, stepId) {
+  return `<ol class="steps">${steps.map((s, i) => `<li id="${stepId}-${i + 1}"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></li>`).join("")}</ol>`;
+}
+
 const fill = (html, page, loc) =>
   html
     .replace("{{helpform}}", () => renderHelpForm(loc))
@@ -256,6 +283,7 @@ const fill = (html, page, loc) =>
       if (!asset[n]) throw new Error(`Imagen desconocida: ${n}`);
       return asset[n];
     })
+    .replace("{{howto}}", () => (page.howto ? howtoHtml(page.howto, locales[loc].ui.stepId) : ""))
     .replace("{{faq}}", page.faq ? faqHtml(page.faq) : "");
 
 function render(loc, page) {
@@ -431,10 +459,10 @@ Shareon (${VERSION}, package \`${PACKAGE}\`) is a remote file client for Android
 
 ## Datos clave / Key facts
 
-- Versión / Version: ${VERSION} en Producción de Google Play / in Production on Google Play (${PLAY_URL}).
+- Versión / Version: ${VERSION} en Producción de Google Play / in Production on Google Play (${PLAY_URL}). Descarga gratuita / Free to download.
 - Plataforma / Platform: Android ${MIN_ANDROID}+ (API 26+), interfaz en español e inglés / Spanish and English interface.
 - Protocolos / Protocols: SMB 3 (smbj 0.15, NTLMv2, cifrado por defecto / encrypted by default), SFTP (sshj 0.40, contraseña o clave OpenSSH/PEM, huella \`SHA256:…\` / password or OpenSSH/PEM key, \`SHA256:…\` pinning), FTPS explícito (AUTH TLS / explicit AUTH TLS), FTP (sin cifrar, desactivable por IT / unencrypted, disableable by IT), WebDAV (HTTPS o HTTP, Basic y Digest con preferencia SHA-256 / Basic and Digest preferring SHA-256) y S3 compatible (Firma V4, path-style / Signature V4, path-style).
-- Sincronización / Sync: periódica cada 6 horas con Wi-Fi (WorkManager). No propaga borrados y marca como conflicto cualquier archivo modificado en ambos lados / Periodic every 6 hours on Wi-Fi (WorkManager). Does not propagate deletions and flags files modified on both sides as conflicts.
+- Sincronización / Sync: periódica opcional, programada cada 6 horas con WorkManager en redes sin límite de datos (normalmente Wi-Fi) y con la batería no baja; Android puede retrasarla. No propaga borrados y marca como conflicto cualquier archivo modificado en ambos lados / Optional periodic sync, scheduled every 6 hours with WorkManager on unmetered networks (normally Wi-Fi) while the battery is not low; Android may delay it. Does not propagate deletions and flags files modified on both sides as conflicts.
 - Selección múltiple (1.4.0) / Multi-select (1.4.0): pulsación larga para seleccionar varios archivos y descargarlos o eliminarlos en lote, con políticas DLP y eventos de auditoría por archivo / long press to select several files and download or delete them at once, with DLP policies and audit events per file.
 - Administración IT / IT management: configuración gestionada de Android Enterprise (39 claves opcionales en \`app_restrictions.xml\`: 35 para protocolos y políticas MDM y 4 para proveedores externos), bloqueo de conexiones, controles DLP, huellas SFTP obligatorias y auditoría opcional hacia SIEM (JSON, CEF o Splunk HEC sobre HTTPS o syslog TLS) / Android Enterprise managed configuration (39 optional keys in \`app_restrictions.xml\`: 35 for protocols and MDM policies and 4 for external providers), connection locking, DLP controls, mandatory SFTP host keys and optional SIEM audit (JSON, CEF or Splunk HEC over HTTPS or syslog TLS).
 - Seguridad y privacidad / Security and privacy: secretos cifrados con AES-256-GCM y Android Keystore, \`allowBackup=false\`, sin servidores intermedios propios, sin SDK de analítica, publicidad ni informes de fallos en la app Android; si la organización configura por MDM un proveedor externo y el usuario inicia sesión, los tokens se guardan cifrados en el dispositivo y los archivos de esa conexión van a ese proveedor / secrets encrypted with AES-256-GCM and Android Keystore, \`allowBackup=false\`, no own intermediary servers, no analytics, advertising or crash-reporting SDK in the Android app; if the organisation sets up an external provider through its MDM and the user signs in, the tokens are stored encrypted on the device and the files of that connection go to that provider.
@@ -445,6 +473,7 @@ ${ANALYTICS_ENABLED ? "" : "- Esta web / This website: no usa analítica ni cook
 ## Páginas / Pages
 
 - ${line("es", "home")} · ${line("en", "home")}
+- ${line("es", "nas")} · ${line("en", "nas")}: cómo sincronizar una carpeta de Android con un NAS por SMB y Wi-Fi, límites y errores de conexión / how to sync an Android folder with a NAS over SMB and Wi-Fi, limits and connection errors.
 - ${line("es", "it")} · ${line("en", "it")}: claves de configuración gestionada, políticas DLP, auditoría SIEM / managed configuration keys, DLP policies, SIEM audit.
 - ${line("es", "security")} · ${line("en", "security")}
 - ${line("es", "protocols")} · ${line("en", "protocols")}

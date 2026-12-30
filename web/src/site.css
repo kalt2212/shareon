@@ -61,6 +61,11 @@ pre code{background:none;padding:0;color:inherit;overflow-wrap:normal}
 .toc ul{margin:.3em 0;padding-left:1.2em}
 .faq dt{font-weight:700;margin-top:1.2em}
 .faq dd{margin:.3em 0 0}
+.steps{padding-left:1.6em}
+.steps li::marker{font-weight:700}
+.steps h3{margin:1.2em 0 .2em}
+.steps p{margin:0}
+.page-head p+p{margin-top:.8em}
 .muted{color:var(--muted)}
 .site-foot{background:var(--bg-2);border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;padding:28px 0}
 .site-foot ul{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 16px}
