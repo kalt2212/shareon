@@ -6,6 +6,7 @@ What changes for users and IT admins in each version. Format: [Keep a Changelog]
 
 ### Fixed
 - When a WebDAV, SFTP, FTPS, FTP or S3 connection fails, for example after an upload is cut, the message no longer talks about SMB and port 445: it says what to check before trying again. SMB keeps its own help.
+- "Privacy policy" in the ⋮ menu now opens the current policy on the ShareOn website instead of an old page.
 
 ## 1.4.0
 
