@@ -1166,7 +1166,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    private val PRIVACY_URL = "https://shareon-privacy.vercel.app/"
+    private val PRIVACY_URL = "https://shareon.securecontacts.app/privacidad"
 
     /**
      * Browser sign-in. Dropbox/OneDrive/Box: their page opens in the browser and comes back to
