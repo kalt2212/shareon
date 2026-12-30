@@ -4,7 +4,7 @@
 
 # ShareOn for Android
 
-Browse your NAS from your phone and sync a folder over Wi-Fi. ShareOn connects to SMB 3, SFTP, FTPS, FTP, WebDAV and S3. Android Enterprise admins can configure connections and restrict protocols through MDM.
+Browse your NAS from your Android phone and sync folders in either direction. Automatic sync requires an unmetered network and only runs when the battery is not low. ShareOn connects to SMB 3, SFTP, FTPS, FTP, WebDAV and S3. Android Enterprise admins can configure connections and restrict protocols through MDM.
 
 [Install ShareOn on Google Play](https://play.google.com/store/apps/details?id=app.shareon)
 
@@ -284,7 +284,8 @@ Bloqueo con biometría o PIN · Archivos sin conexión.
   avisa de que la región no coincide y muestra la correcta si el servidor la indica, pero no cambia sola: usa el endpoint
   y la región del bucket. Sin STS/credenciales temporales.
 - Sincronización: copia archivos nuevos o cambiados; no propaga borrados y deja sin tocar los archivos cambiados en
-  los dos lados (los avisa como conflicto). La periódica (cada 6 h, WiFi) la ejecuta WorkManager.
+  los dos lados (los avisa como conflicto). WorkManager programa la sincronización automática
+  cada 6 horas. Solo se ejecuta si Android considera que la red no tiene límite de datos y la batería no está baja.
 - Nube: Dropbox, Google Drive, OneDrive y Box probados contra simulaciones de sus API (paginación, subidas grandes,
   conflictos, renovación de tokens), no contra cuentas reales. Borrar los envía a la papelera del proveedor (Dropbox
   los conserva en su historial). Google Docs/Hojas/Presentaciones se ven como .docx/.xlsx/.pptx y se descargan exportados;
