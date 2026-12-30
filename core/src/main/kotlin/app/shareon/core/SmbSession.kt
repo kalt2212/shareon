@@ -103,7 +103,7 @@ class SmbSession private constructor(
                 return SmbSession(conn, client, connection, session, share)
             } catch (e: Exception) {
                 runCatching { client.close() }
-                throw SmbErrors.map(e)
+                throw SmbErrors.map(e, Protocol.SMB)
             } finally {
                 // The NTLM exchange is over: do not keep the password in memory longer than needed.
                 pwChars.fill('\u0000')
@@ -121,7 +121,7 @@ class SmbSession private constructor(
         try { block() }
         catch (c: CancellationException) { throw c }
         catch (v: IllegalArgumentException) { throw v }
-        catch (e: Exception) { throw SmbErrors.map(e) }
+        catch (e: Exception) { throw SmbErrors.map(e, Protocol.SMB) }
     }
 
     override fun list(path: String): List<RemoteEntry> = io {

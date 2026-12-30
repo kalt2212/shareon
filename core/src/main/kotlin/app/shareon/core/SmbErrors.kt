@@ -34,9 +34,12 @@ class SmbError(
 
 object SmbErrors {
 
-    fun message(kind: ErrorKind): String = when (kind) {
+    /** @param protocol the protocol that failed, when known: the port help for SMB is only for SMB. */
+    fun message(kind: ErrorKind, protocol: Protocol? = null): String = when (kind) {
         ErrorKind.HOST_NOT_FOUND -> L.t("No se encuentra el servidor. Revisa el nombre del host o la conexión a Internet.", "Server not found. Check the host name or your Internet connection.")
-        ErrorKind.PORT_BLOCKED -> L.t("No se puede conectar con ese puerto del servidor. En SMB (445) es habitual que la red móvil o la operadora lo bloquee: prueba con otra WiFi o VPN.", "Can't connect to that server port. For SMB (445), mobile networks and carriers often block it: try another Wi-Fi network or a VPN.")
+        ErrorKind.PORT_BLOCKED -> if (protocol == Protocol.SMB)
+            L.t("No se puede conectar con ese puerto del servidor. En SMB (445) es habitual que la red móvil o la operadora lo bloquee: prueba con otra WiFi o VPN.", "Can't connect to that server port. For SMB (445), mobile networks and carriers often block it: try another Wi-Fi network or a VPN.")
+        else L.t("No se puede conectar con el servidor. Comprueba la red (WiFi, datos o VPN) y que el servidor esté encendido, y vuelve a intentarlo. Si sigue igual, revisa el servidor y el puerto de la conexión.", "Can't connect to the server. Check your network (Wi-Fi, mobile data or VPN) and that the server is on, then try again. If it still fails, check the server and port of this connection.")
         ErrorKind.AUTH_FAILED -> L.t("Usuario o contraseña incorrectos.", "Incorrect user name or password.")
         ErrorKind.ACCESS_DENIED -> L.t("Sin permiso para esta carpeta o acción.", "You don't have permission for this folder or action.")
         ErrorKind.SHARE_NOT_FOUND -> L.t("La carpeta compartida o la ruta base no existe.", "The shared folder or base path doesn't exist.")
@@ -85,7 +88,8 @@ object SmbErrors {
             (region?.let { L.t(" La correcta es $it.", " The correct region is $it.") } ?: "") +
             L.t(" Edita la conexión y pon el servidor y la región que corresponden.", " Edit the connection and set the matching server and region.")
 
-    fun of(kind: ErrorKind, technical: String, cause: Throwable? = null) = SmbError(kind, message(kind), technical, cause)
+    fun of(kind: ErrorKind, technical: String, cause: Throwable? = null, protocol: Protocol? = null) =
+        SmbError(kind, message(kind, protocol), technical, cause)
 
     private val secretInText = Regex("""((?:password|passwd|pwd|secret|Npassword)\s*[=:]\s*)(\S+)""", RegexOption.IGNORE_CASE)
     private val uriInText = Regex("""\b[A-Za-z][A-Za-z0-9+.-]*://[^\s<>"]+""")
@@ -113,7 +117,7 @@ object SmbErrors {
     }
 
     /** Walks the cause chain and maps the first recognisable failure. */
-    fun map(t: Throwable): SmbError {
+    fun map(t: Throwable, protocol: Protocol? = null): SmbError {
         if (t is SmbError) return t
         val chain = generateSequence(t) { it.cause.takeIf { c -> c !== it } }.take(12).toList()
         // Exception messages are shown in Diagnostics: never let a credential through, whatever threw it.
@@ -141,13 +145,13 @@ object SmbErrors {
                 is javax.net.ssl.SSLHandshakeException, is javax.net.ssl.SSLPeerUnverifiedException,
                 is java.security.cert.CertificateException -> return of(ErrorKind.CERTIFICATE, "TLS certificate rejected", t)
                 is UnknownHostException -> return of(ErrorKind.HOST_NOT_FOUND, technical, t)
-                is ConnectException, is NoRouteToHostException, is SocketTimeoutException -> return of(ErrorKind.PORT_BLOCKED, technical, t)
+                is ConnectException, is NoRouteToHostException, is SocketTimeoutException -> return of(ErrorKind.PORT_BLOCKED, technical, t, protocol)
             }
         }
         val lower = technical.lowercase()
         return when {
             "encrypt" in lower -> of(ErrorKind.ENCRYPTION_UNSUPPORTED, technical, t)
-            "connection refused" in lower || "timed out" in lower -> of(ErrorKind.PORT_BLOCKED, technical, t)
+            "connection refused" in lower || "timed out" in lower -> of(ErrorKind.PORT_BLOCKED, technical, t, protocol)
             "transport" in lower || "closed" in lower || "reset" in lower -> of(ErrorKind.DISCONNECTED, technical, t)
             else -> of(ErrorKind.UNKNOWN, technical, t)
         }
