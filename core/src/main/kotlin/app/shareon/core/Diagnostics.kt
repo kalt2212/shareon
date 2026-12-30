@@ -48,7 +48,7 @@ object Diagnostics {
                     conn.hostKey.isNotBlank()) HostKeys.pinProblem(conn.hostKey) else null
                 // The S3 region is the only server value kept: it was validated when the error was created.
                 val region = mapped.s3Region.takeIf { kind == ErrorKind.S3_REGION_MISMATCH }
-                val message = pinProblem ?: if (region != null) SmbErrors.s3RegionMessage(region) else SmbErrors.message(kind)
+                val message = pinProblem ?: if (region != null) SmbErrors.s3RegionMessage(region) else SmbErrors.message(kind, conn.protocol)
                 val error = SmbError(kind, message, kind.name, s3Region = region)
                 failure = error
                 steps += DiagStep(name, false, error.userMessage + "\n" + kind.name, System.currentTimeMillis() - t0)
