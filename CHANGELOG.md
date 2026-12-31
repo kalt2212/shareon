@@ -7,6 +7,7 @@ What changes for users and IT admins in each version. Format: [Keep a Changelog]
 ### Fixed
 - When a WebDAV, SFTP, FTPS, FTP or S3 connection fails, for example after an upload is cut, the message no longer talks about SMB and port 445: it says what to check before trying again. SMB keeps its own help.
 - "Privacy policy" in the ⋮ menu now opens the current policy on the ShareOn website instead of an old page.
+- When you set up a folder sync, the repeat option now states its real conditions: every 6 hours if the network is unmetered and the battery is not low. It used to say "on Wi-Fi". When it runs has not changed.
 
 ## 1.4.0
 

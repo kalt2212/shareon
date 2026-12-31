@@ -62,7 +62,8 @@ fun SyncSetupDialog(vm: AppViewModel, folder: String, allowDown: Boolean, allowU
                     }
                 }
                 Row(Modifier.fillMaxWidth().clickable { periodic = !periodic }, verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(periodic, { periodic = it }); Text(L.t("Repetir cada 6 horas con WiFi", "Repeat every 6 hours on Wi-Fi"))
+                    Checkbox(periodic, { periodic = it })
+                    Text(L.t("Repetir cada 6 horas si la red no tiene límite de datos y la batería no está baja", "Repeat every 6 hours if the network is unmetered and the battery is not low"))
                 }
                 Text(
                     L.t("Se copian archivos nuevos o cambiados y nunca se borra nada. Si las dos copias han cambiado o difieren sin una referencia previa, se conservan ambas y se indica el conflicto.",
