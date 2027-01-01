@@ -24,7 +24,7 @@ export const ui = {
   home: "Inicio",
   stepId: "paso",
   crumbsLabel: "Ruta de navegación",
-  footerStatus: `Shareon ${VERSION} está en Producción de Google Play. Paquete <code>${PACKAGE}</code>.`,
+  footerStatus: `ShareOn ${VERSION} está en Producción de Google Play. Paquete <code>${PACKAGE}</code>.`,
   footerContact: `¿Una duda o un problema? Usa el <a href="/ayuda">formulario de ayuda</a>.`,
   footerReviewed: `Contenido revisado frente al repositorio el ${LAST_REVIEWED}.`,
   footerNav: "Pie de página",
@@ -37,17 +37,17 @@ export const pages = [
     path: "/",
     updated: "2026-12-29",
     nav: "Inicio",
-    title: "Shareon: archivos SMB 3, SFTP, FTPS, WebDAV y S3 en Android, gestionables por MDM",
+    title: "ShareOn: archivos SMB 3, SFTP, FTPS, WebDAV y S3 en Android, gestionables por MDM",
     description:
-      "Shareon es una app para Android que abre y sincroniza archivos por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. IT la configura con Android Enterprise. En Google Play.",
+      "ShareOn es una app para Android que abre y sincroniza archivos por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. IT la configura con Android Enterprise. En Google Play.",
     hero: true,
     h1: "Tus archivos de SMB 3, SFTP, FTPS, FTP, WebDAV y S3, en una sola app de Android",
-    intro: `<p class="lead">Shareon es un cliente de archivos remotos para Android. Cada persona añade sus conexiones, o el equipo de IT las envía y las bloquea desde su MDM con la configuración gestionada de Android Enterprise.</p>
+    intro: `<p class="lead">ShareOn es un cliente de archivos remotos para Android. Cada persona añade sus conexiones, o el equipo de IT las envía y las bloquea desde su MDM con la configuración gestionada de Android Enterprise.</p>
 <p><span class="badge">En Google Play</span> La versión ${VERSION} está publicada en Producción de Google Play.</p>
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">Ver en Google Play</a><a class="btn btn-alt" href="/para-it">Para IT: configuración gestionada</a></div>`,
     body: `
-<h2>Qué es Shareon</h2>
-<p>Shareon (versión ${VERSION}, paquete <code>${PACKAGE}</code>) es una aplicación Android para abrir, gestionar y sincronizar archivos remotos mediante SMB 3, SFTP, FTPS, FTP, WebDAV y S3. Funciona en Android ${MIN_ANDROID} (API 26) o posterior, con interfaz en español e inglés, y está publicada en Producción de Google Play. La app conecta directamente el dispositivo con el servidor configurado (o con un proveedor externo, si tu organización lo configura por MDM), sin servidores propios intermedios y sin SDK de analítica, publicidad ni informes de fallos.</p>
+<h2>Qué es ShareOn</h2>
+<p>ShareOn (versión ${VERSION}, paquete <code>${PACKAGE}</code>) es una aplicación Android para abrir, gestionar y sincronizar archivos remotos mediante SMB 3, SFTP, FTPS, FTP, WebDAV y S3. Funciona en Android ${MIN_ANDROID} (API 26) o posterior, con interfaz en español e inglés, y está publicada en Producción de Google Play. La app conecta directamente el dispositivo con el servidor configurado (o con un proveedor externo, si tu organización lo configura por MDM), sin servidores propios intermedios y sin SDK de analítica, publicidad ni informes de fallos.</p>
 
 <h2>Qué hace</h2>
 <div class="grid">
@@ -61,7 +61,7 @@ export const pages = [
 ${table(
   ["Característica", "Detalle"],
   [
-    ["Versión y disponibilidad", `Shareon ${VERSION} (paquete <code>${PACKAGE}</code>), publicada en Producción de Google Play. Descarga gratuita.`],
+    ["Versión y disponibilidad", `ShareOn ${VERSION} (paquete <code>${PACKAGE}</code>), publicada en Producción de Google Play. Descarga gratuita.`],
     ["Requisitos", `Android ${MIN_ANDROID} (API 26) o posterior. Interfaz en español e inglés.`],
     ["Protocolos publicados", "SMB 3, SFTP, FTPS (AUTH TLS), FTP, WebDAV (HTTPS/HTTP) y S3 compatible."],
     ["Sincronización", "Automática opcional, programada cada 6 horas en redes sin límite de datos (normalmente Wi-Fi); conserva ediciones locales en caso de conflicto y no propaga borrados."],
@@ -69,13 +69,13 @@ ${table(
     ["Administración IT", "39 claves opcionales en <code>app_restrictions.xml</code> (35 para protocolos y políticas MDM, 4 para proveedores externos), con estado en consola EMM y auditoría SIEM opcional."],
     ["Privacidad en la app", "Sin cuentas propias, sin servidores propios por los que pasen los archivos y sin SDK de analítica ni publicidad."],
   ],
-  "Datos clave de Shareon",
+  "Datos clave de ShareOn",
 )}
 
 <figure class="figure">
   <picture>
     <source type="image/webp" srcset="{{img:social-preview-640.webp}} 640w, {{img:social-preview-1280.webp}} 1280w" sizes="(min-width: 1040px) 1000px, 100vw">
-    <img src="{{img:social-preview-1280.webp}}" width="1280" height="640" loading="lazy" decoding="async" alt="Shareon: un cliente de archivos para Android con SMB 3, SFTP, FTPS, WebDAV y S3, gestionable desde tu MDM. Etiquetas: sincronización de carpetas, Azure Files, Android Enterprise.">
+    <img src="{{img:social-preview-1280.webp}}" width="1280" height="640" loading="lazy" decoding="async" alt="ShareOn: un cliente de archivos para Android con SMB 3, SFTP, FTPS, WebDAV y S3, gestionable desde tu MDM. Etiquetas: sincronización de carpetas, Azure Files, Android Enterprise.">
   </picture>
   <figcaption>Imagen de presentación del proyecto (en inglés).</figcaption>
 </figure>
@@ -85,7 +85,7 @@ ${table(
 <p>La interfaz está en español e inglés. Requiere Android ${MIN_ANDROID} o posterior.</p>
 
 <h2>Qué todavía no hace</h2>
-<p>Shareon prioriza la transparencia sobre sus límites técnicos y de despliegue. La versión ${VERSION} está cubierta por pruebas automatizadas y flujos en emulador Android, aunque la entrega de configuración gestionada desde una consola EMM real (como Intune) todavía no se ha probado en producción. Además, existen estas limitaciones conocidas:</p>
+<p>ShareOn prioriza la transparencia sobre sus límites técnicos y de despliegue. La versión ${VERSION} está cubierta por pruebas automatizadas y flujos en emulador Android, aunque la entrega de configuración gestionada desde una consola EMM real (como Intune) todavía no se ha probado en producción. Además, existen estas limitaciones conocidas:</p>
 <ul>
   <li>SMB solo con NTLMv2: no admite Kerberos ni AD DS.</li>
   <li>La sincronización no propaga borrados y no toca los archivos que cambian en los dos lados: los marca como conflicto.</li>
@@ -98,7 +98,7 @@ ${table(
 <h2>Preguntas frecuentes</h2>
 {{faq}}
 
-<h2>Instalar Shareon</h2>
+<h2>Instalar ShareOn</h2>
 <p>La versión ${VERSION} está disponible en la ficha pública de Google Play para Android ${MIN_ANDROID} o posterior. Para dudas o incidencias, consulta el <a href="/ayuda">formulario de ayuda</a>.</p>
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">Ver en Google Play</a></div>
 
@@ -107,20 +107,20 @@ ${table(
 `,
     faq: [
       {
-        q: "¿Está Shareon en Google Play?",
-        a: `Sí. Shareon ${VERSION} (paquete ${PACKAGE}) está publicada en Producción de Google Play para dispositivos con Android ${MIN_ANDROID} (API 26) o posterior, con interfaz en español e inglés.`,
+        q: "¿Está ShareOn en Google Play?",
+        a: `Sí. ShareOn ${VERSION} (paquete ${PACKAGE}) está publicada en Producción de Google Play para dispositivos con Android ${MIN_ANDROID} (API 26) o posterior, con interfaz en español e inglés.`,
       },
       {
         q: "¿Necesito un MDM para usarla?",
-        a: "No. Shareon funciona sin MDM en cualquier teléfono o tableta Android compatible: cada persona añade y gestiona sus propias conexiones SMB 3, SFTP, FTPS, FTP, WebDAV o S3 desde la pantalla principal. La configuración gestionada de Android Enterprise es opcional y solo se aplica si la app se despliega con una consola EMM.",
+        a: "No. ShareOn funciona sin MDM en cualquier teléfono o tableta Android compatible: cada persona añade y gestiona sus propias conexiones SMB 3, SFTP, FTPS, FTP, WebDAV o S3 desde la pantalla principal. La configuración gestionada de Android Enterprise es opcional y solo se aplica si la app se despliega con una consola EMM.",
       },
       {
-        q: "¿Mis archivos pasan por servidores de Shareon?",
-        a: "No. Según el código publicado, Shareon no tiene cuentas propias ni servidores intermedios: los archivos viajan directamente entre el dispositivo Android y los servidores que configuras (SMB 3, SFTP, FTPS, FTP, WebDAV o S3). Si tu organización configura por MDM el acceso a un proveedor externo e inicias sesión en él, los archivos de esa conexión van a ese proveedor. La app solo envía registros al colector SIEM si tu organización activa audit_endpoint. La app Android no incluye SDK de analítica, publicidad ni informes de fallos.",
+        q: "¿Mis archivos pasan por servidores de ShareOn?",
+        a: "No. Según el código publicado, ShareOn no tiene cuentas propias ni servidores intermedios: los archivos viajan directamente entre el dispositivo Android y los servidores que configuras (SMB 3, SFTP, FTPS, FTP, WebDAV o S3). Si tu organización configura por MDM el acceso a un proveedor externo e inicias sesión en él, los archivos de esa conexión van a ese proveedor. La app solo envía registros al colector SIEM si tu organización activa audit_endpoint. La app Android no incluye SDK de analítica, publicidad ni informes de fallos.",
       },
       {
         q: "¿Qué versiones de Android admite?",
-        a: `Shareon admite Android ${MIN_ANDROID} (API 26) o posterior. Las contraseñas y claves privadas se protegen con Android Keystore y AES-256-GCM, y la sincronización periódica requiere una red sin límite de datos, normalmente Wi-Fi.`,
+        a: `ShareOn admite Android ${MIN_ANDROID} (API 26) o posterior. Las contraseñas y claves privadas se protegen con Android Keystore y AES-256-GCM, y la sincronización periódica requiere una red sin límite de datos, normalmente Wi-Fi.`,
       },
     ],
   },
@@ -130,13 +130,13 @@ ${table(
     path: "/sincronizar-android-nas-smb",
     updated: "2026-12-29",
     nav: "Guía NAS",
-    title: "Cómo sincronizar una carpeta de Android con un NAS por SMB | Shareon",
+    title: "Cómo sincronizar una carpeta de Android con un NAS por SMB | ShareOn",
     description:
-      "Aprende a sincronizar una carpeta de Android con tu NAS por SMB en Shareon. Elige el sentido de la copia y resuelve problemas de conexión.",
+      "Aprende a sincronizar una carpeta de Android con tu NAS por SMB en ShareOn. Elige el sentido de la copia y resuelve problemas de conexión.",
     h1: "Cómo sincronizar una carpeta de Android con un NAS por SMB",
     // Textos de la app: SyncScreens.kt, EditorScreen.kt, ConnectionsScreen.kt, BrowserScreen.kt y
     // SmbErrors.kt en 1.4.0. Comportamiento: Sync.kt, SyncJobs.kt, SafTree.kt y SmbSession.kt.
-    intro: `<p>Para sincronizar una carpeta de Android con un NAS por SMB, conecta el móvil por Wi-Fi a la red del NAS. En Shareon, añade una conexión SMB con la dirección del NAS y el nombre de la carpeta compartida. Abre la carpeta que quieras sincronizar y pulsa ⋮ → «Sincronizar esta carpeta». Elige el sentido de la copia y la carpeta del móvil. Puedes activar la sincronización automática, normalmente por Wi-Fi.</p>`,
+    intro: `<p>Para sincronizar una carpeta de Android con un NAS por SMB, conecta el móvil por Wi-Fi a la red del NAS. En ShareOn, añade una conexión SMB con la dirección del NAS y el nombre de la carpeta compartida. Abre la carpeta que quieras sincronizar y pulsa ⋮ → «Sincronizar esta carpeta». Elige el sentido de la copia y la carpeta del móvil. Puedes activar la sincronización automática, normalmente por Wi-Fi.</p>`,
     body: `
 <nav class="toc" aria-label="En esta página"><ul>
   <li><a href="#requisitos">Qué necesitas</a></li>
@@ -149,8 +149,8 @@ ${table(
 
 <h2 id="requisitos">Qué necesitas</h2>
 <ul>
-  <li>Un móvil o tableta con Android ${MIN_ANDROID} o posterior y <a href="${PLAY_URL}">Shareon, gratis en Google Play</a>. Esta guía corresponde a la versión ${VERSION}.</li>
-  <li>Un NAS con SMB activado y una carpeta compartida. Shareon usa SMB 3 con cifrado; si desactivas el cifrado, también admite SMB 2. No admite SMB 1.</li>
+  <li>Un móvil o tableta con Android ${MIN_ANDROID} o posterior y <a href="${PLAY_URL}">ShareOn, gratis en Google Play</a>. Esta guía corresponde a la versión ${VERSION}.</li>
+  <li>Un NAS con SMB activado y una carpeta compartida. ShareOn usa SMB 3 con cifrado; si desactivas el cifrado, también admite SMB 2. No admite SMB 1.</li>
   <li>El usuario y la contraseña del NAS. Para copiar del móvil al NAS, ese usuario necesita permiso de escritura en la carpeta.</li>
   <li>El móvil y el NAS en la misma red.</li>
 </ul>
@@ -176,10 +176,10 @@ ${table(
 
 <h2 id="limites">Límites que conviene conocer</h2>
 <ul>
-  <li><strong>No es instantánea.</strong> Si activas la repetición, Shareon programa la sincronización cada 6 horas. Android puede retrasarla. Esa sincronización automática requiere una red sin límite de datos y que la batería no esté baja; «Sincronizar ahora» no. Si el NAS no está al alcance en ese momento, por ejemplo porque estás en otra Wi-Fi, esa vez falla y se prueba en la siguiente.</li>
+  <li><strong>No es instantánea.</strong> Si activas la repetición, ShareOn programa la sincronización cada 6 horas. Android puede retrasarla. Esa sincronización automática requiere una red sin límite de datos y que la batería no esté baja; «Sincronizar ahora» no. Si el NAS no está al alcance en ese momento, por ejemplo porque estás en otra Wi-Fi, esa vez falla y se prueba en la siguiente.</li>
   <li><strong>La sincronización no propaga los borrados.</strong> Un archivo borrado en un lado sigue en el otro. Con «En ambos sentidos» reaparece donde lo borraste; en un solo sentido, reaparece si lo borras en el destino.</li>
   <li><strong>No guarda versiones anteriores.</strong> Si cambias un archivo en el origen, la copia nueva sustituye a la anterior. No la uses como única copia de seguridad.</li>
-  <li><strong>Los conflictos los resuelves tú.</strong> Si un archivo ha cambiado en los dos lados, Shareon no toca ninguno y lo indica en el resumen. Guarda ambas copias fuera de las carpetas sincronizadas antes de elegir qué versión conservar. Comprueba el sentido de la copia antes de volver a sincronizar. El conflicto seguirá apareciendo hasta que quites de su carpeta sincronizada la copia que descartes.</li>
+  <li><strong>Los conflictos los resuelves tú.</strong> Si un archivo ha cambiado en los dos lados, ShareOn no toca ninguno y lo indica en el resumen. Guarda ambas copias fuera de las carpetas sincronizadas antes de elegir qué versión conservar. Comprueba el sentido de la copia antes de volver a sincronizar. El conflicto seguirá apareciendo hasta que quites de su carpeta sincronizada la copia que descartes.</li>
   <li><strong>Una copia cortada puede quedar incompleta en el NAS.</strong> La siguiente vez puede aparecer como conflicto. Comprueba que el original del móvil está bien, borra la copia incompleta del NAS y sincroniza otra vez.</li>
   <li><strong>Algunos nombres se omiten sin aviso.</strong> No se copian archivos ni carpetas cuyo nombre contenga <code>\\ / : * ? " &lt; &gt; |</code>, ni los que empiecen o acaben con un espacio.</li>
 </ul>
@@ -192,19 +192,19 @@ ${table(
     ["«No se ha encontrado ningún servidor»", "Solo afecta a la búsqueda automática: el NAS puede no anunciarse en la red. Comprueba que el móvil está en la misma Wi-Fi o escribe la IP del NAS en «Servidor»."],
     ["«No se encuentra el servidor»", "Revisa el nombre que has escrito. Si sigue fallando, usa la IP del NAS."],
     ["«No se puede conectar con ese puerto del servidor»", "Comprueba que el NAS está encendido, que tiene SMB activado y que su IP no ha cambiado. El puerto habitual es el 445. Con datos móviles es frecuente que la operadora lo bloquee: usa la Wi-Fi del NAS o una VPN."],
-    ["«Usuario o contraseña incorrectos»", "Escribe el usuario del NAS, no el de otra cuenta. «Dominio» puede quedar vacío si tu NAS no usa ninguno. Shareon entra con NTLMv2, no con Kerberos."],
+    ["«Usuario o contraseña incorrectos»", "Escribe el usuario del NAS, no el de otra cuenta. «Dominio» puede quedar vacío si tu NAS no usa ninguno. ShareOn entra con NTLMv2, no con Kerberos."],
     ["«La carpeta compartida o la ruta base no existe»", "En «Carpeta compartida (share)» va el nombre del recurso compartido tal como aparece en el NAS. Las subcarpetas van en «Subcarpeta inicial (opcional)»."],
     ["«Sin permiso para esta carpeta o acción»", "Da permiso a ese usuario sobre la carpeta en el NAS; para subir archivos, también de escritura."],
     ["«El servidor no acepta cifrado SMB3»", "Activa el cifrado SMB 3 en el NAS si lo permite. Si no, y solo en una red de confianza, edita la conexión y desactiva «Exigir cifrado SMB3 (obligatorio en Azure Files)»: los archivos viajarán sin cifrar por esa red."],
   ],
   "Mensajes de error de la conexión y qué comprobar",
 )}
-<p>¿Sigue sin funcionar? Escríbenos desde el <a href="/ayuda">formulario de ayuda</a> con el paso que falla, sin contraseñas ni nombres de servidor. Más detalles técnicos en <a href="/protocolos#smb">SMB 3 en Shareon</a> y <a href="/seguridad#red">Seguridad en la red</a>.</p>
+<p>¿Sigue sin funcionar? Escríbenos desde el <a href="/ayuda">formulario de ayuda</a> con el paso que falla, sin contraseñas ni nombres de servidor. Más detalles técnicos en <a href="/protocolos#smb">SMB 3 en ShareOn</a> y <a href="/seguridad#red">Seguridad en la red</a>.</p>
 `,
     // Única fuente de los pasos visibles ({{howto}}) y del HowTo de JSON-LD.
     howto: [
       { name: "Conecta el móvil a la red del NAS", text: "Conecta el móvil por Wi-Fi a la red local del NAS." },
-      { name: "Crea una conexión SMB", text: "Abre Shareon, pulsa «Añadir conexión» y comprueba que pone «Protocolo: SMB». Pulsa «Buscar servidores en mi red» y elige tu NAS. Si no aparece, escribe su nombre o su IP en «Servidor»." },
+      { name: "Crea una conexión SMB", text: "Abre ShareOn, pulsa «Añadir conexión» y comprueba que pone «Protocolo: SMB». Pulsa «Buscar servidores en mi red» y elige tu NAS. Si no aparece, escribe su nombre o su IP en «Servidor»." },
       { name: "Indica la carpeta y el usuario", text: "Escribe el nombre de la carpeta en «Carpeta compartida (share)» y rellena «Usuario» y «Contraseña» con los datos del NAS. Deja activado el cifrado SMB3." },
       { name: "Prueba y guarda", text: "Pulsa «Probar conexión». Cuando veas «Todo correcto.», pulsa «Guardar»." },
       { name: "Abre la carpeta del NAS", text: "Toca la conexión y entra en la carpeta que quieres sincronizar. Pulsa el menú ⋮ de arriba y elige «Sincronizar esta carpeta»." },
@@ -218,15 +218,15 @@ ${table(
     path: "/para-it",
     updated: "2026-12-29",
     nav: "Para IT",
-    title: "Shareon para IT: configuración gestionada de Android Enterprise",
+    title: "ShareOn para IT: configuración gestionada de Android Enterprise",
     description:
-      "Claves de configuración gestionada de Shareon: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.",
-    h1: "Shareon para IT: configuración gestionada",
-    intro: `<p>Shareon admite la configuración gestionada de Android Enterprise. Desde un MDM compatible, el equipo de IT puede definir conexiones, limitar protocolos, restringir la subida, el borrado y la exportación de archivos y configurar el envío de eventos a su SIEM. La entrega desde una consola EMM real todavía no se ha probado.</p>
+      "Claves de configuración gestionada de ShareOn: conexiones, protocolos permitidos, huellas SSH, DLP, auditoría hacia el SIEM y estado en la consola MDM.",
+    h1: "ShareOn para IT: configuración gestionada",
+    intro: `<p>ShareOn admite la configuración gestionada de Android Enterprise. Desde un MDM compatible, el equipo de IT puede definir conexiones, limitar protocolos, restringir la subida, el borrado y la exportación de archivos y configurar el envío de eventos a su SIEM. La entrega desde una consola EMM real todavía no se ha probado.</p>
 <p>El esquema está en la app, así que una consola EMM compatible muestra cada clave con su título y su descripción.</p>`,
     body: `
 <div class="note" role="note">
-  <p><strong>Configuración gestionada en la versión de Google Play.</strong> Shareon ${VERSION}, publicada en Producción, incluye el esquema de configuración gestionada y aplica los valores que Android le entrega desde el MDM.</p>
+  <p><strong>Configuración gestionada en la versión de Google Play.</strong> ShareOn ${VERSION}, publicada en Producción, incluye el esquema de configuración gestionada y aplica los valores que Android le entrega desde el MDM.</p>
   <p>No se ha probado todavía un despliegue real en Intune ni en otro EMM, perfil de trabajo o dispositivo físico gestionado. Lo que sigue describe el comportamiento implementado y probado con pruebas automáticas.</p>
 </div>
 
@@ -329,11 +329,11 @@ ${table(
     faq: [
       {
         q: "¿Funciona con mi MDM?",
-        a: "Shareon declara su esquema de configuración gestionada como cualquier app de Android Enterprise, así que una consola EMM compatible muestra sus claves. No se ha probado todavía en un despliegue real de Intune ni de otro EMM: haz primero una prueba con pocos dispositivos.",
+        a: "ShareOn declara su esquema de configuración gestionada como cualquier app de Android Enterprise, así que una consola EMM compatible muestra sus claves. No se ha probado todavía en un despliegue real de Intune ni de otro EMM: haz primero una prueba con pocos dispositivos.",
       },
       {
         q: "¿La versión de Google Play admite configuración gestionada?",
-        a: `Sí. Shareon ${VERSION} incluye el esquema y lee la configuración gestionada de Android Enterprise. La entrega desde una consola EMM real no se ha probado todavía.`,
+        a: `Sí. ShareOn ${VERSION} incluye el esquema y lee la configuración gestionada de Android Enterprise. La entrega desde una consola EMM real no se ha probado todavía.`,
       },
       {
         q: "¿Qué pasa con una conexión que incumple la política?",
@@ -351,11 +351,11 @@ ${table(
     path: "/seguridad",
     updated: "2026-12-18",
     nav: "Seguridad",
-    title: "Seguridad de Shareon: cifrado, huellas SSH, DLP y cómo informar de un fallo",
+    title: "Seguridad de ShareOn: cifrado, huellas SSH, DLP y cómo informar de un fallo",
     description:
-      "Cómo protege Shareon credenciales y conexiones: Android Keystore, SMB 3 cifrado, huellas SFTP SHA-256, controles DLP y cómo informar de una vulnerabilidad.",
+      "Cómo protege ShareOn credenciales y conexiones: Android Keystore, SMB 3 cifrado, huellas SFTP SHA-256, controles DLP y cómo informar de una vulnerabilidad.",
     h1: "Seguridad",
-    intro: `<p>Qué protege Shareon en el dispositivo y en la red, qué controles tiene IT y cómo informar de una vulnerabilidad.</p>`,
+    intro: `<p>Qué protege ShareOn en el dispositivo y en la red, qué controles tiene IT y cómo informar de una vulnerabilidad.</p>`,
     body: `
 <nav class="toc" aria-label="En esta página"><ul>
   <li><a href="#informar">Informar de una vulnerabilidad</a></li>
@@ -420,12 +420,12 @@ ssh-keygen -l -E sha256 -f claves.txt   # copia el SHA256:… de esa misma líne
     path: "/protocolos",
     updated: "2026-12-29",
     nav: "Protocolos",
-    title: "Protocolos de Shareon: SMB 3, SFTP, FTPS, FTP, WebDAV y S3",
+    title: "Protocolos de ShareOn: SMB 3, SFTP, FTPS, FTP, WebDAV y S3",
     description:
-      "Qué admite Shareon en cada protocolo: SMB 3 con cifrado, SFTP con clave y huella, FTPS explícito, FTP, WebDAV con Basic y Digest, y S3 compatible.",
+      "Qué admite ShareOn en cada protocolo: SMB 3 con cifrado, SFTP con clave y huella, FTPS explícito, FTP, WebDAV con Basic y Digest, y S3 compatible.",
     h1: "Protocolos",
-    intro: `<p>Shareon se conecta por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. SFTP y FTPS siempre cifran la conexión; SMB y S3 lo hacen por defecto, WebDAV solo por HTTPS y FTP nunca. Para un NAS o un PC con Windows de tu red, lo habitual es SMB.</p>
-<p>Qué admite Shareon en cada protocolo, con qué biblioteca y con qué límites conocidos.</p>`,
+    intro: `<p>ShareOn se conecta por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. SFTP y FTPS siempre cifran la conexión; SMB y S3 lo hacen por defecto, WebDAV solo por HTTPS y FTP nunca. Para un NAS o un PC con Windows de tu red, lo habitual es SMB.</p>
+<p>Qué admite ShareOn en cada protocolo, con qué biblioteca y con qué límites conocidos.</p>`,
     body: `
 ${table(
   ["Protocolo", "Cifrado", "Para qué", "Valor de <code>protocol</code>"],
@@ -493,9 +493,9 @@ ${table(
     path: "/cambios",
     updated: "2026-12-29",
     nav: "Cambios",
-    title: "Cambios en Shareon: novedades de cada versión",
+    title: "Cambios en ShareOn: novedades de cada versión",
     description:
-      "Qué cambia para usuarios y administradores de IT en cada versión de Shareon, a partir del CHANGELOG del proyecto.",
+      "Qué cambia para usuarios y administradores de IT en cada versión de ShareOn, a partir del CHANGELOG del proyecto.",
     h1: "Cambios",
     intro: `<p>Qué cambia para usuarios y administradores de IT en cada versión. Resumen del CHANGELOG del proyecto.</p>`,
     body: `
@@ -566,14 +566,14 @@ ${table(
     path: "/ayuda",
     updated: "2026-12-18",
     nav: "Ayuda",
-    title: "Ayuda de Shareon: escribe al equipo desde el formulario",
+    title: "Ayuda de ShareOn: escribe al equipo desde el formulario",
     description:
-      "Formulario para escribir al equipo de Shareon: un problema con la app, una duda u otra consulta. Te respondemos al correo que indiques.",
+      "Formulario para escribir al equipo de ShareOn: un problema con la app, una duda u otra consulta. Te respondemos al correo que indiques.",
     h1: "Ayuda",
-    intro: `<p>Escríbenos si algo no funciona en la app o si tienes otra consulta. El mensaje llega por correo al equipo de Shareon y te contestamos a la dirección que indiques.</p>`,
+    intro: `<p>Escríbenos si algo no funciona en la app o si tienes otra consulta. El mensaje llega por correo al equipo de ShareOn y te contestamos a la dirección que indiques.</p>`,
     body: `
 <div class="note" role="note">
-  <p>A Shareon lo mantiene un equipo pequeño. Este formulario no es un servicio de soporte formal: leemos todas las consultas, pero no podemos garantizar un plazo de respuesta.</p>
+  <p>A ShareOn lo mantiene un equipo pequeño. Este formulario no es un servicio de soporte formal: leemos todas las consultas, pero no podemos garantizar un plazo de respuesta.</p>
 </div>
 
 <h2 id="formulario">Tu consulta</h2>
@@ -596,15 +596,15 @@ ${table(
     // Aviso actualizado (ADR-87: reclamación ante una autoridad de control; analítica DataBuddy Free).
     updated: "2026-12-29",
     nav: "Privacidad",
-    title: "Privacidad de Shareon: qué datos guarda la app y adónde se conecta",
+    title: "Privacidad de ShareOn: qué datos guarda la app y adónde se conecta",
     description:
-      "Qué guarda Shareon en tu dispositivo, a qué servidores se conecta y qué puede ver tu organización si la administra con un MDM. Sin analítica ni publicidad en la app.",
+      "Qué guarda ShareOn en tu dispositivo, a qué servidores se conecta y qué puede ver tu organización si la administra con un MDM. Sin analítica ni publicidad en la app.",
     h1: "Privacidad",
-    intro: `<p>Qué guarda Shareon, adónde se conecta y qué puede ver tu organización. Esta página describe lo que hace el código de la app a fecha ${LAST_REVIEWED}.</p>`,
+    intro: `<p>Qué guarda ShareOn, adónde se conecta y qué puede ver tu organización. Esta página describe lo que hace el código de la app a fecha ${LAST_REVIEWED}.</p>`,
     body: `
 <h2>Resumen</h2>
 <ul>
-  <li>Shareon no tiene cuentas de usuario propias ni servidores propios por los que pasen tus archivos.</li>
+  <li>ShareOn no tiene cuentas de usuario propias ni servidores propios por los que pasen tus archivos.</li>
   <li>Las dependencias de la app no incluyen SDK de analítica, publicidad ni informes de fallos.</li>
   <li>Tus datos de conexión se quedan en el dispositivo, con los secretos cifrados.</li>
   <li>Si tu organización administra la app y activa la auditoría, recibe un registro de tus acciones.</li>
@@ -659,7 +659,7 @@ ${websiteAnalytics}
 <ul>
   <li><strong>Qué datos recoge</strong>: tu nombre (opcional), el correo en el que quieres la respuesta, el tema que eliges y tu mensaje.</li>
   <li><strong>Para qué</strong>: solo para leer tu consulta y responderte. No se usan para publicidad ni se añaden a ninguna lista.</li>
-  <li><strong>Adónde van</strong>: el servidor de esta web (Cloudflare Workers) los envía por correo electrónico, con Cloudflare Email Routing, al equipo de Shareon. La web no los guarda en ninguna base de datos. Tu correo va como dirección de respuesta para poder contestarte.</li>
+  <li><strong>Adónde van</strong>: el servidor de esta web (Cloudflare Workers) los envía por correo electrónico, con Cloudflare Email Routing, al equipo de ShareOn. La web no los guarda en ninguna base de datos. Tu correo va como dirección de respuesta para poder contestarte.</li>
   <li><strong>Protección contra el spam</strong>: el envío lo protege Cloudflare Turnstile, que carga un script de Cloudflare en esa página y analiza señales del navegador para distinguir personas de programas automáticos. Cloudflare trata esos datos según su <a href="https://www.cloudflare.com/turnstile-privacy-policy/">aviso de privacidad de Turnstile</a>. Para limitar los envíos seguidos, el servidor usa tu dirección IP de forma temporal, sin guardarla.</li>
   <li><strong>Base</strong>: tu consentimiento, que das con la casilla del formulario. Puedes retirarlo pidiendo que borremos tu consulta.</li>
   <li><strong>Cuánto tiempo</strong>: el correo se conserva el tiempo necesario para atender la consulta.</li>
@@ -678,10 +678,10 @@ ${websiteAnalytics}
 // Confirmación tras enviar el formulario (no indexable; fuera del sitemap y del menú).
 export const helpSent = {
   title: "Consulta enviada",
-  description: "Tu consulta se ha enviado al equipo de Shareon desde el formulario de ayuda.",
+  description: "Tu consulta se ha enviado al equipo de ShareOn desde el formulario de ayuda.",
   h1: "Consulta enviada",
-  body: `<p>Gracias. Tu mensaje se ha enviado al equipo de Shareon. Si podemos ayudarte o necesitamos más datos, te escribiremos al correo que has indicado.</p>
-<p class="muted">Shareon no ofrece un servicio de soporte formal ni plazos de respuesta.</p>
+  body: `<p>Gracias. Tu mensaje se ha enviado al equipo de ShareOn. Si podemos ayudarte o necesitamos más datos, te escribiremos al correo que has indicado.</p>
+<p class="muted">ShareOn no ofrece un servicio de soporte formal ni plazos de respuesta.</p>
 <p><a href="/">Volver al inicio</a> · <a href="/ayuda">Enviar otra consulta</a></p>`,
 };
 

@@ -197,7 +197,7 @@ test("sitemap.xml lista las 16 páginas con alternates y no las confirmaciones",
 
 test("robots.txt, llms.txt y security.txt", () => {
   assert.match(readFileSync(join(pub, "robots.txt"), "utf8"), new RegExp(`Sitemap: ${ORIGIN}/sitemap.xml`));
-  assert.match(readFileSync(join(pub, "llms.txt"), "utf8"), /^# Shareon\n\n> /);
+  assert.match(readFileSync(join(pub, "llms.txt"), "utf8"), /^# ShareOn\n\n> /);
   const sec = readFileSync(join(pub, ".well-known", "security.txt"), "utf8");
   assert.match(sec, /^Contact: https:\/\//m);
   const exp = new Date(sec.match(/^Expires: (.+)$/m)[1]);
@@ -228,7 +228,7 @@ test("ninguna dirección de correo en lo publicado (HTML, llms.txt, security.txt
   for (const { path, src } of all) assert.ok(!src.includes(HELP_SENDER), path);
 });
 
-test("Shareon 1.4.0 en Producción de Google Play: CTA, JSON-LD y sin restos de la Alpha", () => {
+test("ShareOn 1.4.0 en Producción de Google Play: CTA, JSON-LD y sin restos de la Alpha", () => {
   assert.equal(VERSION, "1.4.0");
   for (const path of ["/", "/en/"]) {
     const src = all.find((x) => x.path === path).src;
@@ -345,8 +345,8 @@ test("privacidad ES/EN: sección del formulario con datos, finalidad, envío por
   const en = page("/en/privacy");
   assert.match(es, /<h2 id="formulario-ayuda">Formulario de ayuda<\/h2>/);
   assert.match(en, /<h2 id="help-form">Help form<\/h2>/);
-  for (const re of [/nombre \(opcional\)/, /correo electrónico[^<]*al equipo de Shareon/, /Cloudflare Turnstile/, /el tiempo necesario para atender la consulta/]) assert.match(es, re);
-  for (const re of [/name \(optional\)/, /by email[^<]*to the Shareon team/, /Cloudflare Turnstile/, /as long as needed to handle your request/]) assert.match(en, re);
+  for (const re of [/nombre \(opcional\)/, /correo electrónico[^<]*al equipo de ShareOn/, /Cloudflare Turnstile/, /el tiempo necesario para atender la consulta/]) assert.match(es, re);
+  for (const re of [/name \(optional\)/, /by email[^<]*to the ShareOn team/, /Cloudflare Turnstile/, /as long as needed to handle your request/]) assert.match(en, re);
 });
 
 test("privacidad ES/EN: consentimiento previo, GPC, almacenamiento, alcance, IP, encargado, retención y retirada", ON, () => {

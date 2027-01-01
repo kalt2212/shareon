@@ -29,7 +29,7 @@ fun LockScreen(message: String?, onUnlock: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
-            Text(L.t("Shareon está bloqueada", "Shareon is locked"), style = MaterialTheme.typography.titleLarge)
+            Text(L.t("ShareOn está bloqueada", "ShareOn is locked"), style = MaterialTheme.typography.titleLarge)
             Text(L.t("Usa tu huella, cara o PIN para continuar.", "Use your fingerprint, face or PIN to continue."), textAlign = TextAlign.Center)
             message?.let { Spacer(Modifier.height(8.dp)); Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
             Spacer(Modifier.height(24.dp))

@@ -65,7 +65,7 @@ internal suspend fun launchSavedCopy(
                 val mime = resolver.getType(uri)?.takeUnless { it.isBlank() || it == "application/octet-stream" }
                     ?: mimeOf(copy.name.orEmpty())
                 Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
-                    // Android may place a blocked in-task launch on top of Shareon until the next resume.
+                    // Android may place a blocked in-task launch on top of ShareOn until the next resume.
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             } catch (e: CancellationException) {

@@ -1,4 +1,4 @@
-# Contributing to Shareon
+# Contributing to ShareOn
 
 Thanks for looking. We answer issues and pull requests as soon as possible.
 

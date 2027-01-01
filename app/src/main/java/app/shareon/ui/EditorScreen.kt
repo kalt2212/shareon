@@ -225,8 +225,8 @@ fun EditorScreen(vm: AppViewModel, s: Screen.Editor) {
                     when {
                         signedInAs != null -> L.t("Conectado: $signedInAs", "Connected: $signedInAs")
                         signedIn -> L.t("Sesión iniciada${existing?.username?.takeIf { it.isNotEmpty() }?.let { " como $it" } ?: ""}", "Signed in${existing?.username?.takeIf { it.isNotEmpty() }?.let { " as $it" } ?: ""}")
-                        else -> L.t("Se abrirá el navegador para que autorices a Shareon. La contraseña nunca pasa por la app.",
-                            "Your browser will open so you can authorise Shareon. Your password never goes through the app.")
+                        else -> L.t("Se abrirá el navegador para que autorices a ShareOn. La contraseña nunca pasa por la app.",
+                            "Your browser will open so you can authorise ShareOn. Your password never goes through the app.")
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )

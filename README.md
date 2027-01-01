@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/social-preview.png" alt="Shareon: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM" width="640">
+  <img src="docs/media/social-preview.png" alt="ShareOn: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM" width="640">
 </p>
 
 # ShareOn for Android
@@ -27,7 +27,7 @@ With a phone connected over USB and the Android SDK installed:
 git clone https://github.com/kalt2212/shareon.git && cd shareon && ./gradlew :app:installDebug
 ```
 
-Then open Shareon and add a connection. To configure cloud providers (Dropbox, Google Drive, OneDrive, Box), register your own OAuth apps as explained below. Copy [oauth.properties.example](oauth.properties.example) to `oauth.properties` in the project root and edit the local copy. Git ignores `oauth.properties`. Run `./gradlew :app:installDebug` again to install the app with the updated settings.
+Then open ShareOn and add a connection. To configure cloud providers (Dropbox, Google Drive, OneDrive, Box), register your own OAuth apps as explained below. Copy [oauth.properties.example](oauth.properties.example) to `oauth.properties` in the project root and edit the local copy. Git ignores `oauth.properties`. Run `./gradlew :app:installDebug` again to install the app with the updated settings.
 
 - [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 - License: [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
@@ -42,7 +42,7 @@ The rest of this document is in Spanish.
 
 ---
 
-# Shareon para Android
+# ShareOn para Android
 
 Cliente de archivos remotos al estilo Cyberduck: **SMB 3** (Azure Files, NAS, Windows), **SFTP** (contraseña o clave),
 **FTPS**, **FTP**, **WebDAV** (Nextcloud, ownCloud, Synology...; Basic y Digest) y **S3** (AWS, MinIO, Wasabi, Backblaze B2,

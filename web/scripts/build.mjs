@@ -232,7 +232,7 @@ ${localeAlt ? `<meta property="og:locale:alternate" content="${localeAlt}">\n` :
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(lang === "es" ? "Shareon: cliente de archivos para Android con SMB 3, SFTP, FTPS, WebDAV y S3, gestionable desde tu MDM" : "Shareon: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM")}">
+<meta property="og:image:alt" content="${esc(lang === "es" ? "ShareOn: cliente de archivos para Android con SMB 3, SFTP, FTPS, WebDAV y S3, gestionable desde tu MDM" : "ShareOn: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM")}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -453,9 +453,9 @@ write(
 
 ## Resumen / Summary
 
-Shareon (${VERSION}, paquete \`${PACKAGE}\`) es un cliente de archivos remotos para Android ${MIN_ANDROID} (API 26) o posterior, publicado en Producción de Google Play. Permite explorar, previsualizar (imágenes, texto y PDF), descargar, subir, organizar y sincronizar carpetas por SMB 3, SFTP, FTPS, FTP, WebDAV y S3, con conexión directa entre el dispositivo y el servidor configurado (o un proveedor externo, si la organización lo configura por MDM).
+ShareOn (${VERSION}, paquete \`${PACKAGE}\`) es un cliente de archivos remotos para Android ${MIN_ANDROID} (API 26) o posterior, publicado en Producción de Google Play. Permite explorar, previsualizar (imágenes, texto y PDF), descargar, subir, organizar y sincronizar carpetas por SMB 3, SFTP, FTPS, FTP, WebDAV y S3, con conexión directa entre el dispositivo y el servidor configurado (o un proveedor externo, si la organización lo configura por MDM).
 
-Shareon (${VERSION}, package \`${PACKAGE}\`) is a remote file client for Android ${MIN_ANDROID} (API 26) or later, released to Production on Google Play. It lets users browse, preview (images, text and PDF), download, upload, organise and sync folders over SMB 3, SFTP, FTPS, FTP, WebDAV and S3, connecting directly from the device to the configured server (or to an external provider, if the organisation sets one up through its MDM).
+ShareOn (${VERSION}, package \`${PACKAGE}\`) is a remote file client for Android ${MIN_ANDROID} (API 26) or later, released to Production on Google Play. It lets users browse, preview (images, text and PDF), download, upload, organise and sync folders over SMB 3, SFTP, FTPS, FTP, WebDAV and S3, connecting directly from the device to the configured server (or to an external provider, if the organisation sets one up through its MDM).
 
 ## Datos clave / Key facts
 

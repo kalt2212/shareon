@@ -39,7 +39,7 @@ class CloudAuth(
     private val storeFactory: (String) -> TokenStore = { SecretTokenStore(secrets, it) },
 ) {
 
-    /** The company's app (managed configuration) wins over the one built into Shareon. */
+    /** The company's app (managed configuration) wins over the one built into ShareOn. */
     fun oauthApp(p: Protocol): OAuthApp? = policy().oauthApps[p] ?: when (p) {
         Protocol.DROPBOX -> BuildConfig.DROPBOX_APP_KEY.takeIf { it.isNotBlank() }?.let { OAuthApp(it) }
         Protocol.ONEDRIVE -> BuildConfig.ONEDRIVE_CLIENT_ID.takeIf { it.isNotBlank() }?.let { OAuthApp(it) }
