@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Shareon</string>
+    <string name="app_name" translatable="false">ShareOn</string>
     <string name="r_smb_display_name_t">Connection 1: display name</string>
     <string name="r_smb_display_name_d">Label the user will see. E.g.: Azure Files - Documents. Supports %USER_NAME%, %EMAIL%, %DEVICE_NAME%, %SERIAL%.</string>
     <string name="r_smb_host_t">Connection 1: server</string>
@@ -59,7 +59,7 @@
     <string name="r_device_serial_t">Variable: serial number</string>
     <string name="r_device_serial_d">Value for %SERIAL%.</string>
     <string name="r_oauth_dropbox_t">Dropbox: company app key</string>
-    <string name="r_oauth_dropbox_d">App key of your own Dropbox app (PKCE, redirect URI http://localhost:53682/). Empty = the app built into Shareon.</string>
+    <string name="r_oauth_dropbox_d">App key of your own Dropbox app (PKCE, redirect URI http://localhost:53682/). Empty = the app built into ShareOn.</string>
     <string name="r_oauth_onedrive_t">OneDrive: company client ID</string>
     <string name="r_oauth_onedrive_d">Application (client) ID of your Microsoft Entra app ("Mobile and desktop", redirect http://localhost:53682/, Files.ReadWrite). Lets you restrict it to your tenant.</string>
     <string name="r_oauth_box_id_t">Box: company client ID</string>

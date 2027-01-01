@@ -146,7 +146,7 @@ class MainActivity : FragmentActivity() {
         })
         prompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
-                .setTitle(L.t("Desbloquear Shareon", "Unlock Shareon"))
+                .setTitle(L.t("Desbloquear ShareOn", "Unlock ShareOn"))
                 .setSubtitle(L.t("Identifícate para ver tus carpetas", "Verify your identity to see your folders"))
                 .setAllowedAuthenticators(authenticators)
                 .build()

@@ -23,7 +23,7 @@ export const ui = {
   home: "Home",
   stepId: "step",
   crumbsLabel: "Breadcrumb",
-  footerStatus: `Shareon ${VERSION} is in Production on Google Play. Package <code>${PACKAGE}</code>.`,
+  footerStatus: `ShareOn ${VERSION} is in Production on Google Play. Package <code>${PACKAGE}</code>.`,
   footerContact: `A question or a problem? Use the <a href="/en/help">help form</a>.`,
   footerReviewed: `Content checked against the repository on ${LAST_REVIEWED}.`,
   footerNav: "Footer",
@@ -36,17 +36,17 @@ export const pages = [
     path: "/en/",
     updated: "2026-12-29",
     nav: "Home",
-    title: "Shareon: SMB 3, SFTP, FTPS, WebDAV and S3 files on Android, managed by MDM",
+    title: "ShareOn: SMB 3, SFTP, FTPS, WebDAV and S3 files on Android, managed by MDM",
     description:
-      "Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.",
+      "ShareOn is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.",
     hero: true,
     h1: "Your SMB 3, SFTP, FTPS, FTP, WebDAV and S3 files in one Android app",
-    intro: `<p class="lead">Shareon is a remote file client for Android. People add their own connections, or the IT team pushes and locks them from its MDM with Android Enterprise managed configuration.</p>
+    intro: `<p class="lead">ShareOn is a remote file client for Android. People add their own connections, or the IT team pushes and locks them from its MDM with Android Enterprise managed configuration.</p>
 <p><span class="badge">On Google Play</span> Version ${VERSION} is released to Production on Google Play.</p>
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">View on Google Play</a><a class="btn btn-alt" href="/en/for-it">For IT: managed configuration</a></div>`,
     body: `
-<h2>What is Shareon</h2>
-<p>Shareon (version ${VERSION}, package <code>${PACKAGE}</code>) is an Android application to open, manage and sync remote files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. It runs on Android ${MIN_ANDROID} (API 26) or later, with a Spanish and English interface, and is released to Production on Google Play. The app connects directly from the device to the configured server (or to an external provider, if your organisation sets one up through its MDM), with no intermediary servers of its own and no analytics, advertising or crash-reporting SDK.</p>
+<h2>What is ShareOn</h2>
+<p>ShareOn (version ${VERSION}, package <code>${PACKAGE}</code>) is an Android application to open, manage and sync remote files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. It runs on Android ${MIN_ANDROID} (API 26) or later, with a Spanish and English interface, and is released to Production on Google Play. The app connects directly from the device to the configured server (or to an external provider, if your organisation sets one up through its MDM), with no intermediary servers of its own and no analytics, advertising or crash-reporting SDK.</p>
 
 <h2>What it does</h2>
 <div class="grid">
@@ -60,7 +60,7 @@ export const pages = [
 ${table(
   ["Feature", "Detail"],
   [
-    ["Version and availability", `Shareon ${VERSION} (package <code>${PACKAGE}</code>), released to Production on Google Play. Free to download.`],
+    ["Version and availability", `ShareOn ${VERSION} (package <code>${PACKAGE}</code>), released to Production on Google Play. Free to download.`],
     ["Requirements", `Android ${MIN_ANDROID} (API 26) or later. Spanish and English interface.`],
     ["Published protocols", "SMB 3, SFTP, FTPS (AUTH TLS), FTP, WebDAV (HTTPS/HTTP) and S3-compatible storage."],
     ["Folder sync", "Optional automatic sync, scheduled every 6 hours on unmetered networks (normally Wi-Fi); preserves local edits on conflict and does not propagate deletions."],
@@ -68,13 +68,13 @@ ${table(
     ["IT management", "39 optional keys in <code>app_restrictions.xml</code> (35 for protocols and MDM policies, 4 for external providers), EMM keyed app states, and optional SIEM audit."],
     ["App privacy", "No user accounts of its own, no own intermediary servers carrying files, and no analytics or advertising SDK."],
   ],
-  "Shareon key facts",
+  "ShareOn key facts",
 )}
 
 <figure class="figure">
   <picture>
     <source type="image/webp" srcset="{{img:social-preview-640.webp}} 640w, {{img:social-preview-1280.webp}} 1280w" sizes="(min-width: 1040px) 1000px, 100vw">
-    <img src="{{img:social-preview-1280.webp}}" width="1280" height="640" loading="lazy" decoding="async" alt="Shareon: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM. Tags: folder sync, Azure Files, Android Enterprise.">
+    <img src="{{img:social-preview-1280.webp}}" width="1280" height="640" loading="lazy" decoding="async" alt="ShareOn: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM. Tags: folder sync, Azure Files, Android Enterprise.">
   </picture>
   <figcaption>Project social preview.</figcaption>
 </figure>
@@ -84,7 +84,7 @@ ${table(
 <p>The interface is in Spanish and English. Requires Android ${MIN_ANDROID} or later.</p>
 
 <h2>What it does not do yet</h2>
-<p>Shareon states its technical and rollout limits plainly. Version ${VERSION} is covered by automated tests and Android emulator flows, although managed configuration delivery from a real EMM console (such as Intune) has not been tested in production yet. Known limitations include:</p>
+<p>ShareOn states its technical and rollout limits plainly. Version ${VERSION} is covered by automated tests and Android emulator flows, although managed configuration delivery from a real EMM console (such as Intune) has not been tested in production yet. Known limitations include:</p>
 <ul>
   <li>SMB with NTLMv2 only: no Kerberos or AD DS.</li>
   <li>Sync does not propagate deletions and leaves files changed on both sides untouched, flagging them as conflicts.</li>
@@ -97,7 +97,7 @@ ${table(
 <h2>Frequently asked questions</h2>
 {{faq}}
 
-<h2>Install Shareon</h2>
+<h2>Install ShareOn</h2>
 <p>Version ${VERSION} is available on the public Google Play listing for Android ${MIN_ANDROID} or later. For questions or issues, use the <a href="/en/help">help form</a>.</p>
 <div class="cta-row"><a class="btn" href="${PLAY_URL}">View on Google Play</a></div>
 
@@ -106,20 +106,20 @@ ${table(
 `,
     faq: [
       {
-        q: "Is Shareon on Google Play?",
-        a: `Yes. Shareon ${VERSION} (package ${PACKAGE}) is released to Production on Google Play for devices running Android ${MIN_ANDROID} (API 26) or later, with a Spanish and English interface.`,
+        q: "Is ShareOn on Google Play?",
+        a: `Yes. ShareOn ${VERSION} (package ${PACKAGE}) is released to Production on Google Play for devices running Android ${MIN_ANDROID} (API 26) or later, with a Spanish and English interface.`,
       },
       {
         q: "Do I need an MDM to use it?",
-        a: "No. Shareon works without an MDM on any compatible Android phone or tablet: each person adds and manages their own SMB 3, SFTP, FTPS, FTP, WebDAV or S3 connections from the main screen. Android Enterprise managed configuration is optional and applies only when deployed through an EMM console.",
+        a: "No. ShareOn works without an MDM on any compatible Android phone or tablet: each person adds and manages their own SMB 3, SFTP, FTPS, FTP, WebDAV or S3 connections from the main screen. Android Enterprise managed configuration is optional and applies only when deployed through an EMM console.",
       },
       {
-        q: "Do my files go through Shareon servers?",
-        a: "No. According to the published code, Shareon has no user accounts or intermediary servers of its own: files travel directly between the Android device and the servers you configure (SMB 3, SFTP, FTPS, FTP, WebDAV or S3). If your organisation sets up access to an external provider through its MDM and you sign in to it, the files of that connection go to that provider. Audit events go only to your SIEM if your organisation enables audit_endpoint. The Android app includes no analytics, advertising or crash-reporting SDK.",
+        q: "Do my files go through ShareOn servers?",
+        a: "No. According to the published code, ShareOn has no user accounts or intermediary servers of its own: files travel directly between the Android device and the servers you configure (SMB 3, SFTP, FTPS, FTP, WebDAV or S3). If your organisation sets up access to an external provider through its MDM and you sign in to it, the files of that connection go to that provider. Audit events go only to your SIEM if your organisation enables audit_endpoint. The Android app includes no analytics, advertising or crash-reporting SDK.",
       },
       {
         q: "Which Android versions are supported?",
-        a: `Shareon supports Android ${MIN_ANDROID} (API 26) or later. Passwords and private keys are protected with Android Keystore and AES-256-GCM, and periodic folder sync requires an unmetered network, normally Wi-Fi.`,
+        a: `ShareOn supports Android ${MIN_ANDROID} (API 26) or later. Passwords and private keys are protected with Android Keystore and AES-256-GCM, and periodic folder sync requires an unmetered network, normally Wi-Fi.`,
       },
     ],
   },
@@ -129,13 +129,13 @@ ${table(
     path: "/en/sync-android-nas-smb",
     updated: "2026-12-29",
     nav: "NAS guide",
-    title: "How to sync an Android folder with a NAS over SMB | Shareon",
+    title: "How to sync an Android folder with a NAS over SMB | ShareOn",
     description:
-      "Learn how to sync an Android folder with your NAS over SMB in Shareon. Choose which way to copy files and troubleshoot connection problems.",
+      "Learn how to sync an Android folder with your NAS over SMB in ShareOn. Choose which way to copy files and troubleshoot connection problems.",
     h1: "How to sync an Android folder with a NAS over SMB",
     // App labels: SyncScreens.kt, EditorScreen.kt, ConnectionsScreen.kt, BrowserScreen.kt and
     // SmbErrors.kt in 1.4.0. Behaviour: Sync.kt, SyncJobs.kt, SafTree.kt and SmbSession.kt.
-    intro: `<p>To sync an Android folder with a NAS over SMB, connect your phone to the NAS network over Wi-Fi. In Shareon, add an SMB connection using the NAS address and the shared folder name. Open the folder you want to sync and tap ⋮ → “Sync this folder”. Choose the sync direction and a folder on your phone. You can also enable automatic sync, normally over Wi-Fi.</p>`,
+    intro: `<p>To sync an Android folder with a NAS over SMB, connect your phone to the NAS network over Wi-Fi. In ShareOn, add an SMB connection using the NAS address and the shared folder name. Open the folder you want to sync and tap ⋮ → “Sync this folder”. Choose the sync direction and a folder on your phone. You can also enable automatic sync, normally over Wi-Fi.</p>`,
     body: `
 <nav class="toc" aria-label="On this page"><ul>
   <li><a href="#requirements">What you need</a></li>
@@ -148,8 +148,8 @@ ${table(
 
 <h2 id="requirements">What you need</h2>
 <ul>
-  <li>A phone or tablet with Android ${MIN_ANDROID} or later and <a href="${PLAY_URL}">Shareon, free on Google Play</a>. This guide covers version ${VERSION}.</li>
-  <li>A NAS with SMB turned on and a shared folder. Shareon uses encrypted SMB 3; if you turn encryption off, it also accepts SMB 2. It does not support SMB 1.</li>
+  <li>A phone or tablet with Android ${MIN_ANDROID} or later and <a href="${PLAY_URL}">ShareOn, free on Google Play</a>. This guide covers version ${VERSION}.</li>
+  <li>A NAS with SMB turned on and a shared folder. ShareOn uses encrypted SMB 3; if you turn encryption off, it also accepts SMB 2. It does not support SMB 1.</li>
   <li>Your NAS user name and password. To copy from the phone to the NAS, that user needs write permission on the folder.</li>
   <li>The phone and the NAS on the same network.</li>
 </ul>
@@ -175,10 +175,10 @@ ${table(
 
 <h2 id="limits">Limits worth knowing</h2>
 <ul>
-  <li><strong>It is not instant.</strong> If you enable repeat sync, Shareon schedules a sync every 6 hours. Android may delay it. That automatic sync requires an unmetered network and a battery that is not low; “Sync now” does not. If the NAS is out of reach at that moment, for example because you are on another Wi-Fi network, that run fails and the next one tries again.</li>
+  <li><strong>It is not instant.</strong> If you enable repeat sync, ShareOn schedules a sync every 6 hours. Android may delay it. That automatic sync requires an unmetered network and a battery that is not low; “Sync now” does not. If the NAS is out of reach at that moment, for example because you are on another Wi-Fi network, that run fails and the next one tries again.</li>
   <li><strong>Sync does not propagate deletions.</strong> A file deleted on one side stays on the other. With “Both ways” it comes back wherever you deleted it; with a one-way sync, it comes back if you delete it at the destination.</li>
   <li><strong>It does not keep older versions.</strong> If you change a file at the source, the new copy replaces the previous one. Do not rely on it as your only backup.</li>
-  <li><strong>You resolve conflicts.</strong> If a file has changed on both sides, Shareon leaves both copies alone and lists it in the summary. Save both copies outside the synced folders before choosing which version to keep. Check the sync direction before syncing again. The conflict keeps appearing until you remove the copy you discard from its synced folder.</li>
+  <li><strong>You resolve conflicts.</strong> If a file has changed on both sides, ShareOn leaves both copies alone and lists it in the summary. Save both copies outside the synced folders before choosing which version to keep. Check the sync direction before syncing again. The conflict keeps appearing until you remove the copy you discard from its synced folder.</li>
   <li><strong>An interrupted copy may be left incomplete on the NAS.</strong> It may show up as a conflict next time. Check that the original on the phone is fine, delete the incomplete copy on the NAS and sync again.</li>
   <li><strong>Some names are skipped without a warning.</strong> Files and folders are not copied if their name contains <code>\\ / : * ? " &lt; &gt; |</code> or starts or ends with a space.</li>
 </ul>
@@ -191,19 +191,19 @@ ${table(
     ["“No servers found”", "This only affects the automatic search: the NAS may not announce itself on the network. Check that the phone is on the same Wi-Fi network, or type the NAS IP address in “Server”."],
     ["“Server not found”", "Check the name you typed. If it still fails, use the NAS IP address."],
     ["“Can't connect to that server port”", "Check that the NAS is on, that SMB is enabled and that its IP address has not changed. The usual port is 445. Mobile carriers often block it: use the NAS's Wi-Fi network or a VPN."],
-    ["“Incorrect user name or password”", "Enter your NAS user, not one from another account. “Domain” can stay empty if your NAS doesn't use one. Shareon signs in with NTLMv2, not Kerberos."],
+    ["“Incorrect user name or password”", "Enter your NAS user, not one from another account. “Domain” can stay empty if your NAS doesn't use one. ShareOn signs in with NTLMv2, not Kerberos."],
     ["“The shared folder or base path doesn't exist”", "“Shared folder (share)” takes the name of the share exactly as the NAS shows it. Subfolders go in “Start subfolder (optional)”."],
     ["“You don't have permission for this folder or action”", "Give that user access to the folder on the NAS, including write access if you want to upload files."],
     ["“The server doesn't support SMB3 encryption”", "Turn on SMB 3 encryption on the NAS if it allows it. If not, and only on a trusted network, edit the connection and turn off “Require SMB3 encryption (mandatory for Azure Files)”: files will travel unencrypted over that network."],
   ],
   "Connection error messages and what to check",
 )}
-<p>Still not working? Write to us from the <a href="/en/help">help form</a> with the step that fails, without passwords or server names. More technical detail in <a href="/en/protocols#smb">SMB 3 in Shareon</a> and <a href="/en/security#network">Network security</a>.</p>
+<p>Still not working? Write to us from the <a href="/en/help">help form</a> with the step that fails, without passwords or server names. More technical detail in <a href="/en/protocols#smb">SMB 3 in ShareOn</a> and <a href="/en/security#network">Network security</a>.</p>
 `,
     // Single source for the visible steps ({{howto}}) and the JSON-LD HowTo.
     howto: [
       { name: "Connect the phone to the NAS's network", text: "Connect your phone over Wi-Fi to the same local network as your NAS." },
-      { name: "Create an SMB connection", text: "Open Shareon, tap “Add connection” and check that it says “Protocol: SMB”. Tap “Find servers on my network” and pick your NAS. If it isn't listed, type its name or IP address in “Server”." },
+      { name: "Create an SMB connection", text: "Open ShareOn, tap “Add connection” and check that it says “Protocol: SMB”. Tap “Find servers on my network” and pick your NAS. If it isn't listed, type its name or IP address in “Server”." },
       { name: "Enter the folder and user", text: "Type the folder name in “Shared folder (share)” and fill in “User name” and “Password” with your NAS details. Leave SMB3 encryption on." },
       { name: "Test and save", text: "Tap “Test connection”. When you see “All good.”, tap “Save”." },
       { name: "Open the NAS folder", text: "Tap the connection and go to the folder you want to sync. Tap the ⋮ menu at the top and choose “Sync this folder”." },
@@ -217,15 +217,15 @@ ${table(
     path: "/en/for-it",
     updated: "2026-12-29",
     nav: "For IT",
-    title: "Shareon for IT: Android Enterprise managed configuration",
+    title: "ShareOn for IT: Android Enterprise managed configuration",
     description:
-      "Shareon's managed configuration keys: connections, allowed protocols, SSH fingerprints, DLP, audit to your SIEM and status in the MDM console.",
-    h1: "Shareon for IT: managed configuration",
-    intro: `<p>Shareon supports Android Enterprise managed configurations. With a compatible MDM, IT teams can define connections, limit protocols, restrict file uploads, deletion and export, and configure event forwarding to their SIEM. Delivery from a real EMM console has not been tested yet.</p>
+      "ShareOn's managed configuration keys: connections, allowed protocols, SSH fingerprints, DLP, audit to your SIEM and status in the MDM console.",
+    h1: "ShareOn for IT: managed configuration",
+    intro: `<p>ShareOn supports Android Enterprise managed configurations. With a compatible MDM, IT teams can define connections, limit protocols, restrict file uploads, deletion and export, and configure event forwarding to their SIEM. Delivery from a real EMM console has not been tested yet.</p>
 <p>The schema ships with the app, so a compatible EMM console shows every key with its title and description.</p>`,
     body: `
 <div class="note" role="note">
-  <p><strong>Managed configuration in the Google Play version.</strong> Shareon ${VERSION}, released to Production, includes the managed configuration schema and applies the values that Android delivers to it from the MDM.</p>
+  <p><strong>Managed configuration in the Google Play version.</strong> ShareOn ${VERSION}, released to Production, includes the managed configuration schema and applies the values that Android delivers to it from the MDM.</p>
   <p>No real deployment on Intune or another EMM, work profile or managed physical device has been tested yet. What follows describes the implemented behaviour, covered by automated tests.</p>
 </div>
 
@@ -328,11 +328,11 @@ ${table(
     faq: [
       {
         q: "Does it work with my MDM?",
-        a: "Shareon declares its managed configuration schema like any Android Enterprise app, so a compatible EMM console shows its keys. It has not been tested in a real Intune or other EMM deployment yet: start with a few devices.",
+        a: "ShareOn declares its managed configuration schema like any Android Enterprise app, so a compatible EMM console shows its keys. It has not been tested in a real Intune or other EMM deployment yet: start with a few devices.",
       },
       {
         q: "Does the Google Play version support managed configuration?",
-        a: `Yes. Shareon ${VERSION} includes the schema and reads Android Enterprise managed configuration. Delivery from a real EMM console has not been tested yet.`,
+        a: `Yes. ShareOn ${VERSION} includes the schema and reads Android Enterprise managed configuration. Delivery from a real EMM console has not been tested yet.`,
       },
       {
         q: "What happens to a connection that breaks the policy?",
@@ -350,11 +350,11 @@ ${table(
     path: "/en/security",
     updated: "2026-12-18",
     nav: "Security",
-    title: "Shareon security: encryption, SSH fingerprints, DLP and reporting",
+    title: "ShareOn security: encryption, SSH fingerprints, DLP and reporting",
     description:
-      "How Shareon protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.",
+      "How ShareOn protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.",
     h1: "Security",
-    intro: `<p>What Shareon protects on the device and on the network, which controls IT has, and how to report a vulnerability.</p>`,
+    intro: `<p>What ShareOn protects on the device and on the network, which controls IT has, and how to report a vulnerability.</p>`,
     body: `
 <nav class="toc" aria-label="On this page"><ul>
   <li><a href="#report">Report a vulnerability</a></li>
@@ -419,12 +419,12 @@ ssh-keygen -l -E sha256 -f keys.txt   # copy the SHA256:… of that same line</c
     path: "/en/protocols",
     updated: "2026-12-29",
     nav: "Protocols",
-    title: "Shareon protocols: SMB 3, SFTP, FTPS, FTP, WebDAV and S3",
+    title: "ShareOn protocols: SMB 3, SFTP, FTPS, FTP, WebDAV and S3",
     description:
-      "What Shareon supports for each protocol: encrypted SMB 3, SFTP with key and fingerprint, explicit FTPS, FTP, WebDAV with Basic and Digest, and S3-compatible storage.",
+      "What ShareOn supports for each protocol: encrypted SMB 3, SFTP with key and fingerprint, explicit FTPS, FTP, WebDAV with Basic and Digest, and S3-compatible storage.",
     h1: "Protocols",
-    intro: `<p>Shareon connects over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. SFTP and FTPS always encrypt the connection; SMB and S3 do so by default, WebDAV only over HTTPS, and FTP never. For a NAS or Windows PC on your network, SMB is the usual choice.</p>
-<p>What Shareon supports for each protocol, which library it uses and its known limits.</p>`,
+    intro: `<p>ShareOn connects over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. SFTP and FTPS always encrypt the connection; SMB and S3 do so by default, WebDAV only over HTTPS, and FTP never. For a NAS or Windows PC on your network, SMB is the usual choice.</p>
+<p>What ShareOn supports for each protocol, which library it uses and its known limits.</p>`,
     body: `
 ${table(
   ["Protocol", "Encryption", "Typical use", "<code>protocol</code> value"],
@@ -492,9 +492,9 @@ ${table(
     path: "/en/changelog",
     updated: "2026-12-29",
     nav: "Changelog",
-    title: "Shareon changelog: what is new in each version",
+    title: "ShareOn changelog: what is new in each version",
     description:
-      "What changes for users and IT admins in each Shareon version, from the project CHANGELOG.",
+      "What changes for users and IT admins in each ShareOn version, from the project CHANGELOG.",
     h1: "Changelog",
     intro: `<p>What changes for users and IT admins in each version. Summary of the project CHANGELOG.</p>`,
     body: `
@@ -565,14 +565,14 @@ ${table(
     path: "/en/help",
     updated: "2026-12-18",
     nav: "Help",
-    title: "Shareon help: write to the team through the form",
+    title: "ShareOn help: write to the team through the form",
     description:
-      "Form to write to the Shareon team: a problem with the app, a question or any other request. We reply to the email address you give us.",
+      "Form to write to the ShareOn team: a problem with the app, a question or any other request. We reply to the email address you give us.",
     h1: "Help",
-    intro: `<p>Write to us if something does not work in the app or if you have another question. Your message reaches the Shareon team by email and we reply to the address you give.</p>`,
+    intro: `<p>Write to us if something does not work in the app or if you have another question. Your message reaches the ShareOn team by email and we reply to the address you give.</p>`,
     body: `
 <div class="note" role="note">
-  <p>Shareon is run by a small team. This form is not a formal support service: we read every message, but we cannot guarantee a response time.</p>
+  <p>ShareOn is run by a small team. This form is not a formal support service: we read every message, but we cannot guarantee a response time.</p>
 </div>
 
 <h2 id="form">Your message</h2>
@@ -595,15 +595,15 @@ ${table(
     // Aviso actualizado (ADR-87: reclamación ante una autoridad de control; analítica DataBuddy Free).
     updated: "2026-12-29",
     nav: "Privacy",
-    title: "Shareon privacy: what the app stores and where it connects",
+    title: "ShareOn privacy: what the app stores and where it connects",
     description:
-      "What Shareon stores on your device, which servers it connects to and what your organisation can see if it manages the app with an MDM. No analytics or ads in the app.",
+      "What ShareOn stores on your device, which servers it connects to and what your organisation can see if it manages the app with an MDM. No analytics or ads in the app.",
     h1: "Privacy",
-    intro: `<p>What Shareon stores, where it connects and what your organisation can see. This page describes what the app's code does as of ${LAST_REVIEWED}.</p>`,
+    intro: `<p>What ShareOn stores, where it connects and what your organisation can see. This page describes what the app's code does as of ${LAST_REVIEWED}.</p>`,
     body: `
 <h2>Summary</h2>
 <ul>
-  <li>Shareon has no user accounts of its own and no servers of its own that your files pass through.</li>
+  <li>ShareOn has no user accounts of its own and no servers of its own that your files pass through.</li>
   <li>The app's dependencies include no analytics, advertising or crash-reporting SDK.</li>
   <li>Your connection details stay on the device, with secrets encrypted.</li>
   <li>If your organisation manages the app and turns on audit, it receives a log of your actions.</li>
@@ -658,7 +658,7 @@ ${websiteAnalytics}
 <ul>
   <li><strong>What it collects</strong>: your name (optional), the email address where you want the reply, the topic you choose and your message.</li>
   <li><strong>What for</strong>: only to read your request and reply to you. It is not used for advertising or added to any list.</li>
-  <li><strong>Where it goes</strong>: this website's server (Cloudflare Workers) sends it by email, through Cloudflare Email Routing, to the Shareon team. The website does not store it in any database. Your email address is set as the reply-to address so we can answer you.</li>
+  <li><strong>Where it goes</strong>: this website's server (Cloudflare Workers) sends it by email, through Cloudflare Email Routing, to the ShareOn team. The website does not store it in any database. Your email address is set as the reply-to address so we can answer you.</li>
   <li><strong>Spam protection</strong>: sending is protected by Cloudflare Turnstile, which loads a Cloudflare script on that page and analyses browser signals to tell people from automated programs. Cloudflare handles that data under its <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Turnstile privacy notice</a>. To limit repeated submissions, the server uses your IP address temporarily, without storing it.</li>
   <li><strong>Legal basis</strong>: your consent, which you give with the form's checkbox. You can withdraw it by asking us to delete your request.</li>
   <li><strong>How long</strong>: the email is kept for as long as needed to handle your request.</li>
@@ -677,10 +677,10 @@ ${websiteAnalytics}
 // Confirmation after sending the form (not indexable; not in the sitemap or the menu).
 export const helpSent = {
   title: "Message sent",
-  description: "Your message has been sent to the Shareon team through the help form on this website.",
+  description: "Your message has been sent to the ShareOn team through the help form on this website.",
   h1: "Message sent",
-  body: `<p>Thank you. Your message has been sent to the Shareon team. If we can help or need more details, we will write to the email address you gave.</p>
-<p class="muted">Shareon does not offer a formal support service or response times.</p>
+  body: `<p>Thank you. Your message has been sent to the ShareOn team. If we can help or need more details, we will write to the email address you gave.</p>
+<p class="muted">ShareOn does not offer a formal support service or response times.</p>
 <p><a href="/en/">Back to the home page</a> · <a href="/en/help">Send another message</a></p>`,
 };
 

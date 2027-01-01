@@ -1,13 +1,13 @@
-# Shareon
+# ShareOn
 
-> Shareon es una app para Android que abre y sincroniza archivos por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. IT la configura con Android Enterprise. En Google Play.
-> Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.
+> ShareOn es una app para Android que abre y sincroniza archivos por SMB 3, SFTP, FTPS, FTP, WebDAV y S3. IT la configura con Android Enterprise. En Google Play.
+> ShareOn is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.
 
 ## Resumen / Summary
 
-Shareon (1.4.0, paquete `app.shareon`) es un cliente de archivos remotos para Android 8.0 (API 26) o posterior, publicado en Producción de Google Play. Permite explorar, previsualizar (imágenes, texto y PDF), descargar, subir, organizar y sincronizar carpetas por SMB 3, SFTP, FTPS, FTP, WebDAV y S3, con conexión directa entre el dispositivo y el servidor configurado (o un proveedor externo, si la organización lo configura por MDM).
+ShareOn (1.4.0, paquete `app.shareon`) es un cliente de archivos remotos para Android 8.0 (API 26) o posterior, publicado en Producción de Google Play. Permite explorar, previsualizar (imágenes, texto y PDF), descargar, subir, organizar y sincronizar carpetas por SMB 3, SFTP, FTPS, FTP, WebDAV y S3, con conexión directa entre el dispositivo y el servidor configurado (o un proveedor externo, si la organización lo configura por MDM).
 
-Shareon (1.4.0, package `app.shareon`) is a remote file client for Android 8.0 (API 26) or later, released to Production on Google Play. It lets users browse, preview (images, text and PDF), download, upload, organise and sync folders over SMB 3, SFTP, FTPS, FTP, WebDAV and S3, connecting directly from the device to the configured server (or to an external provider, if the organisation sets one up through its MDM).
+ShareOn (1.4.0, package `app.shareon`) is a remote file client for Android 8.0 (API 26) or later, released to Production on Google Play. It lets users browse, preview (images, text and PDF), download, upload, organise and sync folders over SMB 3, SFTP, FTPS, FTP, WebDAV and S3, connecting directly from the device to the configured server (or to an external provider, if the organisation sets one up through its MDM).
 
 ## Datos clave / Key facts
 

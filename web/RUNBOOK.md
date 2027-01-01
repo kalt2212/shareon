@@ -1,4 +1,4 @@
-# RUNBOOK: web de Shareon
+# RUNBOOK: web de ShareOn
 
 Worker `shareon-web` en Cloudflare (`account_id` en `wrangler.jsonc`).
 URL: https://shareon.securecontacts.app (dominio propio, `routes` con `custom_domain` en

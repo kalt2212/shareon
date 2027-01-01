@@ -1,6 +1,6 @@
 # Third-party notices
 
-Shareon is under the [MIT License](LICENSE). This repository also includes the files below, which
+ShareOn is under the [MIT License](LICENSE). This repository also includes the files below, which
 come from other projects and keep their own licenses.
 
 | Files in this repository | Origin | License |

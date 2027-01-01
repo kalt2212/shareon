@@ -11,7 +11,7 @@ export const CANONICAL_HOST = new URL(ORIGIN).hostname;
 // formulario de ayuda, que envía por correo al destino configurado como secreto.
 export const CONTACT_URL = `${ORIGIN}/ayuda`;
 
-export const APP_NAME = "Shareon"; // app_name en app/src/main/res/values/strings.xml
+export const APP_NAME = "ShareOn"; // app_name en app/src/main/res/values/strings.xml
 export const PACKAGE = "app.shareon";
 // Versión publicada en Producción de Google Play (CHANGELOG.md, versionName en
 // app/build.gradle.kts).

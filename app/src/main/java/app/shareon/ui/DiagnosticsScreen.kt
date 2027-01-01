@@ -59,7 +59,7 @@ fun DiagnosticsScreen(vm: AppViewModel) {
                     Text(if (m.isManaged) L.t("Gestionada por MDM (${m.rawMasked.size} claves recibidas)", "Managed by MDM (${m.rawMasked.size} keys received)") else L.t("Sin configuración MDM: solo conexiones del usuario", "No MDM configuration: user connections only"))
                     if (p.configVersion.isNotEmpty()) Text(L.t("Versión de configuración recibida", "Configuration version received"))
                     if (p.supportMessage.isNotEmpty()) Text(L.t("Mensaje de soporte configurado", "Support message configured"))
-                    Text("Shareon ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}", style = MaterialTheme.typography.bodySmall)
+                    Text("ShareOn ${BuildConfig.VERSION_NAME} · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}", style = MaterialTheme.typography.bodySmall)
                 }
             }
             item {

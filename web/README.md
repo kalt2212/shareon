@@ -1,4 +1,4 @@
-# Web de Shareon
+# Web de ShareOn
 
 Sitio estático de https://shareon.securecontacts.app, servido por un Cloudflare Worker con
 Workers Static Assets. No tiene URL de workers.dev ni de vista previa (`workers_dev` y
@@ -72,7 +72,7 @@ están al día.
 - El único precio admitido es el que publica la ficha de Google Play (`PLAY_PRICE`, hoy 0).
 - Nada inventado: sin otros precios, clientes, certificaciones ni versiones Premium. Si algo no está en el
   repositorio, no va en la web.
-- Shareon está en Producción de Google Play (`VERSION` y `PLAY_URL` en `site.config.mjs`): la llamada a
+- ShareOn está en Producción de Google Play (`VERSION` y `PLAY_URL` en `site.config.mjs`): la llamada a
   la acción es «Ver en Google Play».
 - Cada página ES tiene su par EN con el mismo `id` en `content/*.mjs`; el build falla si falta uno.
 

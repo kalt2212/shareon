@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shareon security: encryption, SSH fingerprints, DLP and reporting</title>
-<meta name="description" content="How Shareon protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.">
+<title>ShareOn security: encryption, SSH fingerprints, DLP and reporting</title>
+<meta name="description" content="How ShareOn protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.">
 <link rel="canonical" href="https://shareon.securecontacts.app/en/security">
 <link rel="alternate" hreflang="es" href="https://shareon.securecontacts.app/seguridad">
 <link rel="alternate" hreflang="en" href="https://shareon.securecontacts.app/en/security">
@@ -14,23 +14,23 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:site_name" content="Shareon">
+<meta property="og:site_name" content="ShareOn">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:url" content="https://shareon.securecontacts.app/en/security">
-<meta property="og:title" content="Shareon security: encryption, SSH fingerprints, DLP and reporting">
-<meta property="og:description" content="How Shareon protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.">
-<meta property="og:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
+<meta property="og:title" content="ShareOn security: encryption, SSH fingerprints, DLP and reporting">
+<meta property="og:description" content="How ShareOn protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.">
+<meta property="og:image" content="https://shareon.securecontacts.app/assets/og-cceb500e.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Shareon: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM">
+<meta property="og:image:alt" content="ShareOn: one Android file client for SMB 3, SFTP, FTPS, WebDAV and S3, manageable from your MDM">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Shareon security: encryption, SSH fingerprints, DLP and reporting">
-<meta name="twitter:description" content="How Shareon protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.">
-<meta name="twitter:image" content="https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shareon.securecontacts.app/#organization","name":"Shareon","url":"https://shareon.securecontacts.app/","logo":"https://shareon.securecontacts.app/icon-192.png"},{"@type":"WebSite","@id":"https://shareon.securecontacts.app/#website","url":"https://shareon.securecontacts.app/","name":"Shareon","inLanguage":["es","en"],"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"SoftwareApplication","@id":"https://shareon.securecontacts.app/#app","name":"Shareon","operatingSystem":"Android","applicationCategory":"BusinessApplication","softwareVersion":"1.4.0","softwareRequirements":"Android 8.0+","inLanguage":["es","en"],"image":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","url":"https://shareon.securecontacts.app/","description":"Shareon is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.","installUrl":"https://play.google.com/store/apps/details?id=app.shareon","sameAs":"https://play.google.com/store/apps/details?id=app.shareon","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","url":"https://play.google.com/store/apps/details?id=app.shareon"},"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"WebPage","@id":"https://shareon.securecontacts.app/en/security#page","url":"https://shareon.securecontacts.app/en/security","name":"Shareon security: encryption, SSH fingerprints, DLP and reporting","description":"How Shareon protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.","inLanguage":"en","isPartOf":{"@id":"https://shareon.securecontacts.app/#website"},"about":{"@id":"https://shareon.securecontacts.app/#app"},"primaryImageOfPage":"https://shareon.securecontacts.app/assets/og-f2b02f9c.jpg","dateModified":"2026-12-29"},{"@type":"BreadcrumbList","@id":"https://shareon.securecontacts.app/en/security#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shareon.securecontacts.app/en/"},{"@type":"ListItem","position":2,"name":"Security","item":"https://shareon.securecontacts.app/en/security"}]}]}</script>
+<meta name="twitter:title" content="ShareOn security: encryption, SSH fingerprints, DLP and reporting">
+<meta name="twitter:description" content="How ShareOn protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.">
+<meta name="twitter:image" content="https://shareon.securecontacts.app/assets/og-cceb500e.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://shareon.securecontacts.app/#organization","name":"ShareOn","url":"https://shareon.securecontacts.app/","logo":"https://shareon.securecontacts.app/icon-192.png"},{"@type":"WebSite","@id":"https://shareon.securecontacts.app/#website","url":"https://shareon.securecontacts.app/","name":"ShareOn","inLanguage":["es","en"],"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"SoftwareApplication","@id":"https://shareon.securecontacts.app/#app","name":"ShareOn","operatingSystem":"Android","applicationCategory":"BusinessApplication","softwareVersion":"1.4.0","softwareRequirements":"Android 8.0+","inLanguage":["es","en"],"image":"https://shareon.securecontacts.app/assets/og-cceb500e.jpg","url":"https://shareon.securecontacts.app/","description":"ShareOn is an Android app to browse and sync files over SMB 3, SFTP, FTPS, FTP, WebDAV and S3. IT configures it with Android Enterprise. On Google Play.","installUrl":"https://play.google.com/store/apps/details?id=app.shareon","sameAs":"https://play.google.com/store/apps/details?id=app.shareon","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","url":"https://play.google.com/store/apps/details?id=app.shareon"},"publisher":{"@id":"https://shareon.securecontacts.app/#organization"}},{"@type":"WebPage","@id":"https://shareon.securecontacts.app/en/security#page","url":"https://shareon.securecontacts.app/en/security","name":"ShareOn security: encryption, SSH fingerprints, DLP and reporting","description":"How ShareOn protects credentials and connections: Android Keystore, encrypted SMB 3, SHA-256 SFTP fingerprints, DLP controls and how to report a vulnerability.","inLanguage":"en","isPartOf":{"@id":"https://shareon.securecontacts.app/#website"},"about":{"@id":"https://shareon.securecontacts.app/#app"},"primaryImageOfPage":"https://shareon.securecontacts.app/assets/og-cceb500e.jpg","dateModified":"2026-12-29"},{"@type":"BreadcrumbList","@id":"https://shareon.securecontacts.app/en/security#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://shareon.securecontacts.app/en/"},{"@type":"ListItem","position":2,"name":"Security","item":"https://shareon.securecontacts.app/en/security"}]}]}</script>
 <style>:root{--navy:#09273a;--navy-2:#0f3550;--teal:#00796b;--teal-dark:#00695c;--teal-soft:#e0f2ef;--ink:#13232f;--muted:#44525d;--line:#d5dde3;--bg:#fff;--bg-2:#f4f7f9;--focus:#e85d04;--warn-bg:#fff4e0;--warn-line:#c77700}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -130,7 +130,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 <body>
 <a class="skip" href="#contenido">Skip to content</a>
 <header class="site-head"><div class="wrap">
-<a class="brand" href="/en/"><img src="/assets/logo-64-805a880a.webp" width="32" height="32" alt="">Shareon</a>
+<a class="brand" href="/en/"><img src="/assets/logo-64-805a880a.webp" width="32" height="32" alt="">ShareOn</a>
 <nav class="nav" aria-label="Main"><ul><li><a href="/en/">Home</a></li><li><a href="/en/sync-android-nas-smb">NAS guide</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security" aria-current="page">Security</a></li><li><a href="/en/protocols">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li></ul></nav>
 <div class="lang"><a href="/seguridad" hreflang="es" lang="es">Español</a></div>
 </div></header>
@@ -138,7 +138,7 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:700}</style>
 <div class="page-head"><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Security</li></ol></nav>
 <h1>Security</h1>
-<p>What Shareon protects on the device and on the network, which controls IT has, and how to report a vulnerability.</p>
+<p>What ShareOn protects on the device and on the network, which controls IT has, and how to report a vulnerability.</p>
 </div></div>
 <div class="wrap">
 
@@ -202,7 +202,7 @@ ssh-keygen -l -E sha256 -f keys.txt   # copy the SHA256:… of that same line</c
 </main>
 <footer class="site-foot"><div class="wrap">
 <nav aria-label="Footer"><ul><li><a href="/en/">Home</a></li><li><a href="/en/sync-android-nas-smb">NAS guide</a></li><li><a href="/en/for-it">For IT</a></li><li><a href="/en/security">Security</a></li><li><a href="/en/protocols">Protocols</a></li><li><a href="/en/changelog">Changelog</a></li><li><a href="/en/help">Help</a></li><li><a href="/en/privacy">Privacy</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></nav>
-<p>Shareon 1.4.0 is in Production on Google Play. Package <code>app.shareon</code>.</p>
+<p>ShareOn 1.4.0 is in Production on Google Play. Package <code>app.shareon</code>.</p>
 <p>A question or a problem? Use the <a href="/en/help">help form</a>.</p>
 <p>Content checked against the repository on 2026-12-29.</p>
 </div></footer>

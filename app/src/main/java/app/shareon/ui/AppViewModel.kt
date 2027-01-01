@@ -1160,8 +1160,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun askSignIn(conn: SmbConnection, then: () -> Unit) {
         _notice.value = Notice(
             L.t("Inicia sesión en ${conn.protocol.label}", "Sign in to ${conn.protocol.label}"),
-            L.t("Shareon necesita acceso a tu cuenta de ${conn.protocol.label} para ver tus archivos.",
-                "Shareon needs access to your ${conn.protocol.label} account to show your files."),
+            L.t("ShareOn necesita acceso a tu cuenta de ${conn.protocol.label} para ver tus archivos.",
+                "ShareOn needs access to your ${conn.protocol.label} account to show your files."),
             actionLabel = L.t("Iniciar sesión", "Sign in"), action = { signIn(conn, then) },
         )
     }
@@ -1258,7 +1258,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (e.kind != ErrorKind.NEEDS_SIGN_IN) { fail(t); return }
         val why = when {
             "timed out" in e.technical -> L.t("No llegó la respuesta del navegador a tiempo.", "The browser didn't come back in time.")
-            "denied" in e.technical -> L.t("No se concedió el acceso a Shareon.", "Access to Shareon was not granted.")
+            "denied" in e.technical -> L.t("No se concedió el acceso a ShareOn.", "Access to ShareOn was not granted.")
             "DEVELOPER" in e.technical || "ApiException: 10" in e.technical ->
                 L.t("Esta versión de la app no está registrada en Google para Google Drive.", "This build of the app isn't registered with Google for Google Drive.")
             else -> L.t("No se pudo completar el inicio de sesión.", "Sign-in couldn't be completed.")
@@ -1324,9 +1324,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun donePage(ok: Boolean) = """<!doctype html><html lang="${if (L.es) "es" else "en"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-        <title>Shareon</title></head><body style="font-family:sans-serif;text-align:center;padding:48px 16px;color:#1b1b21">
-        <h2 style="color:#4338CA">Shareon</h2><p>${if (ok) L.t("Listo. Ya puedes volver a Shareon.", "Done. You can go back to Shareon.")
-        else L.t("No se ha concedido el acceso. Vuelve a Shareon para intentarlo de nuevo.", "Access was not granted. Go back to Shareon to try again.")}</p></body></html>"""
+        <title>ShareOn</title></head><body style="font-family:sans-serif;text-align:center;padding:48px 16px;color:#1b1b21">
+        <h2 style="color:#4338CA">ShareOn</h2><p>${if (ok) L.t("Listo. Ya puedes volver a ShareOn.", "Done. You can go back to ShareOn.")
+        else L.t("No se ha concedido el acceso. Vuelve a ShareOn para intentarlo de nuevo.", "Access was not granted. Go back to ShareOn to try again.")}</p></body></html>"""
 
     // ---- folder sync ----------------------------------------------------------------------------
 

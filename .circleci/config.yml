@@ -123,7 +123,7 @@ jobs:
             # Started is not ready: Android keeps the CPU busy and System UI may stop responding.
             bash maestro/ci.sh listo 150
       - run:
-          name: Install and open Shareon
+          name: Install and open ShareOn
           no_output_timeout: 4m
           command: |
             export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SERIAL=emulator-5554
@@ -176,7 +176,7 @@ jobs:
             # A flow is repeated once, and only with proof that the emulator failed, not the app.
             bash maestro/ci.sh flujos preparar abrir descargar seleccion region-s3 horizontal
       - run:
-          name: Check that Shareon did not crash
+          name: Check that ShareOn did not crash
           command: |
             export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SERIAL=emulator-5554
             # To a file first: with a pipe, grep -q closes it early and pipefail hides the match.

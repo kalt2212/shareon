@@ -295,7 +295,7 @@ class ConfigParserTest {
         assertEquals("Google Drive · /Equipo", byId.getValue("gd").url)
     }
 
-    // ---- ADR-40: yes/no values that Shareon does not recognise warn IT ------------------------
+    // ---- ADR-40: yes/no values that ShareOn does not recognise warn IT ------------------------
 
     private val smb1 = mapOf("smb_host" to "srv", "smb_share" to "s")
 

@@ -58,7 +58,7 @@
     <string name="r_device_serial_t">Variable: número de serie</string>
     <string name="r_device_serial_d">Valor para %SERIAL%.</string>
     <string name="r_oauth_dropbox_t">Dropbox: app key de la empresa</string>
-    <string name="r_oauth_dropbox_d">App key de vuestra propia app de Dropbox (PKCE, URI de redirección http://localhost:53682/). Vacío = la app incluida en Shareon.</string>
+    <string name="r_oauth_dropbox_d">App key de vuestra propia app de Dropbox (PKCE, URI de redirección http://localhost:53682/). Vacío = la app incluida en ShareOn.</string>
     <string name="r_oauth_onedrive_t">OneDrive: client ID de la empresa</string>
     <string name="r_oauth_onedrive_d">ID de aplicación (cliente) de vuestra app de Microsoft Entra («Móvil y escritorio», redirección http://localhost:53682/, Files.ReadWrite). Permite limitarla a vuestro tenant.</string>
     <string name="r_oauth_box_id_t">Box: client ID de la empresa</string>
