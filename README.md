@@ -6,7 +6,7 @@
 
 Browse your NAS from your Android phone and sync folders in either direction. Automatic sync requires an unmetered network and only runs when the battery is not low. ShareOn connects to SMB 3, SFTP, FTPS, FTP, WebDAV and S3. Android Enterprise admins can configure connections and restrict protocols through MDM.
 
-[Install ShareOn on Google Play](https://play.google.com/store/apps/details?id=app.shareon)
+[Google Play](https://play.google.com/store/apps/details?id=app.shareon) · [Website](https://shareon.securecontacts.app/en/) · [Español](#shareon-para-android) · [Build](#build-from-source) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 [![CI](https://github.com/kalt2212/shareon/actions/workflows/ci.yml/badge.svg)](https://github.com/kalt2212/shareon/actions/workflows/ci.yml)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-blue?logo=android)
@@ -15,21 +15,31 @@ Browse your NAS from your Android phone and sync folders in either direction. Au
 
 1. Connect your phone to the same Wi-Fi network as your NAS.
 2. Tap **Add connection**, choose **SMB** and enter your server and share details. Tap **Save**, then open the connection.
-3. Open a photo to preview it. To copy a folder to your phone, open that folder, tap **⋮ → Sync this folder**, choose **Server → device** and select a local folder.
+3. Open a photo to preview it. To copy a folder to your phone, open that folder, tap **⋮ → Sync this folder**, choose **Server → device** and select an empty local folder for your first sync.
 
-If ShareOn helps you access your files, star this repository to bookmark it.
+A new one-way sync can replace files at the destination. Sync does not propagate deletions. If both copies have changed since the last sync, review the conflict before choosing a version.
 
 ## Build from source
 
-With a phone connected over USB and the Android SDK installed:
+Install JDK 17 and Android SDK Platform 36. Use the Gradle wrapper on the default branch (`android`).
 
 ```bash
-git clone https://github.com/kalt2212/shareon.git && cd shareon && ./gradlew :app:installDebug
+git clone https://github.com/kalt2212/shareon.git
+cd shareon
+./gradlew :core:test :app:testDebugUnitTest :app:lintDebug
+```
+
+[CI](.github/workflows/ci.yml) runs the same checks. Integration tests skip unavailable local servers. See [Contributing](CONTRIBUTING.md) for the SMB setup.
+
+To install a debug build, start an emulator or connect a device with USB debugging enabled. Use Android 8.0 (API 26) or later.
+
+```bash
+./gradlew :app:installDebug
 ```
 
 Then open ShareOn and add a connection. To configure cloud providers (Dropbox, Google Drive, OneDrive, Box), register your own OAuth apps as explained below. Copy [oauth.properties.example](oauth.properties.example) to `oauth.properties` in the project root and edit the local copy. Git ignores `oauth.properties`. Run `./gradlew :app:installDebug` again to install the app with the updated settings.
 
-- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+- [Sync engine](core/src/main/kotlin/app/shareon/core/Sync.kt) · [Conflict tests](core/src/test/kotlin/app/shareon/core/SyncEngineTest.kt) · [Managed settings](app/src/main/res/xml/app_restrictions.xml) · [Changelog](CHANGELOG.md)
 - License: [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Audit privacy
@@ -44,14 +54,11 @@ The rest of this document is in Spanish.
 
 # ShareOn para Android
 
-Cliente de archivos remotos al estilo Cyberduck: **SMB 3** (Azure Files, NAS, Windows), **SFTP** (contraseña o clave),
-**FTPS**, **FTP**, **WebDAV** (Nextcloud, ownCloud, Synology...; Basic y Digest) y **S3** (AWS, MinIO, Wasabi, Backblaze B2,
-Cloudflare R2), con **sincronización de carpetas** con el dispositivo. Interfaz en español e inglés. Funciona como app normal (el usuario añade sus conexiones) y todo
-se puede administrar con configuración gestionada de Android Enterprise: conexiones, protocolos permitidos, huellas
-SSH fijadas, bloqueo de cifrado y políticas DLP. Kotlin + Jetpack Compose (Material 3); smbj 0.15, sshj 0.40,
-commons-net 3.11, OkHttp 4.12, BouncyCastle 1.85. Android 8.0+ (API 26), target API 36.
+Conecta el móvil a un NAS o servidor, abre archivos y sincroniza carpetas en uno o ambos sentidos. ShareOn admite SMB 3, SFTP, FTPS, FTP, WebDAV y S3. Puedes añadir conexiones desde la app o recibirlas mediante Android Enterprise. La sincronización automática se programa cada seis horas y requiere una red sin límite de datos y batería suficiente.
 
-Paquete `app.shareon`.
+[Web de ShareOn](https://shareon.securecontacts.app/) · [Compilar](#compilar) · [Estructura](#estructura) · [Configuración gestionada](#configuración-gestionada) · [Límites conocidos](#límites-conocidos)
+
+Paquete `app.shareon`. Android 8.0 o posterior. Interfaz en español e inglés con Kotlin y Jetpack Compose.
 
 ## Transferencias FTP y FTPS
 
@@ -98,9 +105,15 @@ de documento incompleto, comprueba el destino antes de volver a guardar.
 
 ## Compilar
 
+Instala el JDK 17 y la plataforma 36 del SDK de Android. Configura la ruta del SDK con `ANDROID_HOME` o mediante `sdk.dir` en `local.properties`. Desde la raíz del proyecto, ejecuta las mismas pruebas y el análisis estático que en [CI](.github/workflows/ci.yml).
+
 ```bash
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17
-echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
+./gradlew :core:test :app:testDebugUnitTest :app:lintDebug
+```
+
+Para comprobar un componente concreto o generar el paquete de distribución, usa las tareas correspondientes.
+
+```bash
 ./gradlew :core:test --tests '*ConfigParserTest'   # parser
 ./gradlew :core:test --tests '*SigV4Test' --tests '*SyncEngineTest'   # firma S3 (vectores oficiales de AWS) y sincronización
 ./gradlew :core:test --tests '*MultiProtocolIntegrationTest'   # SFTP :2222, FTP :2121, FTPS :2990, WebDAV :8088/:8089, S3 :9000 (se saltan si no hay servidores)
@@ -147,14 +160,17 @@ Avisos:
 
 ## Estructura
 
-| módulo | qué contiene |
+| Componente | Responsabilidad |
 | --- | --- |
-| `core` (Kotlin JVM, sin Android) | `ConfigParser` (claves planas, `connections_json`, formato FE File Explorer, claves FileBrowser, `smb://` en `smb_host`, placeholders, `status: delete`, `config_version`), `SmbSession` (smbj, SMB 3.1.1/3.0.2/3.0, `encryptData`, BouncyCastle), `SmbErrors` (mensajes en español), `Diagnostics` (DNS → TCP → negociación → autenticación → share → listado) |
-| `app` | `ManagedConfigSource` (RestrictionsManager + `ACTION_APPLICATION_RESTRICTIONS_CHANGED`), `SecretStore` (AES-256-GCM en Android Keystore), `LocalStore` (conexiones propias, ocultas, favoritos), `OfflineStore`, `SessionManager`, UI Compose |
+| [core](core/src/main/kotlin/app/shareon/core) · Kotlin/JVM | [Interfaz de acceso remoto](core/src/main/kotlin/app/shareon/core/RemoteSession.kt), protocolos, [configuración](core/src/main/kotlin/app/shareon/core/ConfigParser.kt) y [motor de sincronización](core/src/main/kotlin/app/shareon/core/Sync.kt). |
+| [app](app/src/main/java/app/shareon) · Android | Interfaz en Compose, [tareas de sincronización](app/src/main/java/app/shareon/sync/SyncJobs.kt), [almacenamiento mediante SAF](app/src/main/java/app/shareon/sync/SafTree.kt) y [auditoría](app/src/main/java/app/shareon/data/Auditor.kt). |
+| [web](web/README.md) | Sitio en español e inglés y pruebas del Worker de Cloudflare. |
 
-## Configuración gestionada (opcional, 38 claves)
+Para seguir el tratamiento de conflictos, consulta las [pruebas del motor](core/src/test/kotlin/app/shareon/core/SyncEngineTest.kt) y las [pruebas con el proveedor de documentos de Android](app/src/test/java/app/shareon/SyncSafTest.kt).
 
-Declaradas en `app/src/main/res/xml/app_restrictions.xml`. Google Play lee ese esquema y cualquier consola EMM
+## Configuración gestionada
+
+La gestión por MDM es opcional. Google Play lee el [esquema de restricciones](app/src/main/res/xml/app_restrictions.xml) y cualquier consola EMM
 compatible con Android Enterprise muestra cada clave con su título y descripción.
 
 | clave | tipo | por defecto |
@@ -172,6 +188,7 @@ compatible con Android Enterprise muestra cada clave con su título y descripci�
 | `protocol` | choice | `smb` (conexión 1: `smb`, `sftp`, `ftps`, `ftp`, `webdavs`, `webdav`, `s3`) |
 | `host_key` | string | — (conexión 1, SFTP: huella `SHA256:…` fijada; MD5 no se admite) |
 | `ssh_private_key` | string | — (conexión 1, SFTP: clave privada OpenSSH/PEM; `smb_password` = su frase si está cifrada) |
+| `oauth_dropbox_app_key`, `oauth_onedrive_client_id`, `oauth_box_client_id`, `oauth_box_client_secret` | string | — |
 | `allowed_protocols` | multi-select | todos |
 | `allow_insecure_connections` | bool | true (false = sin FTP, sin WebDAV HTTP, sin SMB sin cifrar) |
 | `require_sftp_host_key` | bool | false (true = SFTP solo con huella explícita válida; TOFU recordado no basta) |
@@ -250,8 +267,7 @@ La auditoría también incluye las conexiones propias del empleado, permitidas p
 - `host_key`: si se indica, cualquier otra clave SSH se rechaza antes de enviar la contraseña. Sin ella, la primera
   clave se recuerda y un cambio posterior se bloquea (posible ataque). Se obtiene con `ssh-keyscan host | ssh-keygen -lf -`.
   Solo se admite el formato `SHA256:…`; ver «Huellas MD5 retiradas».
-- Las conexiones con un protocolo no permitido por `allowed_protocols`/`allow_insecure_connections` se descartan y
-  aparecen como aviso en Diagnóstico; el usuario tampoco puede crearlas.
+- Si `allowed_protocols` o `allow_insecure_connections` impiden usar una conexión gestionada, esta sigue en la lista, bloqueada. Diagnóstico muestra el motivo. Una conexión local con el mismo identificador no la sustituye.
 - Por defecto, ShareOn solo confía en las CA del sistema. Esto incluye AWS S3, conexiones personales,
   nube, intercambio de tokens OAuth y destinos de subida y descarga devueltos por los proveedores.
   Un NAS personal que dependa de una CA instalada a mano necesitará una cadena de confianza del sistema.
@@ -294,12 +310,10 @@ Bloqueo con biometría o PIN · Archivos sin conexión.
 
 - Kerberos/AD DS no está soportado (solo NTLMv2).
 - Muchas operadoras móviles bloquean el puerto 445; la app lo detecta y lo explica.
-- No implementado: URL de configuración remota e informe de estado al MDM (Keyed App States).
+- No se admite una URL de configuración remota. ShareOn informa del estado mediante [Keyed App States](app/src/main/java/app/shareon/data/Auditor.kt) en dispositivos gestionados.
 
 
-## Administración IT: integridad y política efectiva (cambios locales del 31/10/2026)
-
-Esta base conserva las políticas existentes de conexiones, protocolos/cifrado, operaciones, exportación y bloqueo de app; la auditoría SIEM opcional con cola y los diagnósticos DNS/TCP/autenticación/listado. No añade un backend, una integración cloud ni una consola empresarial.
+## Administración y políticas de acceso
 
 ### Control explícito de huellas SFTP
 
@@ -319,7 +333,7 @@ Ejemplo de claves administradas, con el valor de huella reemplazado por la huell
 }
 ```
 
-El marcador del ejemplo no es una huella válida y se rechazará. Las conexiones administradas incompatibles se descartan con aviso; las propias del usuario muestran el bloqueo. La política se reevalúa al adquirir sesiones en caché y antes/después de sus operaciones, y durante callbacks de progreso de descarga/subida. La sincronización consulta también la política antes de abrir el árbol local y en los callbacks de progreso de ambas direcciones. Retirar un job impide publicar una descarga en curso o recrear su estado, y se rechazan los resultados tardíos del selector para conexiones retiradas. Una operación bloqueada no se reintenta como desconexión. Las comprobaciones son cooperativas: una llamada de red bloqueada puede esperar al timeout y no se pueden revertir bytes ya aceptados por un servidor.
+El marcador del ejemplo no es una huella válida y se rechazará. Las conexiones gestionadas que incumplen la política siguen en la lista con el motivo del bloqueo. La app impide también usar las conexiones personales incompatibles. La política se reevalúa al adquirir sesiones en caché y antes/después de sus operaciones, y durante callbacks de progreso de descarga/subida. La sincronización consulta también la política antes de abrir el árbol local y en los callbacks de progreso de ambas direcciones. Retirar un job impide publicar una descarga en curso o recrear su estado, y se rechazan los resultados tardíos del selector para conexiones retiradas. Una operación bloqueada no se reintenta como desconexión. Las comprobaciones son cooperativas: una llamada de red bloqueada puede esperar al timeout y no se pueden revertir bytes ya aceptados por un servidor.
 
 #### Huellas MD5 retiradas
 
@@ -359,16 +373,13 @@ La pantalla de Diagnóstico muestra políticas efectivas y motivos de bloqueo ge
 
 ### Validación y límites de despliegue
 
-Los cambios se prueban localmente con Kotlin/JUnit y Robolectric, sesiones de memoria, documentos/archivos sintéticos y un proveedor de documentos de ensayo. Ese proveedor y su puente para una limitación de Robolectric viven únicamente en tests: no son una nueva integración SAF del producto. No se ha probado en esta entrega un despliegue Intune/EMM, perfil corporativo, VPN, proveedor SAF real ni dispositivo físico. No se promete compatibilidad con ellos.
+Los cambios se prueban localmente con Kotlin/JUnit y Robolectric, sesiones de memoria, documentos/archivos sintéticos y un proveedor de documentos de ensayo. Ese proveedor y su puente para una limitación de Robolectric viven únicamente en tests: no son una nueva integración SAF del producto. Antes del despliegue, comprueba los perfiles corporativos, la VPN y el proveedor SAF en un dispositivo real con la consola EMM que vaya a utilizar tu organización.
 
-Managed Google Play no admite managed configurations para apps en canales de prueba. Por tanto, un test sintético no acredita que se hayan distribuido estas opciones al Alpha de Play: https://support.google.com/work/android/answer/6257696?hl=en
-
-No se cambia versión/canal ni se publica un bundle con esta entrega. La declaración de datos de Play no se modifica y estas pruebas no certifican conformidad legal.
-
+Revisa las [limitaciones de los canales de prueba de Managed Google Play](https://support.google.com/work/android/answer/6257696?hl=en) antes de validar la distribución de configuraciones gestionadas.
 
 La invalidación protege el almacenamiento local frente a respuestas tardías; no revoca tokens en el proveedor cloud. Los diálogos de autenticación y operaciones de red ya iniciados dependen de cancelación cooperativa y de sus timeouts. Las pruebas de callbacks/tokens usan marcadores sintéticos y no certifican Android Keystore físico ni una autenticación Google/OAuth real. La autorización en un formulario nuevo sigue pasando por las políticas efectivas; un diagnóstico explícito de borrador no necesita que el perfil esté guardado.
 
-## Baselines de sincronización: transición conservadora (SH-SYNC-01, 01/11/2026)
+## Sincronización y recuperación del estado anterior
 
 El estado persistido usa un sobre de versión 1 con `context`, `revalidateUnknown` y `files`. El contexto es una huella SHA-256 de la configuración de destino y las raíces remota/local: ID, protocolo, host, puerto, share, ruta, dominio, usuario, cifrado, huella SSH y URI de la carpeta SAF. No incluye contraseñas, claves privadas ni tokens, ni guarda esos valores de configuración en claro dentro del contexto. Una etiqueta de conexión distinta no cambia su identidad. La huella identifica la configuración; no autentica por sí sola un servidor ni sustituye los controles de cada protocolo.
 
@@ -380,4 +391,4 @@ Un trabajo expresamente nuevo (`previousState == null`) conserva su contrato dir
 
 Los adaptadores `LocalTree` deben proporcionar una `stateIdentity` estable para reutilizar baselines persistidos; si falta o está vacía, los revalida. `SafTree` usa la URI del árbol concedido. Un cambio de URI/configuración puede provocar una revalidación adicional aunque los documentos sean los mismos. Se conservan la sustitución SAF con respaldo, las comprobaciones de políticas y la cancelación ya implementadas.
 
-**Compatibilidad de vuelta atrás:** el código anterior no entiende este sobre y puede interpretar el estado como vacío, perdiendo la protección de conflictos al ejecutar una copia direccional. No se admite reutilizar estos estados con una versión anterior sin diseñar y probar antes una transición de retorno conservadora. Ni borrar estados ni bajar de versión es un procedimiento automático de recuperación. Esta entrega no ejecuta ninguna migración de datos reales: solo aplica código local validado con archivos/estados sintéticos; no actualiza el Alpha de Play ni cambia la versión de la app.
+**Compatibilidad de vuelta atrás:** el código anterior no entiende este sobre y puede interpretar el estado como vacío, perdiendo la protección de conflictos al ejecutar una copia direccional. No se admite reutilizar estos estados con una versión anterior sin diseñar y probar antes una transición de retorno conservadora. Ni borrar estados ni bajar de versión es un procedimiento automático de recuperación.
