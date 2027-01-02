@@ -85,7 +85,7 @@ dependencies {
     implementation(project(":core"))
     implementation("org.slf4j:slf4j-nop:2.0.17")
 
-    val composeBom = platform("androidx.compose:compose-bom:2025.04.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
