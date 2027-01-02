@@ -19,6 +19,8 @@ Browse your NAS from your Android phone and sync folders in either direction. Au
 
 If the same path already contains different files on the phone and server, the first sync reports a conflict and leaves both copies untouched, even in one-way mode. The same applies when both copies change after a sync. Deletions do not propagate.
 
+If a managed connection is missing, open **Diagnostics**. When your administrator allows changes, select **Restore hidden connections** to see previously hidden entries and any reason they are blocked.
+
 ## Build from source
 
 Install JDK 17 and Android SDK Platform 36. Use the Gradle wrapper on the default branch (`android`).
@@ -267,7 +269,7 @@ La auditoría también incluye las conexiones propias del empleado, permitidas p
 - `host_key`: si se indica, cualquier otra clave SSH se rechaza antes de enviar la contraseña. Sin ella, la primera
   clave se recuerda y un cambio posterior se bloquea (posible ataque). Se obtiene con `ssh-keyscan host | ssh-keygen -lf -`.
   Solo se admite el formato `SHA256:…`; ver «Huellas MD5 retiradas».
-- Si `allowed_protocols` o `allow_insecure_connections` impiden usar una conexión gestionada, esta sigue en la lista, bloqueada. Diagnóstico muestra el motivo. Una conexión local con el mismo identificador no la sustituye.
+- Si `allowed_protocols` o `allow_insecure_connections` impiden usar una conexión gestionada, la app la bloquea y una conexión local con el mismo identificador no la sustituye. Diagnóstico muestra el motivo para las conexiones visibles. Si ocultaste la conexión y `lock_connections` sigue en `false`, es posible que solo veas el número de avisos. Pulsa **Restaurar conexiones ocultas** en Diagnóstico para ver el detalle.
 - Por defecto, ShareOn solo confía en las CA del sistema. Esto incluye AWS S3, conexiones personales,
   nube, intercambio de tokens OAuth y destinos de subida y descarga devueltos por los proveedores.
   Un NAS personal que dependa de una CA instalada a mano necesitará una cadena de confianza del sistema.
@@ -333,11 +335,11 @@ Ejemplo de claves administradas, con el valor de huella reemplazado por la huell
 }
 ```
 
-El marcador del ejemplo no es una huella válida y se rechazará. Las conexiones gestionadas que incumplen la política siguen en la lista con el motivo del bloqueo. La app impide también usar las conexiones personales incompatibles. La política se reevalúa al adquirir sesiones en caché y antes/después de sus operaciones, y durante callbacks de progreso de descarga/subida. La sincronización consulta también la política antes de abrir el árbol local y en los callbacks de progreso de ambas direcciones. Retirar un job impide publicar una descarga en curso o recrear su estado, y se rechazan los resultados tardíos del selector para conexiones retiradas. Una operación bloqueada no se reintenta como desconexión. Las comprobaciones son cooperativas: una llamada de red bloqueada puede esperar al timeout y no se pueden revertir bytes ya aceptados por un servidor.
+El marcador del ejemplo no es una huella válida y se rechazará. Diagnóstico muestra el motivo del bloqueo de cada conexión gestionada visible que incumple la política. La app impide también usar las conexiones personales incompatibles. La política se reevalúa al adquirir sesiones en caché y antes/después de sus operaciones, y durante callbacks de progreso de descarga/subida. La sincronización consulta también la política antes de abrir el árbol local y en los callbacks de progreso de ambas direcciones. Retirar un job impide publicar una descarga en curso o recrear su estado, y se rechazan los resultados tardíos del selector para conexiones retiradas. Una operación bloqueada no se reintenta como desconexión. Las comprobaciones son cooperativas: una llamada de red bloqueada puede esperar al timeout y no se pueden revertir bytes ya aceptados por un servidor.
 
 #### Huellas MD5 retiradas
 
-Una `host_key` en formato MD5 (`MD5:aa:bb:…` o `aa:bb:…` sin prefijo) ya no se acepta, con o sin `require_sftp_host_key`. La conexión falla en cerrado: no se ignora la huella ni se recurre a TOFU, la conexión administrada sigue en la lista pero bloqueada (aunque `lock_connections` sea false, una edición local guardada no la sustituye), con un aviso en Diagnóstico (`config_warnings`), y la app no llega a conectar con el servidor. Para corregirlo, sustituye la huella por la SHA-256 **de la misma clave de host** que fijaba la huella MD5. Un servidor suele tener varias claves (Ed25519, ECDSA, RSA), y la app compara la huella con la clave que negocia, que es la Ed25519 si el servidor la ofrece. Una huella de otro tipo de clave se rechazará al conectar.
+Una `host_key` en formato MD5 (`MD5:aa:bb:…` o `aa:bb:…` sin prefijo) ya no se acepta, con o sin `require_sftp_host_key`. La conexión falla en cerrado: no se ignora la huella ni se recurre a TOFU, la conexión administrada queda bloqueada (aunque `lock_connections` sea false, una edición local guardada no la sustituye), con un aviso en Diagnóstico (`config_warnings`), y la app no llega a conectar con el servidor. Para corregirlo, sustituye la huella por la SHA-256 **de la misma clave de host** que fijaba la huella MD5. Un servidor suele tener varias claves (Ed25519, ECDSA, RSA), y la app compara la huella con la clave que negocia, que es la Ed25519 si el servidor la ofrece. Una huella de otro tipo de clave se rechazará al conectar.
 
 ```sh
 ssh-keyscan host > claves.txt
