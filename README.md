@@ -17,7 +17,7 @@ Browse your NAS from your Android phone and sync folders in either direction. Au
 2. Tap **Add connection**, choose **SMB** and enter your server and share details. Tap **Save**, then open the connection.
 3. Open a photo to preview it. To copy a folder to your phone, open that folder, tap **⋮ → Sync this folder**, choose **Server → device** and select an empty local folder for your first sync.
 
-A new one-way sync can replace files at the destination. Sync does not propagate deletions. If both copies have changed since the last sync, review the conflict before choosing a version.
+If the same path already contains different files on the phone and server, the first sync reports a conflict and leaves both copies untouched, even in one-way mode. The same applies when both copies change after a sync. Deletions do not propagate.
 
 ## Build from source
 
@@ -387,7 +387,7 @@ Un estado legado sin versión, malformado, de versión desconocida o de otro con
 
 La condición de revalidación se conserva al serializar y reiniciar. Cada entrada verificada se guarda por separado; haber verificado o copiado otros archivos no otorga confianza a los que siguen en conflicto o aún no se visitaron. El indicador se mantiene para archivos desconocidos futuros; no se elimina solo por haber finalizado una pasada. Las copias de archivos que solo existen en un lado siguen las reglas del modo seleccionado. Un conflicto requiere revisar y resolver el contenido; no se debe resetear el estado automáticamente para eludirlo.
 
-Un trabajo expresamente nuevo (`previousState == null`) conserva su contrato direccional: solo descarga o solo subida puede reemplazar la copia de destino según la dirección elegida. En ambos sentidos, los archivos presentes en ambos lados se comparan antes de adoptar una igualdad inicial; un conflicto o comparación fallida permanece protegido si después se cambia el modo. Tras una copia correcta o adopción comprobada, las entradas confiables continúan detectando cambios mediante tamaños/fechas. No se promete detectar una modificación que conserve exactamente esos metadatos dentro del mismo contexto.
+Si un archivo ya existe en ambos lados y no hay una referencia verificada, ShareOn compara las copias incluso en una sincronización de un solo sentido. Si difieren, registra un conflicto y conserva ambas. Si la comparación falla, tampoco sobrescribe el archivo. Tras una copia correcta o adopción comprobada, las entradas confiables continúan detectando cambios mediante tamaños/fechas. No se promete detectar una modificación que conserve exactamente esos metadatos dentro del mismo contexto.
 
 Los adaptadores `LocalTree` deben proporcionar una `stateIdentity` estable para reutilizar baselines persistidos; si falta o está vacía, los revalida. `SafTree` usa la URI del árbol concedido. Un cambio de URI/configuración puede provocar una revalidación adicional aunque los documentos sean los mismos. Se conservan la sustitución SAF con respaldo, las comprobaciones de políticas y la cancelación ya implementadas.
 
